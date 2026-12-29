@@ -22,12 +22,21 @@ describe('parseLocation', () => {
     expect(parseLocation('-33.86, -151.2')).toEqual({ kind: 'found', lat: -33.86, lng: -151.2 });
   });
 
-  it.each(['https://maps.app.goo.gl/AbC123', 'maps.app.goo.gl/AbC123', 'https://goo.gl/maps/x'])(
-    'calls %s a short link',
-    (text) => {
-      expect(parseLocation(text)).toEqual({ kind: 'short-link' });
-    }
-  );
+  it.each([
+    'https://maps.app.goo.gl/AbC123',
+    'maps.app.goo.gl/AbC123',
+    'https://goo.gl/maps/x',
+    'https://share.google/AbC123',
+    'Kurasu https://maps.app.goo.gl/x',
+  ])('calls %s a short link', (text) => {
+    expect(parseLocation(text)).toEqual({ kind: 'short-link' });
+  });
+
+  it('reads a full link inside share text', () => {
+    expect(parseLocation('Kurasu https://maps.google.com/?q=1.2801,103.8009 See you')).toEqual(
+      found
+    );
+  });
 
   it.each([
     '',

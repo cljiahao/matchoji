@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -86,6 +86,55 @@ describe('CafeEditForm', () => {
     expect(fake.calls).toHaveLength(0);
   });
 
+  async function openCafe(results: Parameters<typeof createFakeSupabase>[0] = {}) {
+    const fake = createFakeSupabase(results);
+    supabase.current = fake.client;
+    renderWithQuery(<CafeEditForm cafes={[cafe]} siteUrl={SITE} />);
+    await userEvent.selectOptions(screen.getByLabelText('Café'), ID);
+    return fake;
+  }
+  const paste = () => screen.getByLabelText('Google Maps link or “lat, lng”');
+
+  it('fills both coordinates from a pasted Google Maps link and saves them', async () => {
+    const fake = await openCafe({ 'rpc:update_cafe': { data: null, error: null } });
+    await userEvent.click(paste());
+    await userEvent.paste('https://www.google.com/maps/place/Kopi/@1.3,103.9,17z/!3d1.29!4d103.85');
+    await userEvent.click(screen.getByRole('button', { name: 'Save café' }));
+
+    await waitFor(() => expect(router.refresh).toHaveBeenCalled());
+    expect(fake.calls[0].args).toEqual([{ cafe: ID, fields: { lat: 1.29, lng: 103.85 } }]);
+  });
+
+  it('explains that a short link holds no coordinates', async () => {
+    await openCafe();
+    await userEvent.click(paste());
+    await userEvent.paste('https://maps.app.goo.gl/x');
+    expect(screen.getByText(/That is a short link/)).toBeInTheDocument();
+    expect(screen.getByLabelText('Latitude')).toHaveValue('1.28');
+  });
+
+  it('puts the earlier coordinates back when the text stops being readable', async () => {
+    await openCafe();
+    await userEvent.type(paste(), '1.3, 200');
+    expect(screen.getByLabelText('Latitude')).toHaveValue('1.28');
+    expect(screen.getByLabelText('Longitude')).toHaveValue('103.8');
+  });
+
+  it('offers the café page and its link', async () => {
+    await openCafe();
+    const copy = vi.fn(async () => undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: copy },
+      configurable: true,
+    });
+    expect(screen.getByRole('link', { name: 'View page, Kopi Hou' })).toHaveAttribute(
+      'href',
+      '/cafes/kopi-hou'
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Copy link, Kopi Hou' }));
+    await waitFor(() => expect(copy).toHaveBeenCalledWith(`${SITE}/c/kopi-hou`));
+  });
+
   it('leaves a blanked coordinate alone', () => {
     const before = {
       name: 'a',
@@ -155,6 +204,31 @@ describe('DrinkEditForm', () => {
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('No such drink.'));
     expect(router.refresh).not.toHaveBeenCalled();
+  });
+
+  it('offers the drink page and its link', async () => {
+    renderWithQuery(<DrinkEditForm drinks={[drink]} teas={[]} siteUrl={SITE} />);
+    await userEvent.selectOptions(screen.getByLabelText('Drink'), ID);
+    const copy = vi.fn(async () => undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: copy },
+      configurable: true,
+    });
+    expect(screen.getByRole('link', { name: 'View page, Hojicha latte' })).toHaveAttribute(
+      'href',
+      '/cafes/kopi-hou/hojicha-latte'
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Copy link, Hojicha latte' }));
+    await waitFor(() => expect(copy).toHaveBeenCalledWith(`${SITE}/cafes/kopi-hou/hojicha-latte`));
+  });
+
+  it('offers no page for a drink whose café is not listed', async () => {
+    renderWithQuery(
+      <DrinkEditForm drinks={[{ ...drink, cafeStatus: 'rejected' }]} teas={[]} siteUrl={SITE} />
+    );
+    await userEvent.selectOptions(screen.getByLabelText('Drink'), ID);
+    expect(screen.queryByRole('link', { name: /View page/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Copy link/ })).not.toBeInTheDocument();
   });
 
   it('sends a blanked price as empty, which clears it', () => {

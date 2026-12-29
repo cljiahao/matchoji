@@ -73,13 +73,18 @@ export function CafeEditor({ cafe, onSaved }: { cafe: AdminCafe; onSaved?: () =>
   const [values, setValues] = useState(before);
   const [busy, setBusy] = useState(false);
   const [pasted, setPasted] = useState('');
+  const [beforePaste, setBeforePaste] = useState<{ lat: string; lng: string } | null>(null);
   const location = pasted.trim() ? parseLocation(pasted) : null;
 
   function paste(text: string) {
     setPasted(text);
+    // A half-typed value can parse, so anything unreadable puts the earlier coordinates back.
+    const saved = beforePaste ?? { lat: values.lat, lng: values.lng };
+    setBeforePaste(saved);
     const parsed = parseLocation(text);
-    if (parsed.kind === 'found')
-      setValues((v) => ({ ...v, lat: String(parsed.lat), lng: String(parsed.lng) }));
+    const next =
+      parsed.kind === 'found' ? { lat: String(parsed.lat), lng: String(parsed.lng) } : saved;
+    setValues((v) => ({ ...v, ...next }));
   }
 
   async function submit(event: FormEvent) {
@@ -153,7 +158,11 @@ export function CafeEditor({ cafe, onSaved }: { cafe: AdminCafe; onSaved?: () =>
               id={`${id}-${key}`}
               className="h-11"
               value={values[key]}
-              onChange={(e) => setValues({ ...values, [key]: e.target.value })}
+              onChange={(e) => {
+                // A coordinate typed by hand is the one to restore from now on.
+                if (key === 'lat' || key === 'lng') setBeforePaste(null);
+                setValues({ ...values, [key]: e.target.value });
+              }}
             />
           </div>
         </div>

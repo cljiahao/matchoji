@@ -15,7 +15,7 @@ const PAIR = new RegExp(String.raw`^${NUMBER}\s*,[\s+]*${NUMBER}$`);
 const PIN = new RegExp(String.raw`!3d${NUMBER}!4d${NUMBER}`, 'g');
 const VIEW = new RegExp(String.raw`/@${NUMBER},${NUMBER}`);
 
-const SHORT_HOSTS = new Set(['maps.app.goo.gl', 'goo.gl', 'g.co']);
+const SHORT_HOSTS = new Set(['maps.app.goo.gl', 'goo.gl', 'g.co', 'share.google']);
 const MAPS_HOST = /^(?:www\.|maps\.)?google\.(?:com|[a-z]{2}|co\.[a-z]{2}|com\.[a-z]{2})$/;
 
 const UNRECOGNISED: ParsedLocation = { kind: 'unrecognised' };
@@ -41,9 +41,11 @@ export function parseLocation(text: string): ParsedLocation {
   const plain = PAIR.exec(input);
   if (plain) return found(plain[1], plain[2]);
 
+  // A phone's share sheet puts the place name around the link.
+  const link = /https?:\/\/\S+/i.exec(input)?.[0] ?? `https://${input}`;
   let url: URL;
   try {
-    url = new URL(/^https?:\/\//i.test(input) ? input : `https://${input}`);
+    url = new URL(link);
   } catch {
     return UNRECOGNISED;
   }

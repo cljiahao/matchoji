@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -139,14 +139,17 @@ function DrinkItem({
   approved,
   teas,
   publish,
+  editing,
+  onEditing,
 }: {
   drink: AdminDrink;
   approved: AdminDrink[];
   teas: CatalogueTea[];
   publish: Publish;
+  editing: boolean;
+  onEditing: (editing: boolean) => void;
 }) {
   const { busy, run } = useAction();
-  const [editing, setEditing] = useState(false);
   const supabase = createClient();
   const listed = drink.cafeStatus === 'approved';
   const tea = teas.find((t) => t.id === drink.teaProductId);
@@ -168,10 +171,10 @@ function DrinkItem({
           <h4 className="font-semibold break-words">{drink.name}</h4>
           <p className="text-muted-foreground text-sm">{added(drink)}</p>
         </div>
-        <EditToggle editing={editing} name={drink.name} onToggle={() => setEditing(!editing)} />
+        <EditToggle editing={editing} name={drink.name} onToggle={() => onEditing(!editing)} />
       </div>
       {editing ? (
-        <DrinkEditor drink={drink} teas={teas} onSaved={() => setEditing(false)} />
+        <DrinkEditor drink={drink} teas={teas} onSaved={() => onEditing(false)} />
       ) : (
         <>
           <Fields
@@ -228,7 +231,9 @@ function CafeDecision({
   waiting,
   approved,
   publish,
+  blockedBy,
 }: {
+  blockedBy?: string;
   cafe: AdminCafe;
   waiting: AdminDrink[];
   approved: AdminCafe[];
@@ -268,7 +273,8 @@ function CafeDecision({
             size="lg"
             className="min-h-11 max-w-full"
             aria-label={`Approve ${cafe.name} and ${drinks(n)}`}
-            disabled={busy}
+            disabled={busy || blockedBy !== undefined}
+            aria-describedby={blockedBy}
             onClick={approveAll}
           >
             Approve café and {drinks(n)}
@@ -283,6 +289,7 @@ function CafeDecision({
         busy={busy}
         approveLabel={n > 0 ? 'Approve café only' : undefined}
         approveVariant={n > 0 ? 'outline' : 'default'}
+        approveBlockedBy={blockedBy}
         onDecide={decide}
       />
       <MergeControl
@@ -322,7 +329,11 @@ function CafeGroup({
   publish: Publish;
 }) {
   const [editing, setEditing] = useState(false);
+  const [editingDrinks, setEditingDrinks] = useState<string[]>([]);
+  const blockedId = useId();
   const { cafe } = group;
+  // Approving over an unsaved rename would freeze the old name's slug for good.
+  const blocked = editing || group.drinks.some((d) => editingDrinks.includes(d.id));
   return (
     <li className="space-y-3 px-4 py-4 sm:px-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -372,9 +383,16 @@ function CafeGroup({
               waiting={group.drinks}
               approved={approvedCafes}
               publish={publish}
+              blockedBy={blocked ? blockedId : undefined}
             />
           </>
         ))}
+      {cafe && (
+        // Always mounted, so screen readers announce the text when it appears.
+        <p id={blockedId} role="status" className="text-sm font-medium empty:hidden">
+          {blocked && 'Save or close the open editor before approving this café.'}
+        </p>
+      )}
       {group.drinks.length > 0 && (
         <ul aria-label={`Drinks waiting at ${group.name}`} className="divide-y border-t pl-3">
           {group.drinks.map((drink) => (
@@ -384,6 +402,12 @@ function CafeGroup({
               approved={approvedDrinks}
               teas={teas}
               publish={publish}
+              editing={editingDrinks.includes(drink.id)}
+              onEditing={(open) =>
+                setEditingDrinks((ids) =>
+                  open ? [...ids, drink.id] : ids.filter((id) => id !== drink.id)
+                )
+              }
             />
           ))}
         </ul>

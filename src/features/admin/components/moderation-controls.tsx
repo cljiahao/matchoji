@@ -49,7 +49,10 @@ export function Decision({
   busy,
   approveLabel = `Approve ${label}`,
   approveVariant = 'default',
+  approveBlockedBy,
 }: {
+  // The id of the visible reason approval is unavailable for now.
+  approveBlockedBy?: string;
   approveLabel?: string | null;
   approveVariant?: 'default' | 'outline';
   label: string;
@@ -104,7 +107,8 @@ export function Decision({
           className="min-h-11 max-w-full"
           variant={approveVariant}
           title={label}
-          disabled={busy}
+          disabled={busy || approveBlockedBy !== undefined}
+          aria-describedby={approveBlockedBy}
           onClick={() => onDecide('approved')}
         >
           <span className="truncate">{approveLabel}</span>

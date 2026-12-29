@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createFakeSupabase } from '../../../../test/support/fake-supabase';
 import { renderWithQuery } from '../../../../test/support/render';
-import type { AdminCafe, AdminDrink } from '../types';
+import type { AdminCafe, AdminDrink, CatalogueTea } from '../types';
 
 const supabase = vi.hoisted(() => ({ current: null as unknown }));
 vi.mock('@/integrations/supabase/client', () => ({ createClient: () => supabase.current }));
@@ -81,7 +81,12 @@ const published = {
 
 function setup(
   results: Parameters<typeof createFakeSupabase>[0] = {},
-  props: { cafes?: AdminCafe[]; drinks?: AdminDrink[] } = {}
+  props: {
+    cafes?: AdminCafe[];
+    drinks?: AdminDrink[];
+    approvedDrinks?: AdminDrink[];
+    teas?: CatalogueTea[];
+  } = {}
 ) {
   const fake = createFakeSupabase(results);
   supabase.current = fake.client;
@@ -90,8 +95,8 @@ function setup(
       cafes={props.cafes ?? [cafe]}
       drinks={props.drinks ?? [drink]}
       approvedCafes={[liveCafe]}
-      approvedDrinks={[]}
-      teas={[]}
+      approvedDrinks={props.approvedDrinks ?? []}
+      teas={props.teas ?? []}
       siteUrl="https://matchoji.example"
     />
   );
@@ -246,6 +251,87 @@ describe('SubmissionQueue', () => {
     await userEvent.click(screen.getAllByRole('button', { name: 'Merge' })[0]);
     await waitFor(() => expect(router.refresh).toHaveBeenCalled());
     expect(rpcArgs(calls)).toEqual([['rpc:merge_cafe', { duplicate: CAFE, keep: KEEP }]]);
+  });
+
+  const combined = () => screen.getByRole('button', { name: 'Approve Kopi Hou and 1 drink' });
+  const cafeOnly = () => screen.getByRole('button', { name: 'Approve café only' });
+  const why = 'Save or close the open editor before approving this café.';
+
+  it('approves nothing in the group while a drink is being edited, and says why', async () => {
+    setup();
+    await userEvent.click(screen.getByRole('button', { name: 'Edit Hojicha latte' }));
+    for (const button of [combined(), cafeOnly()]) {
+      expect(button).toBeDisabled();
+      expect(button).toHaveAccessibleDescription(why);
+    }
+    expect(screen.getByText(why)).toHaveAttribute('role', 'status');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Close editing Hojicha latte' }));
+    expect(combined()).toBeEnabled();
+    expect(cafeOnly()).toBeEnabled();
+    expect(screen.queryByText(why)).not.toBeInTheDocument();
+  });
+
+  it('says why approval is gone while the café is being edited', async () => {
+    setup();
+    await userEvent.click(screen.getByRole('button', { name: 'Edit Kopi Hou' }));
+    expect(screen.getByText(why)).toBeInTheDocument();
+  });
+
+  it('shows the address, coordinates, photo, credit and tea', () => {
+    const tea: CatalogueTea = {
+      id: KEEP,
+      name: 'Kyoto Hojicha',
+      brand: 'Farm',
+      category: 'hojicha',
+      imageUrl: null,
+      imageCredit: null,
+      shopUrl: null,
+    };
+    setup(
+      {},
+      {
+        cafes: [{ ...cafe, address: '78 Yong Siak St', lat: 1.2801, lng: 103.8009 }],
+        drinks: [
+          {
+            ...drink,
+            photoUrl: 'https://cdn.test/p.webp',
+            photoCredit: 'Aiko Tan',
+            teaProductId: tea.id,
+          },
+        ],
+        teas: [tea],
+      }
+    );
+    expect(screen.getByText('78 Yong Siak St')).toBeInTheDocument();
+    expect(screen.getByText('1.2801, 103.8009')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Aiko Tan' })).toHaveAttribute(
+      'href',
+      'https://cdn.test/p.webp'
+    );
+    expect(screen.getByText('Kyoto Hojicha')).toBeInTheDocument();
+  });
+
+  it('merges a drink into one at the same café only', async () => {
+    const same = {
+      ...liveDrink,
+      id: DRINK,
+      name: 'Matcha latte, hot',
+      status: 'approved' as const,
+    };
+    const elsewhere = { ...same, id: CAFE, cafeId: CAFE, name: 'Elsewhere latte' };
+    const { calls } = setup(
+      { 'rpc:merge_drink': { data: null, error: null } },
+      { cafes: [], drinks: [liveDrink], approvedDrinks: [same, elsewhere] }
+    );
+    await userEvent.click(
+      screen.getByRole('combobox', { name: 'Drink that Matcha latte duplicates' })
+    );
+    expect(screen.queryByRole('option', { name: /Elsewhere/ })).not.toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('option', { name: /Matcha latte, hot/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Merge' }));
+    await waitFor(() => expect(router.refresh).toHaveBeenCalled());
+    expect(rpcArgs(calls)).toEqual([['rpc:merge_drink', { duplicate: LIVE, keep: DRINK }]]);
   });
 
   it('keeps the buttons 44px tall', () => {
