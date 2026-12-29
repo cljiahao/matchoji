@@ -1,4 +1,21 @@
+import type { Locator, Page } from '@playwright/test';
+
 import { expect, test } from './fixtures';
+
+// Being in the viewport is not enough: a heading under the sticky header passes that too.
+async function expectClearOfHeader(page: Page, heading: Locator) {
+  await expect(heading).toBeInViewport();
+  // The site header is the sticky navigation that holds the home link.
+  const header = page
+    .getByRole('navigation')
+    .filter({ has: page.getByRole('link', { name: 'Matchoji' }) })
+    .first();
+  await expect(async () => {
+    const top = await header.boundingBox();
+    const box = await heading.boundingBox();
+    expect(box!.y).toBeGreaterThanOrEqual(top!.y + top!.height);
+  }).toPass();
+}
 
 test.describe('public pages', () => {
   test('home leads with the café guide and keeps the at-home row', async ({ page }) => {
@@ -88,14 +105,7 @@ test.describe('public pages', () => {
     await expect(page).toHaveURL(/\/regions#supply$/);
     const heading = page.getByRole('heading', { level: 2, name: 'Tea supply in numbers' });
     await expect(heading).toBeInViewport();
-    // The site header is the sticky navigation that holds the home link.
-    const header = await page
-      .getByRole('navigation')
-      .filter({ has: page.getByRole('link', { name: 'Matchoji' }) })
-      .first()
-      .boundingBox();
-    const box = await heading.boundingBox();
-    expect(box!.y).toBeGreaterThanOrEqual(header!.y + header!.height);
+    await expectClearOfHeader(page, heading);
   });
 
   // The page is streamed, so the browser can finish loading at a moment when the section is not
@@ -122,19 +132,30 @@ test.describe('public pages', () => {
       });
       await page.goto(path);
       await expect(page.locator('html')).toHaveAttribute('data-anchor-held', /^[1-9]/);
-      await expect(
+      await expectClearOfHeader(
+        page,
         page.getByRole('heading', { level: 2, name: 'Tea supply in numbers' })
-      ).toBeInViewport();
+      );
     });
   }
+
+  test('a reload before the figures arrived still lands on them', async ({ page }) => {
+    await page.goto('/regions#supply', { waitUntil: 'commit' });
+    await page.reload();
+    await expectClearOfHeader(
+      page,
+      page.getByRole('heading', { level: 2, name: 'Tea supply in numbers' })
+    );
+  });
 
   test('the footer supply link lands on the figures', async ({ page }) => {
     await page.goto('/learn');
     await page.getByRole('link', { name: 'Tea supply' }).click();
     await expect(page).toHaveURL(/\/regions#supply$/);
-    await expect(
+    await expectClearOfHeader(
+      page,
       page.getByRole('heading', { level: 2, name: 'Tea supply in numbers' })
-    ).toBeInViewport();
+    );
   });
 
   test('the tea pages share one row of section links', async ({ page }) => {

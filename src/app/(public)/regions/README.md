@@ -10,7 +10,9 @@ Explore filtered to that region. Rendered per request, since counts are live, fr
 
 The page is streamed, so a browser can give up on `#supply` before the section is in the
 document. `AnchoredSection` (`anchored-section.tsx`) scrolls to it once it has mounted, without
-animation, only while the page is still at the top and never on reload or back.
+animation, only while the page is still at the top. It stays out on back, and on a reload of a page that had
+already shown the section (noted in `sessionStorage`), where the browser restores the reader's place. On any other reload it waits for `load`, since the
+browser puts back the old position (the top) just after it.
 
 Titled "Tea regions". Its `loading.tsx` skeleton is announced as a busy `status`.
 

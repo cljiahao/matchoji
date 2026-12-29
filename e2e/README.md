@@ -5,7 +5,7 @@
 Read-only Playwright smoke tests of the live site, run with `pnpm e2e` against
 `E2E_BASE_URL` (production, https://matchoji.vercel.app, by default; Vercel previews are
 login-gated). They cover the café-first home and its "Brew it at home" row, header search landing on `/search`, a tea page (name, rating,
-similar teas, `Product` JSON-LD), `/regions` and `/shops` ("Tea shops": map container and list), `/cafes` (with its city switch), an unknown `/c/<slug>` (a 308 to the café page, which answers a real 404), `/tasters`, `/about/how-we-rate`, `/top`, the retired `/top/teas` and `/regions/supply` 308s, the supply figures on `/regions`, landing on them from `/regions/supply` and `/regions#supply` (also when they arrive after the page has loaded) and from the footer link, the tea section links, the old `/top/<tea>` link,
+similar teas, `Product` JSON-LD), `/regions` and `/shops` ("Tea shops": map container and list), `/cafes` (with its city switch), an unknown `/c/<slug>` (a 308 to the café page, which answers a real 404), `/tasters`, `/about/how-we-rate`, `/top`, the retired `/top/teas` and `/regions/supply` 308s, the supply figures on `/regions`, landing on them from `/regions/supply` and `/regions#supply` (also when they arrive after the page has loaded) on a reload made before they arrived, and from the footer link (each clear of the sticky header), the tea section links, the old `/top/<tea>` link,
 "Log a drink" asking a signed-out visitor to sign in, the theme toggle going dark, and
 `robots.txt` / `sitemap.xml`. None needs data: the search, tea page, regions, shops, cafés and tasters steps pass on an
 empty database by accepting the page's empty-state message, so the suite also holds against a fresh local `pnpm dev`
