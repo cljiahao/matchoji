@@ -7,7 +7,7 @@ Database tests: `audit-log.test.ts` applies `supabase/migrations/` (storage exce
 in-process PGlite Postgres, with a stub of the Supabase pieces they use (`auth.users`,
 `auth.uid()`, the `anon`/`authenticated` roles and their default grants). It checks that
 inserts, updates and deletes are logged with the right actor, that profile emails stay out
-of the log, and that users and visitors cannot read or write it. `label-scans.test.ts` checks scans are private to whoever sent them, that only the id can be set by the client, and the 20-a-day cap. `catalogue-expansion.test.ts` runs the data-only `20261104000000_catalogue_expansion.sql` (which `createMigratedDb()` skips, so other tests start from an empty catalogue): 31 approved teas each with a shop link and price, no duplicates, regions only where stated, 4 more shops, and a rerun or a differently-cased tea adding nothing. `seed-real-teas.test.ts` runs
+of the log, and that users and visitors cannot read or write it. `label-scans.test.ts` checks scans are private to whoever sent them, that only the id can be set by the client, and the 20-a-day cap. `catalogue-expansion.test.ts` runs the data-only `20261104000000_catalogue_expansion.sql` (which `createMigratedDb()` skips, so other tests start from an empty catalogue): 31 approved teas each with a shop link and price, no duplicates, regions only where stated, 4 more shops, and a rerun or a differently-cased tea adding nothing. `seed-cafes-and-drinks.test.ts` runs `20261229_cafes_and_drinks.sql`: 19 pending cafés and 40 pending drinks, SGD for Singapore and MYR for Johor Bahru, nothing visible to anon until approved, and a rerun, even after approval, adding nothing. `seed-real-teas.test.ts` runs
 `supabase/seed/20261023_real_teas.sql` on the same setup: 18 teas, the one stated region
 linked, every insert audited, and a rerun adding nothing; then the grades script: 4 Koicha, 4 Usucha, a hand-set grade
 kept, Yugen left ungraded. `region-supply.test.ts` checks the supply columns reject unknown
@@ -63,6 +63,7 @@ category are priced), pending teas left out of the comparison, and that price ch
 - `lesson-progress.test.ts`
 - `region-supply.test.ts`
 - `security-hardening.test.ts`
+- `seed-cafes-and-drinks.test.ts`
 - `seed-real-teas.test.ts`
 - `social-profiles-follows.test.ts`
 - `social-reactions.test.ts`
