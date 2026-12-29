@@ -15,6 +15,7 @@ import {
   cafeHref,
   formatPrice,
   getDrinkPage,
+  isMyDrink,
   listSimilarDrinks,
 } from '@/features/cafes';
 import { CATEGORY_STYLES } from '@/features/products';
@@ -70,6 +71,12 @@ export default async function DrinkPage({ params }: DrinkPageProps) {
     drink.price === null ? null : formatPrice(drink.price, drink.currency),
   ].filter((fact): fact is string => fact !== null);
   const listed = drink.status === 'approved';
+  const mine = !listed && (await isMyDrink(await createClient(), drink.id));
+  const rate = (
+    <div className="mt-6">
+      <RateThisDrink drink={drink} />
+    </div>
+  );
   const noReviews = listed && tasterReviews.length === 0 && communityReviews.length === 0;
 
   return (
@@ -138,12 +145,13 @@ export default async function DrinkPage({ params }: DrinkPageProps) {
         {listed ? (
           <>
             <ScorePair scores={drink.scores} />
-            <div className="mt-6">
-              <RateThisDrink drink={drink} />
-            </div>
+            {rate}
           </>
         ) : (
-          <PendingNotice kind="drink" />
+          <>
+            <PendingNotice kind="drink" mine={mine} />
+            {mine && rate}
+          </>
         )}
 
         {teaProduct && (
