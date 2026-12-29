@@ -26,7 +26,9 @@
 --                     "iced" comes from customer posts only, so check these first
 --
 -- Safe to rerun: a café already present by name and area, or by address, is skipped, and so is a
--- drink its café already has.
+-- drink its café already has. A drink is matched by café and name, so a drink an admin renamed
+-- is added back on a rerun. Drinks are never added to a café that was merged into another; a
+-- drink only changes café through such a merge.
 
 begin;
 
@@ -114,6 +116,7 @@ join public.cafes c
   on lower(c.name) = lower(t.cafe_name)
   and c.city_slug = t.city_slug
   and lower(coalesce(c.area, '')) = lower(t.area)
+  and c.merged_into is null
 where not exists (
   select 1 from public.drinks d where d.cafe_id = c.id and lower(d.name) = lower(t.name)
 );

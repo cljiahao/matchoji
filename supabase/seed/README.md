@@ -35,7 +35,8 @@ row goes in as `pending`, so nothing is public until an admin approves it in `/a
 ratings, reviews or coordinates, and leaves a price empty when sources disagree or are undated.
 Drinks take SGD or MYR from their café's city. It is safe to rerun: a café already present (same
 city, name and area, or same address) and a drink its café already has are skipped, including
-after approval. The test is `test/db/seed-cafes-and-drinks.test.ts`.
+after approval or a café merge. A drink is matched by café and name, so one an admin renamed is
+added back on a rerun: check `/admin` before rerunning. The test is `test/db/seed-cafes-and-drinks.test.ts`.
 
 ## Contents
 

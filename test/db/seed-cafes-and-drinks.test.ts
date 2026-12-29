@@ -103,3 +103,50 @@ describe('cafés and drinks seed', () => {
     }
   });
 });
+
+describe('cafés and drinks seed after a merge', () => {
+  let merged: PGlite;
+
+  beforeAll(async () => {
+    merged = await createMigratedDb();
+    await merged.query(
+      `insert into auth.users (id, email, raw_user_meta_data) values ($1, $2, '{}')`,
+      [ADMIN, 'admin@example.com']
+    );
+    await merged.query('update public.profiles set is_admin = true where id = $1', [ADMIN]);
+  }, 30_000);
+
+  afterAll(async () => {
+    await merged.close();
+  });
+
+  const total = async (table: 'cafes' | 'drinks') =>
+    Number(
+      (await merged.query<{ n: number }>(`select count(*)::int as n from public.${table}`)).rows[0]
+        .n
+    );
+
+  it('adds nothing when a seeded café was merged into another and its drinks moved', async () => {
+    await merged.exec(SEED);
+    const keep = await merged.query<{ id: string }>(
+      `insert into public.cafes (name, city_slug, area, status)
+       values ('Kurasu Waterloo', 'singapore', 'Waterloo Street', 'approved') returning id`
+    );
+    const dup = await merged.query<{ id: string }>(
+      `select id from public.cafes where name = 'Kurasu' and city_slug = 'singapore'`
+    );
+    await merged.exec(`set request.jwt.claim.sub = '${ADMIN}'; set role authenticated;`);
+    try {
+      await merged.query('select public.merge_cafe ($1, $2)', [dup.rows[0].id, keep.rows[0].id]);
+    } finally {
+      await merged.exec('reset role; reset request.jwt.claim.sub;');
+    }
+    const cafesBefore = await total('cafes');
+    const drinksBefore = await total('drinks');
+
+    await merged.exec(SEED);
+
+    expect(await total('cafes')).toBe(cafesBefore);
+    expect(await total('drinks')).toBe(drinksBefore);
+  });
+});
