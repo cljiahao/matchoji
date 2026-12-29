@@ -4,7 +4,8 @@ import { z } from 'zod';
 import type { Database } from '@/integrations/supabase/database.types';
 import { isMissingTable } from '@/integrations/supabase/missing-table';
 
-import type { Cafe, Drink } from '../types';
+import { CitySlugSchema, DEFAULT_CITY } from '../lib/city';
+import type { Cafe, CitySlug, Drink, FlowDrink } from '../types';
 import { CAFE_COLUMNS, DRINK_COLUMNS, toCafe, toDrink } from './cafes-service';
 
 type Client = SupabaseClient<Database>;
@@ -20,22 +21,34 @@ function likePattern(query: string): string {
 
 // Approved cafés plus the searcher's own pending ones (RLS hides everyone else's), so a person
 // can pick the café they just added. Merged duplicates are skipped: their survivor is listed.
-export async function searchCafes(supabase: Client, rawQuery: string): Promise<Cafe[]> {
+// The chosen city is read on its own so that a long list elsewhere cannot push it off the end.
+export async function searchCafes(
+  supabase: Client,
+  rawQuery: string,
+  city: CitySlug = DEFAULT_CITY
+): Promise<Cafe[]> {
   const query = searchTermSchema.parse(rawQuery);
   if (!query) return [];
-  const { data, error } = await supabase
-    .from('cafes')
-    .select(CAFE_COLUMNS)
-    .ilike('name', likePattern(query))
-    .in('status', ['approved', 'pending'])
-    .is('merged_into', null)
-    .order('name')
-    .limit(LIMIT);
-  if (error) {
+  const chosen = CitySlugSchema.parse(city);
+  const matching = () =>
+    supabase
+      .from('cafes')
+      .select(CAFE_COLUMNS)
+      .ilike('name', likePattern(query))
+      .in('status', ['approved', 'pending'])
+      .is('merged_into', null)
+      .order('name')
+      .limit(LIMIT);
+  const results = await Promise.all([
+    matching().eq('city_slug', chosen),
+    matching().neq('city_slug', chosen),
+  ]);
+  const rows = results.flatMap(({ data, error }) => {
+    if (!error) return data;
     if (isMissingTable(error)) return [];
     throw error;
-  }
-  return data.map(toCafe);
+  });
+  return rows.slice(0, LIMIT).map(toCafe);
 }
 
 // A café's drinks, narrowed by what has been typed so far. An empty query lists the first few.
@@ -71,4 +84,51 @@ export async function loadIsTrustedTaster(supabase: Client, userId: string): Pro
     .maybeSingle();
   if (error) throw error;
   return data?.is_trusted_taster ?? false;
+}
+
+// A café or drink named in a link. Anything this person cannot rate at is simply not found.
+export async function findCafeBySlug(supabase: Client, slug: string): Promise<Cafe | null> {
+  const { data, error } = await supabase
+    .from('cafes')
+    .select(CAFE_COLUMNS)
+    .eq('slug', slug)
+    .in('status', ['approved', 'pending'])
+    .is('merged_into', null)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? toCafe(data) : null;
+}
+
+export async function findDrinkBySlugs(
+  supabase: Client,
+  cafeSlug: string,
+  drinkSlug: string
+): Promise<FlowDrink | null> {
+  const cafe = await findCafeBySlug(supabase, cafeSlug);
+  if (!cafe) return null;
+  const { data, error } = await supabase
+    .from('drinks')
+    .select(DRINK_COLUMNS)
+    .eq('cafe_id', cafe.id)
+    .eq('slug', drinkSlug)
+    .in('status', ['approved', 'pending'])
+    .is('merged_into', null)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const { slug, name, area, citySlug } = cafe;
+  return { ...toDrink(data), cafe: { slug, name, area, citySlug } };
+}
+
+// added_by is not granted to readers, so "did I add this" is asked of the viewer's own lists.
+export async function isMyCafe(supabase: Client, id: string): Promise<boolean> {
+  const { data, error } = await supabase.from('my_cafes').select('id').eq('id', id).maybeSingle();
+  if (error) throw error;
+  return data !== null;
+}
+
+export async function isMyDrink(supabase: Client, id: string): Promise<boolean> {
+  const { data, error } = await supabase.from('my_drinks').select('id').eq('id', id).maybeSingle();
+  if (error) throw error;
+  return data !== null;
 }

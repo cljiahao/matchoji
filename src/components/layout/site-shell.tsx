@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { ResumeLog } from '@/components/widgets/log-dialog';
+
 import { MobileTabBar } from './mobile-tab-bar';
 import { Navbar } from './navbar';
 import { SiteFooter } from './site-footer';
@@ -29,6 +31,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       </main>
       <SiteFooter />
       <MobileTabBar />
+      <ResumeLog />
     </div>
   );
 }

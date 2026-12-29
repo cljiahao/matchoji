@@ -1,7 +1,16 @@
-export { CITIES, CITY_COOKIE, CitySlugSchema, DEFAULT_CITY, cityBySlug, resolveCity } from './city';
+export {
+  CITIES,
+  CITY_COOKIE,
+  CitySlugSchema,
+  DEFAULT_CITY,
+  cityBySlug,
+  currentCity,
+  resolveCity,
+} from './city';
 export { formatPrice } from './format';
 export { cafeHref, cityHref, drinkHref } from './hrefs';
 export { BASE_LABELS, SERVING_LABELS, STYLE_LABELS } from './labels';
+export { logReturnPath, readLogIntent, withoutLogIntent, type LogIntent } from './log-intent';
 export { cafePins } from './pins';
 export { COMMUNITY_THRESHOLD, compareDrinks, qualifiesForTop } from './rank';
 export { SlugSchema } from './slug';

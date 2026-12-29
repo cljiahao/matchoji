@@ -2,7 +2,7 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const state = vi.hoisted(() => ({ page: { kind: 'missing' } as unknown }));
+const state = vi.hoisted(() => ({ page: { kind: 'missing' } as unknown, mine: false }));
 
 vi.mock('next/navigation', () => ({
   notFound: () => {
@@ -23,6 +23,10 @@ vi.mock('@/features/cafes', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/features/cafes')>()),
   getCafePage: async () => state.page,
   latestTasterReviews: async () => [],
+  isMyCafe: async () => state.mine,
+  // The dialog these belong to is covered by their own tests.
+  LogHere: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  LogHereButton: () => <button>Log a drink here</button>,
 }));
 
 import CafePage, { generateMetadata } from './page';
@@ -52,6 +56,7 @@ const params = (slug: string) => ({ params: Promise.resolve({ slug }) });
 
 beforeEach(() => {
   state.page = { kind: 'missing' };
+  state.mine = false;
 });
 
 describe('café page', () => {
@@ -129,5 +134,43 @@ describe('café page', () => {
   it('metadata describes a found café', async () => {
     state.page = { kind: 'found', cafe, scores, drinks: [] };
     expect(await generateMetadata(params('kurasu-bugis'))).toEqual({ title: 'Kurasu' });
+  });
+
+  it('offers to log a drink, on the page and in the empty drinks state', async () => {
+    state.page = { kind: 'found', cafe, scores, drinks: [] };
+    render(await CafePage(params('kurasu-bugis')));
+    expect(screen.getAllByRole('button', { name: 'Log a drink here' })).toHaveLength(2);
+  });
+
+  it('offers no logging at a pending café to someone who did not add it', async () => {
+    state.page = { kind: 'found', cafe: { ...cafe, status: 'pending' }, scores, drinks: [] };
+    render(await CafePage(params('kurasu-bugis')));
+    expect(screen.queryByRole('button', { name: 'Log a drink here' })).toBeNull();
+  });
+
+  it('lets whoever added a pending café log a drink there', async () => {
+    state.mine = true;
+    state.page = { kind: 'found', cafe: { ...cafe, status: 'pending' }, scores, drinks: [] };
+    render(await CafePage(params('kurasu-bugis')));
+    expect(screen.getAllByRole('button', { name: 'Log a drink here' })).toHaveLength(2);
+  });
+
+  it('links directions to the coordinates, opened safely in a new tab', async () => {
+    state.page = { kind: 'found', cafe, scores, drinks: [] };
+    render(await CafePage(params('kurasu-bugis')));
+    const link = screen.getByRole('link', { name: 'Directions' });
+    expect(link.getAttribute('href')).toBe(
+      'https://www.google.com/maps/search/?api=1&query=1.3%2C103.85'
+    );
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+  });
+
+  it('links directions to the name and address when there are no coordinates', async () => {
+    state.page = { kind: 'found', cafe: { ...cafe, lat: null, lng: null }, scores, drinks: [] };
+    render(await CafePage(params('kurasu-bugis')));
+    expect(screen.getByRole('link', { name: 'Directions' }).getAttribute('href')).toBe(
+      'https://www.google.com/maps/search/?api=1&query=Kurasu%2C%201%20Bugis%20St'
+    );
   });
 });

@@ -1,37 +1,39 @@
 'use client';
 
+import { ArrowLeft } from 'lucide-react';
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import type { DrinkBase } from '@/integrations/supabase/database.types';
 
 import { useCafeSearch } from '../hooks/use-cafe-search.query';
 import { useDrinkSearch } from '../hooks/use-drink-search.query';
 import { useIsTrustedTaster } from '../hooks/use-trusted-taster.query';
 import { cityBySlug } from '../lib/city';
+import { drinkHref } from '../lib/hrefs';
 import { BASE_LABELS, SERVING_LABELS, STYLE_LABELS } from '../lib/labels';
-import type { Cafe, Drink, DrinkListing } from '../types';
+import type { Cafe, Drink, FlowCafe, FlowDrink } from '../types';
 import { AddCafeForm } from './add-cafe-form';
 import { AddDrinkForm } from './add-drink-form';
 import { DrinkReviewForm } from './drink-review-form';
 import { SearchCombobox } from './search-combobox';
 
-type Step = 'cafe' | 'add-cafe' | 'drink' | 'add-drink' | 'rate';
+type Step = 'cafe' | 'add-cafe' | 'drink' | 'add-drink' | 'rate' | 'done';
 
 interface DrinkLogFlowProps {
   // Set when logging from a drink's own page: skips straight to rating it.
-  initialDrink?: Pick<DrinkListing, 'id' | 'name' | 'base'>;
+  initialDrink?: FlowDrink;
+  // Set when logging from a café's page: opens on its drinks.
+  initialCafe?: FlowCafe;
   // Set from an empty café list: opens on the add-café form, since there is nothing to pick.
   startAtAddCafe?: boolean;
+  // Offered beside the café search, where the caller also has the tea flow to switch to.
+  onBrewedAtHome?: () => void;
   onDone: () => void;
 }
 
-interface RateTarget {
-  id: string;
-  name: string;
-  base: DrinkBase;
-}
+type RateTarget = Pick<Drink, 'id' | 'name' | 'slug' | 'base' | 'status'>;
 
 function cafeDetail(cafe: Cafe): string {
   const place = [cafe.area, cityBySlug(cafe.citySlug)?.name].filter(Boolean).join(', ');
@@ -44,24 +46,44 @@ function drinkDetail(drink: Drink): string {
   return parts.join(' · ');
 }
 
-function openingStep(
-  initialDrink: DrinkLogFlowProps['initialDrink'],
-  startAtAddCafe: boolean
-): Step {
+function openingStep({ initialDrink, initialCafe, startAtAddCafe }: DrinkLogFlowProps): Step {
   if (initialDrink) return 'rate';
+  if (initialCafe) return 'drink';
   return startAtAddCafe ? 'add-cafe' : 'cafe';
+}
+
+function openingCafe({ initialDrink, initialCafe }: DrinkLogFlowProps): FlowCafe | undefined {
+  if (!initialDrink) return initialCafe;
+  const { slug, name } = initialDrink.cafe;
+  return { id: initialDrink.cafeId, slug, name };
+}
+
+function pendingNote(cafe: FlowCafe, drink: RateTarget): string | null {
+  const waiting = [
+    cafe.status === 'pending' ? 'café' : null,
+    drink.status === 'pending' ? 'drink' : null,
+  ].filter(Boolean);
+  if (waiting.length === 0) return null;
+  const subject = `The ${waiting.join(' and the ')}`;
+  return `${subject} ${waiting.length > 1 ? 'are' : 'is'} still awaiting approval, so others cannot see your rating yet.`;
+}
+
+function BackButton({ onClick }: { onClick: () => void }) {
+  return (
+    <Button type="button" variant="ghost" onClick={onClick} className="min-h-11 justify-self-start">
+      <ArrowLeft aria-hidden="true" />
+      Back
+    </Button>
+  );
 }
 
 // The café-drink path of the log dialog: pick or add a café, pick or add a drink, then rate it.
 // Closing unmounts it, so each opening starts fresh. Items the person adds wait for review but
 // are theirs to rate straight away.
-export default function DrinkLogFlow({
-  initialDrink,
-  startAtAddCafe = false,
-  onDone,
-}: DrinkLogFlowProps) {
-  const [step, setStep] = useState<Step>(() => openingStep(initialDrink, startAtAddCafe));
-  const [cafe, setCafe] = useState<Cafe | undefined>();
+export default function DrinkLogFlow(props: DrinkLogFlowProps) {
+  const { initialDrink, onBrewedAtHome, onDone } = props;
+  const [step, setStep] = useState<Step>(() => openingStep(props));
+  const [cafe, setCafe] = useState<FlowCafe | undefined>(() => openingCafe(props));
   const [target, setTarget] = useState<RateTarget | undefined>(initialDrink);
   const [cafeQuery, setCafeQuery] = useState('');
   const [drinkQuery, setDrinkQuery] = useState('');
@@ -94,11 +116,21 @@ export default function DrinkLogFlow({
     setStep('rate');
   }
 
+  function showDrinks() {
+    setDrinkQuery('');
+    setStep('drink');
+  }
+
+  let title = 'Log a drink';
+  if (step === 'rate' && target) title = `Rate ${target.name}`;
+  if (step === 'done') title = 'Rating saved';
+  const note = step === 'done' && cafe && target ? pendingNote(cafe, target) : null;
+
   return (
     <>
       <DialogHeader>
         <DialogTitle ref={headingRef} tabIndex={-1} className="outline-none">
-          {step === 'rate' && target ? `Rate ${target.name}` : 'Log a café drink'}
+          {title}
         </DialogTitle>
         <DialogDescription>
           {step === 'cafe' && 'Which café was it at?'}
@@ -108,8 +140,12 @@ export default function DrinkLogFlow({
           {step === 'add-drink' &&
             "Add the drink. You can rate it now; it's listed once we've checked it."}
           {step === 'rate' && 'How was it?'}
+          {step === 'done' && `You rated ${target?.name} at ${cafe?.name}.`}
         </DialogDescription>
       </DialogHeader>
+
+      {step === 'drink' && <BackButton onClick={() => setStep('cafe')} />}
+      {step === 'rate' && cafe && <BackButton onClick={showDrinks} />}
 
       {step === 'cafe' && (
         <SearchCombobox
@@ -133,6 +169,17 @@ export default function DrinkLogFlow({
           addLabel="Add this café"
           onAddNew={() => setStep('add-cafe')}
         />
+      )}
+
+      {step === 'cafe' && onBrewedAtHome && (
+        <Button
+          type="button"
+          variant="link"
+          onClick={onBrewedAtHome}
+          className="text-muted-foreground min-h-11 justify-self-center"
+        >
+          Log a tea brewed at home
+        </Button>
       )}
 
       {step === 'add-cafe' && (
@@ -190,7 +237,27 @@ export default function DrinkLogFlow({
         <p className="text-muted-foreground text-sm">Loading…</p>
       )}
       {step === 'rate' && target && isTaster !== undefined && (
-        <DrinkReviewForm drink={target} isTaster={isTaster} onLogged={onDone} />
+        <DrinkReviewForm drink={target} isTaster={isTaster} onLogged={() => setStep('done')} />
+      )}
+
+      {step === 'done' && cafe && target && (
+        <div className="space-y-3">
+          {note && <p className="bg-muted rounded-2xl px-5 py-4 text-sm">{note}</p>}
+          <Button asChild size="lg" className="min-h-11 w-full">
+            <Link href={drinkHref(cafe.slug, target.slug)} onClick={onDone}>
+              View drink
+            </Link>
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            onClick={showDrinks}
+            className="min-h-11 w-full"
+          >
+            Log another here
+          </Button>
+        </div>
       )}
     </>
   );

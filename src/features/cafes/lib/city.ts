@@ -26,3 +26,13 @@ export function resolveCity(query: string | undefined, cookie: string | undefine
 export function cityBySlug(slug: string): City | undefined {
   return CITIES.find((c) => c.slug === slug);
 }
+
+// The browser's side of resolveCity, for the log dialog, which has no server render to read from.
+export function currentCity(): CitySlug {
+  const query = new URLSearchParams(window.location.search).get('city') ?? undefined;
+  const cookie = document.cookie
+    .split('; ')
+    .find((entry) => entry.startsWith(`${CITY_COOKIE}=`))
+    ?.slice(CITY_COOKIE.length + 1);
+  return resolveCity(query, cookie);
+}

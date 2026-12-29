@@ -2,7 +2,9 @@
 
 ## Purpose
 
-`LogDialog`, the app-wide way to log a tasting (navbar, mobile tab bar, home, Explore and the journal). A chooser asks "A café drink" or "A tea I brewed" and routes to `DrinkLogFlow` (`cafes`) or `LogTastingFlow` (`reviews`), both loaded with `next/dynamic` on first use. `initial` skips the chooser: `{ kind: 'drink', drink }` goes straight to rating that drink, `{ kind: 'tea', prep }` opens the tea flow with a recipe's brew settings. Logging needs an account, so a signed-out visitor gets the sign-in dialog instead; closing the dialog resets it to the chooser.
+`LogDialog`, the app-wide way to log (navbar, mobile tab bar, home, Explore and the journal), titled "Log a drink" like its button. It opens straight on the café drink steps (`DrinkLogFlow`, `cafes`), with a secondary option for a tea brewed at home (`LogTastingFlow`, `reviews`), both loaded with `next/dynamic` on first use. `initial` starts elsewhere: `{ kind: 'drink', drink }` rates that drink, `{ kind: 'drink', cafe }` lists that café's drinks, `{ kind: 'tea', prep }` opens the tea flow with a recipe's brew settings. Logging needs an account, so a signed-out visitor gets the sign-in dialog instead, and the return path carries what they were logging.
+
+`ResumeLog`, mounted once in the app shell, reads that path after sign-in and opens one dialog; the other `LogDialog`s never read the URL.
 
 It is not re-exported from the widgets `index.ts`: importing it there would pull the `cafes` and `reviews` features into every page that uses `BackLink`. Import it from `@/components/widgets/log-dialog`. `LogTastingDialog` (`reviews`) still serves the recipe button's tea-only path.
 
@@ -15,6 +17,8 @@ It is not re-exported from the widgets `index.ts`: importing it there would pull
 - `index.ts`
 - `log-dialog.test.tsx`
 - `log-dialog.tsx`
+- `resume-log.test.tsx`
+- `resume-log.tsx`
 
 ## Parent
 
