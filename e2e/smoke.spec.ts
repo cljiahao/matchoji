@@ -57,8 +57,9 @@ test.describe('public pages', () => {
     const map = page.getByRole('region', { name: 'Map of tea-growing regions' });
     const empty = page.getByText('No regions listed yet.');
     const list = page.locator('main ul a[href^="/explore"]').first();
-    // The map only draws when a region has coordinates; the list alone is a valid page.
-    await expect(map.or(list).or(empty)).toBeVisible();
+    // The map only draws when a region has coordinates; the list alone is a valid page, and with
+    // both present the union matches two elements, so take the first.
+    await expect(map.or(list).or(empty).first()).toBeVisible();
     if (await empty.isVisible()) return;
     await expect(list).toBeVisible();
     if (await map.count()) await expect(map).toHaveClass(/leaflet-container/);
@@ -85,19 +86,24 @@ test.describe('public pages', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Top teas at home' })).toBeVisible();
   });
 
-  test('an old tea list link lands on /top/teas, and a junk slug is not found', async ({
-    page,
-  }) => {
-    // The group's loading boundary flushes the shell first, so over HTTP the 308 shows as a 200
-    // plus a client redirect; the unit tests hold the 308 itself. /top/matcha is a list only once
-    // enough teas are rated, so either outcome is right, but never a page left at /top/matcha.
-    await page.goto('/top/matcha');
-    await page.waitForLoadState('networkidle');
-    if (page.url().endsWith('/top/teas/matcha')) {
-      await expect(page.getByRole('link', { name: 'All tea lists' })).toBeVisible();
-    } else {
-      await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('Top drinks');
-    }
+  test.describe('old tea list links', () => {
+    // /top/matcha ends in not-found while too few teas are rated, and the browser logs that 404.
+    test.use({ allowedProblems: [/^console: Failed to load resource: .*status of 404/] });
+
+    test('an old tea list link lands on /top/teas, and a junk slug is not found', async ({
+      page,
+    }) => {
+      // The group's loading boundary flushes the shell first, so over HTTP the 308 shows as a 200
+      // plus a client redirect; the unit tests hold the 308 itself. /top/matcha is a list only once
+      // enough teas are rated, so either outcome is right, but never a page left at /top/matcha.
+      await page.goto('/top/matcha');
+      await page.waitForLoadState('networkidle');
+      if (page.url().endsWith('/top/teas/matcha')) {
+        await expect(page.getByRole('link', { name: 'All tea lists' })).toBeVisible();
+      } else {
+        await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('Top drinks');
+      }
+    });
   });
 });
 
@@ -108,11 +114,14 @@ test.describe('café guide', () => {
       page.getByRole('heading', { level: 1, name: 'Hojicha and matcha cafés' })
     ).toBeVisible();
     await expect(page.getByRole('link', { name: 'Singapore' })).toBeVisible();
+    // Scoped to main: while a Suspense boundary streams in, React holds a hidden copy of its
+    // content outside main, and strict mode counts hidden matches too.
+    const main = page.locator('#main-content');
     await expect(
-      page
-        .locator('main ul a[href^="/cafes/"]')
+      main
+        .locator('ul a[href^="/cafes/"]')
         .first()
-        .or(page.getByText(/^No cafés (listed|match)/))
+        .or(main.getByText(/^No cafés (listed|match)/))
     ).toBeVisible();
   });
 
@@ -127,8 +136,9 @@ test.describe('café guide', () => {
   test('tasters lists tasters, or says there are none', async ({ page }) => {
     await page.goto('/tasters');
     await expect(page.getByRole('heading', { level: 1, name: 'Trusted tasters' })).toBeVisible();
+    const main = page.locator('#main-content');
     await expect(
-      page.locator('main ul a[href^="/u/"]').first().or(page.getByText('No trusted tasters yet.'))
+      main.locator('ul a[href^="/u/"]').first().or(main.getByText('No trusted tasters yet.'))
     ).toBeVisible();
   });
 
@@ -168,8 +178,9 @@ test.describe('search engine files', () => {
     const robots = await (await request.get('/robots.txt')).text();
     expect(robots).toMatch(/Sitemap: https?:\/\/.+\/sitemap\.xml/);
     const sitemap = await (await request.get('/sitemap.xml')).text();
-    // Tea and café entries depend on data, so the fixed pages are what a fresh database shows.
-    expect(sitemap).toContain('/cafes');
+    // Tea and café entries depend on data, and /cafes stays out (noindex) until a café exists, so
+    // only the always-listed pages are checked.
     expect(sitemap).toContain('/explore');
+    expect(sitemap).toContain('/regions');
   });
 });
