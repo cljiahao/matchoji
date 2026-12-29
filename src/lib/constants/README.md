@@ -9,7 +9,7 @@ routes (`/`, `/explore`, `/regions`, `/regions/supply`, `/journal`, `/learn`, `/
 `PAGE_ROUTES.TOP` is the top-lists index.
 `PAGE_ROUTES.SHOPS` is `/shops`, the in-person shop map; `PAGE_ROUTES.CAFES` is `/cafes`, the café list.
 
-`PAGE_ROUTES.TASTERS` is `/tasters` and `PAGE_ROUTES.HOW_WE_RATE` is `/about/how-we-rate`.
+`PAGE_ROUTES.TASTERS` is `/tasters` and `PAGE_ROUTES.HOW_WE_RATE` is `/about/how-we-rate`. `PAGE_ROUTES.ADMIN` is `/admin`, linked from the account menu for admins only.
 
 `site.ts` holds `SITE_TAGLINE` and `SITE_DESCRIPTION`, the one statement of the positioning that the layout, manifest and share image reuse.
 
