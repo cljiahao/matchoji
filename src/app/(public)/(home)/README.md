@@ -6,7 +6,7 @@ A route group with no URL segment: the home page and its skeleton. It exists so 
 
 The home page has its own `generateMetadata`: title, description and a canonical `/?city=<city>` for the resolved city (query, else cookie, else Singapore).
 
-Hojicha and matcha drinks are ranked separately across all styles, and a list with no ranked drink hides. Cafés with no area are listed under the city's name. `log-drink-button.tsx` is the "Log a drink" prompt shared by home, Top, Tasters and Search.
+Hojicha and matcha drinks are ranked separately across all styles, a list with no ranked drink hides, and "More <base> drinks" opens that section of `/top`. Cafés with no area have no page of their own, so the last chip is "All of <city>", counting and opening the whole city. `log-drink-button.tsx` is the "Log a drink" prompt shared by home, Top, Tasters and Search.
 
 ## Contents
 

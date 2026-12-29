@@ -12,17 +12,17 @@ interface CafeFiltersProps {
   areas: string[];
   area: string | undefined;
   tasterOnly: boolean;
-  // Whether any café in the city has a taster review, so the checkbox could narrow the list.
-  hasTasterReviews: boolean;
+  // Whether some cafés in the city have a taster review and some do not.
+  tasterNarrows: boolean;
 }
 
 // A GET form: the filters live in the URL, so a filtered list can be shared. With script each
 // change navigates at once; without it the noscript button submits the form.
-export function CafeFilters({ city, areas, area, tasterOnly, hasTasterReviews }: CafeFiltersProps) {
+export function CafeFilters({ city, areas, area, tasterOnly, tasterNarrows }: CafeFiltersProps) {
   const router = useRouter();
   const [chosen, setChosen] = useOptimistic({ area: area ?? '', tasterOnly });
   const options = area && !areas.includes(area) ? [area, ...areas] : areas;
-  const showTaster = hasTasterReviews || tasterOnly;
+  const showTaster = tasterNarrows || tasterOnly;
 
   if (options.length === 0 && !showTaster) return null;
 

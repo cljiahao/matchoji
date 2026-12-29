@@ -11,16 +11,34 @@ import {
   cityBySlug,
   cityHref,
   listTopDrinkLists,
+  listTopDrinks,
   resolveCity,
   topTeasHref,
+  type CitySlug,
 } from '@/features/cafes';
 import { createClient } from '@/integrations/supabase/server';
 import { PAGE_ROUTES } from '@/lib/constants/routes';
 
 import { LogDrinkButton } from '../(home)/log-drink-button';
 
+const TOP_BASES = ['hojicha', 'matcha'] as const;
+const ALL_STYLES_SIZE = 20;
+
 // One read per request, shared by the page and its metadata.
 const loadLists = cache(async () => listTopDrinkLists(await createClient()));
+
+// The ranking home previews. The style lists below leave out drinks of style "other", so this is
+// what decides whether the city has anything ranked.
+const loadRankings = cache(async (city: CitySlug) => {
+  const supabase = await createClient();
+  const rankings = await Promise.all(
+    TOP_BASES.map(async (base) => ({
+      base,
+      drinks: await listTopDrinks(supabase, { city, base, limit: ALL_STYLES_SIZE }),
+    }))
+  );
+  return rankings.filter(({ drinks }) => drinks.length > 0);
+});
 
 interface TopIndexProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -36,14 +54,14 @@ async function chosenCity(searchParams: TopIndexProps['searchParams']) {
 export async function generateMetadata({ searchParams }: TopIndexProps): Promise<Metadata> {
   await connection();
   const city = await chosenCity(searchParams);
-  const lists = await loadLists();
+  const ranked = await loadRankings(city);
   return {
     title: 'Top hojicha and matcha drinks',
     description:
       'The best-rated hojicha and matcha drinks in Singapore and Johor Bahru, ranked by trusted tasters first.',
     alternates: { canonical: cityHref(PAGE_ROUTES.TOP, city) },
-    // A city with no lists is a thin page; keep it out of search until there is something to rank.
-    ...(!lists.some((list) => list.city === city) && { robots: { index: false } }),
+    // A city with nothing ranked is a thin page; keep it out of search until there is.
+    ...(ranked.length === 0 && { robots: { index: false } }),
   };
 }
 
@@ -52,7 +70,8 @@ export default async function TopIndexPage({ searchParams }: TopIndexProps) {
   await connection();
   const city = await chosenCity(searchParams);
   const cityName = cityBySlug(city)?.name ?? city;
-  const lists = (await loadLists()).filter((list) => list.city === city);
+  const [ranked, allLists] = await Promise.all([loadRankings(city), loadLists()]);
+  const lists = allLists.filter((list) => list.city === city);
 
   return (
     <div className="max-w-site mx-auto w-full px-6 py-10 sm:py-14">
@@ -65,7 +84,7 @@ export default async function TopIndexPage({ searchParams }: TopIndexProps) {
         <CitySwitch current={city} />
       </div>
 
-      {lists.length === 0 && (
+      {ranked.length === 0 && (
         <div className="bg-muted mt-8 flex flex-col items-center gap-4 rounded-3xl px-6 py-16 text-center">
           <p className="text-muted-foreground max-w-md">
             No top drinks in {cityName} yet. Lists appear once a drink has a taster review or three
@@ -75,10 +94,26 @@ export default async function TopIndexPage({ searchParams }: TopIndexProps) {
         </div>
       )}
 
+      {ranked.map(({ base, drinks }) => (
+        <section key={base} aria-labelledby={`top-${base}`} className="mt-10">
+          {/* Home links here; the margin keeps the heading clear of the sticky header. */}
+          <h2 id={`top-${base}`} className="scroll-mt-24 text-2xl font-bold tracking-tight">
+            Top {base} drinks in {cityName}
+          </h2>
+          <ol className="mt-4 grid gap-4 md:grid-cols-2">
+            {drinks.map((drink) => (
+              <li key={drink.id}>
+                <DrinkRow drink={drink} showCafe />
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+
       {lists.length > 0 && (
-        <section aria-labelledby="top-city" className="mt-10">
+        <section aria-labelledby="top-city" className="mt-14">
           <h2 id="top-city" className="text-2xl font-bold tracking-tight">
-            {cityName}
+            By style in {cityName}
           </h2>
           <ul className="mt-4 grid gap-6 md:grid-cols-2">
             {lists.map((list) => (

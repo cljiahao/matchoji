@@ -66,6 +66,16 @@ export default async function CafesPage({ searchParams }: CafesPageProps) {
   const noneMatch = cafes.length === 0 && everyCafe.length > 0;
   const pins = cafePins(cafes);
   const areas = [...new Set(everyCafe.flatMap((c) => (c.area ? [c.area] : [])))].sort();
+  // A filter is offered only when choosing it would leave some café out.
+  const areaNarrows = areas.length > 1 || everyCafe.some((c) => !c.area);
+  const tasted = everyCafe.filter((c) => c.scores.tasterCount > 0).length;
+  const summary = [
+    `${cafes.length} ${cafes.length === 1 ? 'café' : 'cafés'} in ${cityName}`,
+    area,
+    tasterOnly ? 'taster-reviewed only' : undefined,
+  ]
+    .filter(Boolean)
+    .join(', ');
 
   return (
     <div className="max-w-site mx-auto w-full px-6 py-10 sm:py-14">
@@ -83,13 +93,17 @@ export default async function CafesPage({ searchParams }: CafesPageProps) {
         <div className="mt-4">
           <CafeFilters
             city={city}
-            areas={areas}
+            areas={areaNarrows ? areas : []}
             area={area}
             tasterOnly={tasterOnly}
-            hasTasterReviews={everyCafe.some((c) => c.scores.tasterCount > 0)}
+            tasterNarrows={tasted > 0 && tasted < everyCafe.length}
           />
         </div>
       )}
+      {/* Outside the branches below, so the same region stays mounted and its changes are read. */}
+      <p role="status" aria-live="polite" className="sr-only">
+        {summary}
+      </p>
       {cafes.length > 0 ? (
         <div className="mt-6 space-y-6">
           {pins.length > 0 && (

@@ -5,7 +5,7 @@
 Next.js App Router tree — pages, layouts, and API route handlers. `globals.css` holds the
 theme tokens and the few global rules (focus outline, pill buttons, number and date fields).
 `layout.tsx` sets the metadata base (`SITE_URL`) and the "%s · Matchoji" title template, and passes the request's CSP nonce to the theme script (which also makes every page render per request);
-`not-found.tsx` covers URLs outside every route (inside `SiteShell`, with the title "Page not found"); `sitemap.ts` lists the browse pages, `/top`, `/top/teas`, each drink list and tea list that exists, the Learn courses, lessons, recipes and guides, and
+`not-found.tsx` covers URLs outside every route (inside `SiteShell`, with the title "Page not found"); `sitemap.ts` lists the browse pages, `/top/teas`, each drink list and tea list that exists, the Learn courses, lessons, recipes and guides, and
 catalogue teas (read per request) and `robots.ts` keeps admin, account, journal, sell and auth pages
 out of search engines. Theme tokens meet WCAG AA, which `globals.test.ts` checks (field edges 3:1, muted, brand and category text 4.5:1 in both themes); the dark block is opt-in through the footer's theme toggle, with Light the default and `enableSystem` on; `error.tsx` and `auth/error/` render a `main` landmark with one h1.
 
@@ -17,7 +17,7 @@ Sharing and install: `opengraph-image.tsx` is the site-wide link preview (the te
 
 `sitemap.ts` also lists `/tasters` and `/about/how-we-rate`.
 
-The root layout, web manifest and share image take their description and alt text from `SITE_DESCRIPTION` / `SITE_TAGLINE` (`lib/constants/site.ts`), so they state the café-drink positioning. `sitemap.ts` lists each city's home (`/?city=`) and, only when the city has a café, its list (`/cafes?city=`), and leaves out `/top` and `/tasters` while they are empty, matching their `noindex`. The root not-found page links to cafés first.
+The root layout, web manifest and share image take their description and alt text from `SITE_DESCRIPTION` / `SITE_TAGLINE` (`lib/constants/site.ts`), so they state the café-drink positioning. `sitemap.ts` lists each city's home (`/?city=`) and, only when the city has a café, its list (`/cafes?city=`), lists `/top?city=` only when the city has a ranked drink, and leaves out `/tasters` while it is empty, matching their `noindex`. The root not-found page links to cafés first.
 
 ## Contents
 

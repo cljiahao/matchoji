@@ -7,7 +7,7 @@ All notable changes to this project are documented here. Format follows
 
 ### Changed
 
-- Cafés and drinks can be searched. The header search and the phone search icon now go to `/search`, which lists matching cafés and drinks, then teas (`noindex`; `/explore` keeps its own tea search). Home ranks hojicha and matcha drinks separately across every style and lists cafés with no area under the city. `/cafes` shows its filters only when there is something to filter, applies them on change, offers "Clear filters", keeps "Add a café" and draws the map only with a pin. `/top` follows the chosen city with a city switch, and its empty state and `/tasters` ask to log a drink. No migration.
+- Cafés and drinks can be searched. The header search and the phone search icon now go to `/search`, which lists matching cafés and drinks, then teas (`noindex`; `/explore` keeps its own tea search). Home ranks hojicha and matcha drinks separately across every style and lists cafés with no area under the city. `/cafes` shows its filters only when there is something to filter, applies them on change, offers "Clear filters", keeps "Add a café" and draws the map only with a pin. `/top` follows the chosen city with a city switch, and its empty state and `/tasters` ask to log a drink. `/top` also ranks every style together for each base, which home links to, and the sitemap lists `/top` only for cities with a ranked drink. No migration.
 - Vercel functions now run in Singapore (`sin1`, set in the new `vercel.json`) instead of the default US East, so server renders sit next to Supabase and close to readers in Singapore and Johor Bahru. No code or migration change.
 
 ### Security

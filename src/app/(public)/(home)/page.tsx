@@ -179,10 +179,10 @@ export default async function Home({ searchParams }: HomeProps) {
                 Top {base} drinks in {cityName}
               </h2>
               <Link
-                href={cityHref(PAGE_ROUTES.TOP, city)}
-                className="text-brand shrink-0 text-sm font-semibold hover:underline"
+                href={`${cityHref(PAGE_ROUTES.TOP, city)}#top-${base}`}
+                className="text-brand inline-flex min-h-11 shrink-0 items-center text-sm font-semibold hover:underline"
               >
-                See all
+                More {base} drinks
               </Link>
             </div>
             <ol className="grid gap-4 md:grid-cols-2">
@@ -215,8 +215,10 @@ export default async function Home({ searchParams }: HomeProps) {
                     href={areaHref(city, area)}
                     className="border-border hover:bg-muted inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold"
                   >
-                    {area ?? cityName}
-                    <span className="text-muted-foreground font-normal">{count}</span>
+                    {area ?? `All of ${cityName}`}
+                    <span className="text-muted-foreground font-normal">
+                      {area ? count : cafes.length}
+                    </span>
                   </Link>
                 </li>
               ))}

@@ -14,7 +14,7 @@ const props = {
   areas: ['Bugis', 'Tiong Bahru'],
   area: undefined as string | undefined,
   tasterOnly: false,
-  hasTasterReviews: true,
+  tasterNarrows: true,
 };
 
 beforeEach(() => push.mockReset());
@@ -80,20 +80,18 @@ describe('CafeFilters', () => {
     expect(screen.getByRole('checkbox')).toBeInTheDocument();
     noAreas.unmount();
 
-    render(<CafeFilters {...props} hasTasterReviews={false} />);
+    render(<CafeFilters {...props} tasterNarrows={false} />);
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
     expect(screen.getByRole('combobox')).toBeInTheDocument();
   });
 
   it('renders nothing when there is nothing to filter', () => {
-    const { container } = render(<CafeFilters {...props} areas={[]} hasTasterReviews={false} />);
+    const { container } = render(<CafeFilters {...props} areas={[]} tasterNarrows={false} />);
     expect(container).toBeEmptyDOMElement();
   });
 
   it('keeps a filter the URL set, even if no café matches it', () => {
-    render(
-      <CafeFilters {...props} areas={[]} area="Nowhere" tasterOnly hasTasterReviews={false} />
-    );
+    render(<CafeFilters {...props} areas={[]} area="Nowhere" tasterOnly tasterNarrows={false} />);
     expect(screen.getByRole('combobox', { name: 'Area' })).toHaveValue('Nowhere');
     expect(screen.getByRole('checkbox', { name: 'Taster-reviewed only' })).toBeChecked();
   });

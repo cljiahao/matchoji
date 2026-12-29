@@ -140,10 +140,9 @@ describe('Home', () => {
     );
     for (const base of ['hojicha', 'matcha']) {
       const top = screen.getByRole('region', { name: `Top ${base} drinks in Singapore` });
-      expect(within(top).getByRole('link', { name: 'See all' })).toHaveAttribute(
-        'href',
-        '/top?city=singapore'
-      );
+      const more = within(top).getByRole('link', { name: `More ${base} drinks` });
+      expect(more).toHaveAttribute('href', `/top?city=singapore#top-${base}`);
+      expect(more.className).toMatch(/min-h-11/);
     }
     // Every style, so no style filter is sent.
     expect(state.top.mock.calls.map((call) => call[1])).toEqual([
@@ -174,7 +173,8 @@ describe('Home', () => {
     render(await Home(search()));
     const areas = screen.getByRole('region', { name: 'Cafés by area' });
     const links = within(areas).getAllByRole('link').slice(1);
-    expect(links.map((link) => link.textContent)).toEqual(['Bugis1', 'Singapore2']);
+    // The last chip opens the whole city, so it names and counts the whole city.
+    expect(links.map((link) => link.textContent)).toEqual(['Bugis1', 'All of Singapore3']);
     expect(links[1]).toHaveAttribute('href', '/cafes?city=singapore');
     expect(screen.queryByText(/No drinks rated/)).not.toBeInTheDocument();
   });
