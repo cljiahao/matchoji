@@ -5,6 +5,10 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Added
+
+- Groundwork for the café guide redesign (design in `docs/superpowers/specs/2026-12-30-cafe-guide-redesign-design.md`): saved drinks with a "Want to try" button, the query behind the coming Drinks page, and saved drinks in the data export. Needs migration `20261230000000_drink_wishlist.sql`, which the owner applies in the Supabase SQL editor **before** the slices that read it are merged. No page shows the button or the query yet. In lists, an unrated drink or café no longer says "Not yet rated".
+
 ### Changed
 
 - The packaged-tea pages are one Teas section. `/explore`, `/learn`, `/regions` and `/shops` share a row of links (Teas, Learn, Regions, Tea shops) with the current page marked, and `/explore` is now headed and titled "Teas". The tea supply figures and their sources are a section of `/regions`, and `/regions/supply` redirects permanently to that section. The tea top lists are retired: `/top/teas` redirects to `/explore`, and each `/top/teas/<list>` to the matching filter. None of these is in the sitemap any more. No migration.
