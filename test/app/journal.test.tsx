@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
-import { screen, waitFor, within } from '@testing-library/react';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createFakeBrowserClient, makeSession } from '../support/fake-browser-client';
 import { makeEntry } from '../support/journal';
-import { makeReview, renderWithQuery } from '../support/render';
+import { createTestQueryClient, makeReview, renderWithQuery } from '../support/render';
 
 const state = vi.hoisted(() => ({
   user: null as { id: string } | null,
@@ -13,7 +14,10 @@ const state = vi.hoisted(() => ({
   listSavedDrinks: vi.fn(),
   listMyReviews: vi.fn(),
   listWishlist: vi.fn(),
+  toastError: vi.fn(),
 }));
+
+vi.mock('sonner', () => ({ toast: { error: state.toastError, success: vi.fn() } }));
 
 vi.mock('next/server', () => ({ connection: async () => {} }));
 vi.mock('next/navigation', () => ({
@@ -86,14 +90,12 @@ const savedTea = {
   stash: { ownedQuantity: 0, openedOn: null },
 };
 
-function useBrowser(savedIds: string[], removal?: { error: unknown }) {
+// The result answers the list's own writes; the list never reads the saved ids.
+function useBrowser(writeError: unknown = null) {
   const fake = createFakeBrowserClient({
     session: makeSession({ id: 'u1' }),
     results: {
-      drink_wishlist: [
-        { data: savedIds.map((drink_id) => ({ drink_id })), error: null },
-        { data: null, error: removal?.error ?? null },
-      ],
+      drink_wishlist: { data: null, error: writeError },
       wishlist: { data: [{ product_id: 'p9' }], error: null },
     },
   });
@@ -115,7 +117,8 @@ beforeEach(() => {
   state.listSavedDrinks.mockReset().mockResolvedValue([]);
   state.listMyReviews.mockReset().mockResolvedValue([]);
   state.listWishlist.mockReset().mockResolvedValue([]);
-  useBrowser([]);
+  useBrowser();
+  state.toastError.mockReset();
 });
 
 describe('My drinks', () => {
@@ -181,7 +184,6 @@ describe('My drinks', () => {
     ];
 
     it('lists saved drinks from both cities, newest first, with café and city', async () => {
-      useBrowser(['d2', 'd1']);
       state.listSavedDrinks.mockResolvedValue(both);
       await open();
 
@@ -195,13 +197,26 @@ describe('My drinks', () => {
       expect(state.listWishlist).not.toHaveBeenCalled();
     });
 
+    const IDS = ['drink-wishlist', 'u1'];
+    const writes = (fake: ReturnType<typeof useBrowser>) =>
+      fake.calls.filter((c) => c.method === 'delete' || c.method === 'upsert').map((c) => c.method);
+    const buttons = () => screen.getAllByRole('button', { name: 'Want to try' });
+    const notes = () => screen.queryAllByText(/taken off your list/);
+
+    async function openWith(client = createTestQueryClient()) {
+      const page = await JournalPage({ searchParams: Promise.resolve({}) });
+      const view = render(<QueryClientProvider client={client}>{page}</QueryClientProvider>);
+      await waitFor(() => buttons().forEach((button) => expect(button).toBeEnabled()));
+      return view;
+    }
+
     it('takes a drink off and puts it back without leaving the page', async () => {
-      const fake = useBrowser(['d1']);
+      const fake = useBrowser();
       state.listSavedDrinks.mockResolvedValue([both[1]]);
-      await open();
-      const button = screen.getByRole('button', { name: 'Want to try' });
-      await waitFor(() => expect(button).toHaveAttribute('aria-pressed', 'true'));
-      expect(screen.queryByText(/taken off your list/)).not.toBeInTheDocument();
+      await openWith();
+      const [button] = buttons();
+      expect(button).toHaveAttribute('aria-pressed', 'true');
+      expect(notes()).toHaveLength(0);
 
       await userEvent.click(button);
       expect(button).toHaveAttribute('aria-pressed', 'false');
@@ -211,22 +226,70 @@ describe('My drinks', () => {
       await waitFor(() => expect(button).toBeEnabled());
       await userEvent.click(button);
       expect(button).toHaveAttribute('aria-pressed', 'true');
-      expect(screen.queryByText(/taken off your list/)).not.toBeInTheDocument();
-      expect(fake.calls.filter((c) => c.method === 'delete')).toHaveLength(1);
-      expect(fake.calls.filter((c) => c.method === 'upsert')).toHaveLength(1);
+      expect(notes()).toHaveLength(0);
+      expect(writes(fake)).toEqual(['delete', 'upsert']);
+    });
+
+    it('changes only the tapped drink when the saved ids failed to load', async () => {
+      const fake = useBrowser();
+      state.listSavedDrinks.mockResolvedValue(both);
+      const client = createTestQueryClient();
+      await client.prefetchQuery({
+        queryKey: IDS,
+        queryFn: () => Promise.reject(new Error('offline')),
+      });
+      await openWith(client);
+
+      await userEvent.click(buttons()[0]);
+
+      expect(buttons()[0]).toHaveAttribute('aria-pressed', 'false');
+      expect(buttons()[1]).toHaveAttribute('aria-pressed', 'true');
+      expect(notes()).toHaveLength(1);
+      expect(writes(fake)).toEqual(['delete']);
+      expect(client.getQueryData(IDS)).toBeUndefined();
+    });
+
+    it('removes, not adds, a drink missing from an older list of saved ids', async () => {
+      const fake = useBrowser();
+      state.listSavedDrinks.mockResolvedValue(both);
+      const client = createTestQueryClient();
+      client.setQueryData(IDS, ['d1']);
+      await openWith(client);
+      expect(buttons()[0]).toHaveAttribute('aria-pressed', 'true');
+      expect(notes()).toHaveLength(0);
+
+      await userEvent.click(buttons()[0]);
+
+      expect(writes(fake)).toEqual(['delete']);
+      expect(notes()).toHaveLength(1);
+    });
+
+    it('still shows a drink as taken off when the list is shown again', async () => {
+      const fake = useBrowser();
+      state.listSavedDrinks.mockResolvedValue([both[1]]);
+      const client = createTestQueryClient();
+      const view = await openWith(client);
+      await userEvent.click(buttons()[0]);
+      view.unmount();
+
+      await openWith(client);
+
+      expect(buttons()[0]).toHaveAttribute('aria-pressed', 'false');
+      await userEvent.click(buttons()[0]);
+      expect(writes(fake)).toEqual(['delete', 'upsert']);
     });
 
     it('keeps the drink saved when the removal fails', async () => {
-      useBrowser(['d1'], { error: new Error('offline') });
+      const fake = useBrowser(new Error('offline'));
       state.listSavedDrinks.mockResolvedValue([both[1]]);
-      await open();
-      const button = screen.getByRole('button', { name: 'Want to try' });
-      await waitFor(() => expect(button).toHaveAttribute('aria-pressed', 'true'));
+      await openWith();
 
-      await userEvent.click(button);
+      await userEvent.click(buttons()[0]);
 
-      await waitFor(() => expect(button).toHaveAttribute('aria-pressed', 'true'));
-      expect(screen.queryByText(/taken off your list/)).not.toBeInTheDocument();
+      await waitFor(() => expect(state.toastError).toHaveBeenCalledTimes(1));
+      expect(writes(fake)).toEqual(['delete']);
+      expect(buttons()[0]).toHaveAttribute('aria-pressed', 'true');
+      expect(notes()).toHaveLength(0);
     });
 
     it('says how to save a drink and links to cafés when empty', async () => {

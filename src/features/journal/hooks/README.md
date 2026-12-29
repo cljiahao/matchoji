@@ -5,7 +5,9 @@
 `useWishlist` / `useWishlistToggle`: optimistic want-to-try state shared through one cache
 entry; signed-out visitors get the sign-in dialog instead of a toggle.
 
-`useSavedDrinkToggle` does the same for one café drink, over its own cache entry (`drink-wishlist`); `loaded` is false until the saved ids are known.
+`useSavedDrinkToggle` does the same for one café drink, over its own cache entry (`drink-wishlist`).
+
+`useListedDrinkToggle` is for a row the server already listed as saved: it ignores the fetched ids, which may have failed or be stale, and reports `takenOff` only for its own removal.
 
 ## Contents
 
