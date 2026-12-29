@@ -38,6 +38,7 @@ vi.mock('@/features/journal', async (importOriginal) => ({
 import JournalPage, { metadata } from '@/app/(public)/journal/(list)/page';
 import type { DrinkListing } from '@/features/cafes';
 import type { DrinkJournalEntry } from '@/features/journal';
+import { SaveDrinkButton } from '@/features/journal';
 
 const savedDrink = (id: string, name: string, cafe: string, citySlug: string): DrinkListing => ({
   id,
@@ -91,7 +92,7 @@ const savedTea = {
 };
 
 // The result answers the list's own writes; the list never reads the saved ids.
-function useBrowser(writeError: unknown = null) {
+function stubBrowser(writeError: unknown = null) {
   const fake = createFakeBrowserClient({
     session: makeSession({ id: 'u1' }),
     results: {
@@ -117,8 +118,9 @@ beforeEach(() => {
   state.listSavedDrinks.mockReset().mockResolvedValue([]);
   state.listMyReviews.mockReset().mockResolvedValue([]);
   state.listWishlist.mockReset().mockResolvedValue([]);
-  useBrowser();
+  stubBrowser();
   state.toastError.mockReset();
+  vi.spyOn(Date, 'now').mockReturnValue(1000);
 });
 
 describe('My drinks', () => {
@@ -198,20 +200,23 @@ describe('My drinks', () => {
     });
 
     const IDS = ['drink-wishlist', 'u1'];
-    const writes = (fake: ReturnType<typeof useBrowser>) =>
+    const writes = (fake: ReturnType<typeof stubBrowser>) =>
       fake.calls.filter((c) => c.method === 'delete' || c.method === 'upsert').map((c) => c.method);
     const buttons = () => screen.getAllByRole('button', { name: 'Want to try' });
     const notes = () => screen.queryAllByText(/taken off your list/);
 
-    async function openWith(client = createTestQueryClient()) {
-      const page = await JournalPage({ searchParams: Promise.resolve({}) });
+    const list = () => JournalPage({ searchParams: Promise.resolve({}) });
+
+    async function show(page: React.ReactElement, client = createTestQueryClient()) {
       const view = render(<QueryClientProvider client={client}>{page}</QueryClientProvider>);
       await waitFor(() => buttons().forEach((button) => expect(button).toBeEnabled()));
       return view;
     }
 
+    const openWith = async (client = createTestQueryClient()) => show(await list(), client);
+
     it('takes a drink off and puts it back without leaving the page', async () => {
-      const fake = useBrowser();
+      const fake = stubBrowser();
       state.listSavedDrinks.mockResolvedValue([both[1]]);
       await openWith();
       const [button] = buttons();
@@ -231,7 +236,7 @@ describe('My drinks', () => {
     });
 
     it('changes only the tapped drink when the saved ids failed to load', async () => {
-      const fake = useBrowser();
+      const fake = stubBrowser();
       state.listSavedDrinks.mockResolvedValue(both);
       const client = createTestQueryClient();
       await client.prefetchQuery({
@@ -250,7 +255,7 @@ describe('My drinks', () => {
     });
 
     it('removes, not adds, a drink missing from an older list of saved ids', async () => {
-      const fake = useBrowser();
+      const fake = stubBrowser();
       state.listSavedDrinks.mockResolvedValue(both);
       const client = createTestQueryClient();
       client.setQueryData(IDS, ['d1']);
@@ -264,23 +269,64 @@ describe('My drinks', () => {
       expect(notes()).toHaveLength(1);
     });
 
-    it('still shows a drink as taken off when the list is shown again', async () => {
-      const fake = useBrowser();
+    async function takeOffAndLeave() {
+      stubBrowser();
       state.listSavedDrinks.mockResolvedValue([both[1]]);
       const client = createTestQueryClient();
-      const view = await openWith(client);
+      const page = await list();
+      const view = await show(page, client);
       await userEvent.click(buttons()[0]);
       view.unmount();
+      return { client, page };
+    }
 
-      await openWith(client);
-
+    it('still shows a drink as taken off when the same list is restored', async () => {
+      const { client, page } = await takeOffAndLeave();
+      await show(page, client);
       expect(buttons()[0]).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    it('believes a newer list that has the drink again', async () => {
+      const { client } = await takeOffAndLeave();
+      vi.mocked(Date.now).mockReturnValue(2000);
+      await openWith(client);
+      expect(buttons()[0]).toHaveAttribute('aria-pressed', 'true');
+      expect(notes()).toHaveLength(0);
+    });
+
+    it('treats a change from the save button on another page the same way', async () => {
+      stubBrowser();
+      state.listSavedDrinks.mockResolvedValue([both[1]]);
+      const client = createTestQueryClient();
+      const oldPage = await list();
+      (await show(oldPage, client)).unmount();
+
+      state.browser = createFakeBrowserClient({
+        session: makeSession({ id: 'u1' }),
+        results: {
+          drink_wishlist: [
+            { data: [{ drink_id: 'd1' }], error: null },
+            { data: null, error: null },
+          ],
+        },
+      }).client;
+      const elsewhere = await show(<SaveDrinkButton drinkId="d1" />, client);
+      await waitFor(() => expect(buttons()[0]).toHaveAttribute('aria-pressed', 'true'));
       await userEvent.click(buttons()[0]);
-      expect(writes(fake)).toEqual(['delete', 'upsert']);
+      elsewhere.unmount();
+
+      stubBrowser();
+      const restored = await show(oldPage, client);
+      expect(buttons()[0]).toHaveAttribute('aria-pressed', 'false');
+      restored.unmount();
+
+      vi.mocked(Date.now).mockReturnValue(2000);
+      await openWith(client);
+      expect(buttons()[0]).toHaveAttribute('aria-pressed', 'true');
     });
 
     it('keeps the drink saved when the removal fails', async () => {
-      const fake = useBrowser(new Error('offline'));
+      const fake = stubBrowser(new Error('offline'));
       state.listSavedDrinks.mockResolvedValue([both[1]]);
       await openWith();
 

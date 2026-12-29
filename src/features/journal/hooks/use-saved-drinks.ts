@@ -7,7 +7,7 @@ import {
   useQueryClient,
   type QueryClient,
 } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 import { useSession, useSignInPrompt } from '@/features/auth';
@@ -16,17 +16,31 @@ import { createClient } from '@/integrations/supabase/client';
 import { addSavedDrink, listSavedDrinkIds, removeSavedDrink } from '../api/drink-wishlist-service';
 
 const EMPTY: string[] = [];
-const NO_CHANGES: Record<string, boolean> = {};
+// What this browser has saved or taken off since loading, so that a list restored by going back
+// does not show a removed drink as still saved. `listedAt` is when the server made the newest list
+// seen here, and each change keeps it: a list made later knows better than the change does. Both
+// sides of that comparison are server times, so the browser's clock never matters.
+interface Changes {
+  listedAt: number;
+  drinks: Record<string, { saved: boolean; listedAt: number }>;
+}
+
+const NO_CHANGES: Changes = { listedAt: 0, drinks: {} };
 
 const idsKey = (userId: string | undefined) => ['drink-wishlist', userId];
-// What this browser has saved or taken off since loading. A list the server rendered earlier,
-// restored by going back, would otherwise still show a removed drink as saved.
 const changesKey = (userId: string | undefined) => ['drink-wishlist-changes', userId];
 
-function noteChange(client: QueryClient, userId: string | undefined, id: string, saved: boolean) {
-  client.setQueryData<Record<string, boolean>>(changesKey(userId), (current) => ({
+function noteList(client: QueryClient, userId: string, listedAt: number) {
+  client.setQueryData<Changes>(changesKey(userId), (current = NO_CHANGES) => ({
     ...current,
-    [id]: saved,
+    listedAt: Math.max(current.listedAt, listedAt),
+  }));
+}
+
+function noteChange(client: QueryClient, userId: string | undefined, id: string, saved: boolean) {
+  client.setQueryData<Changes>(changesKey(userId), (current = NO_CHANGES) => ({
+    ...current,
+    drinks: { ...current.drinks, [id]: { saved, listedAt: current.listedAt } },
   }));
 }
 
@@ -100,17 +114,22 @@ export function useSavedDrinkToggle(drinkId: string) {
 
 // For a row the server listed as saved. It never waits for or trusts the fetched ids, which can
 // fail to load or be older than the list, and so would turn a tap meant to remove into an add.
-export function useListedDrinkToggle(drinkId: string) {
+export function useListedDrinkToggle(drinkId: string, listedAt: number) {
   const { userId, sessionLoading, asUser } = useSaver();
   const queryClient = useQueryClient();
   const [takenOff, setTakenOff] = useState(false);
-  const { data: changes = NO_CHANGES } = useQuery<Record<string, boolean>>({
+  const { data: changes = NO_CHANGES } = useQuery<Changes>({
     queryKey: changesKey(userId),
     queryFn: skipToken,
     initialData: NO_CHANGES,
     gcTime: Infinity,
   });
-  const saved = changes[drinkId] ?? true;
+  const change = changes.drinks[drinkId];
+  const saved = change && listedAt <= change.listedAt ? change.saved : true;
+
+  useEffect(() => {
+    if (userId) noteList(queryClient, userId, listedAt);
+  }, [queryClient, userId, listedAt]);
 
   // Ids that never loaded stay unknown: a list built from this one drink would be wrong.
   const setSaved = (save: boolean) => {
