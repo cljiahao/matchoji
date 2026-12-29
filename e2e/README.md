@@ -11,7 +11,8 @@ similar teas, `Product` JSON-LD), `/regions` and `/shops` ("Tea shops": map cont
 empty database by accepting the page's empty-state message, so the suite also holds against a fresh local `pnpm dev`
 (`E2E_BASE_URL=http://localhost:3000`). They never sign in and never write data. `fixtures.ts` makes every
 test also fail on a console error, an uncaught page error or a `securitypolicyviolation`, so the
-nonce and `strict-dynamic` policy stays honest. Desktop and mobile (Pixel 7) projects both run; the
+nonce and `strict-dynamic` policy stays honest; a test that expects one (the 404 console line of a deliberate
+not-found) lists it with `test.use({ allowedProblems: [...] })`, and everything else still fails. Desktop and mobile (Pixel 7) projects both run; the
 header search test is desktop only. Vitest ignores this folder.
 
 ## Contents
