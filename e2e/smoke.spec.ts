@@ -18,19 +18,29 @@ test.describe('public pages', () => {
     );
   });
 
-  test('searching from the header lands on Explore with results', async ({ page, isMobile }) => {
-    // Phones search from the Explore page itself; the header field is a desktop control.
-    test.skip(isMobile, 'header search is desktop only');
+  test('searching from the header lands on Search with results', async ({ page, isMobile }) => {
+    // The header field only shows from the lg breakpoint; phones reach /search through an icon.
+    test.skip(isMobile, 'header search field is desktop only');
     await page.goto('/learn');
-    await page.getByRole('search').getByRole('searchbox', { name: 'Search teas' }).fill('matcha');
+    await page
+      .getByRole('search')
+      .getByRole('searchbox', { name: 'Search cafés, drinks and teas' })
+      .fill('matcha');
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(/\/explore\?.*q=matcha/);
-    // An empty catalogue shows the no-match message instead of rows.
+    await expect(page).toHaveURL(/\/search\?.*q=matcha/);
     await expect(
-      page
-        .locator('main a[href^="/products/"]')
+      page.getByRole('heading', { level: 1, name: 'Results for “matcha”' })
+    ).toBeVisible();
+    // Any match lands under a Cafés, Drinks or Teas heading; an empty catalogue shows the
+    // no-match heading instead.
+    const main = page.locator('#main-content');
+    await expect(
+      main
+        .getByRole('heading', { level: 2, name: /^(Cafés|Drinks|Teas)$/ })
         .first()
-        .or(page.getByText(/^No teas match/))
+        .or(main.getByRole('heading', { level: 2, name: 'Nothing matches “matcha”' }))
+        .or(main.getByText('No cafés or drinks match “matcha” yet.'))
+        .first()
     ).toBeVisible();
   });
 
