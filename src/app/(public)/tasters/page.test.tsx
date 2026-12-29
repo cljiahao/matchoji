@@ -6,7 +6,7 @@ const listTasters = vi.fn();
 
 vi.mock('next/server', () => ({ connection: async () => undefined }));
 vi.mock('@/components/widgets/log-dialog', () => ({
-  AddCafeCta: () => <button>Add a café</button>,
+  LogDialog: ({ trigger }: { trigger: React.ReactNode }) => trigger,
 }));
 vi.mock('@/integrations/supabase/server', () => ({ createClient: async () => ({}) }));
 vi.mock('@/features/social', () => ({
@@ -24,7 +24,7 @@ describe('tasters page', () => {
     listTasters.mockResolvedValue([]);
     render(await TastersPage());
     expect(screen.getByText(/No trusted tasters yet/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Add a café' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Log a drink' })).toBeInTheDocument();
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
   });
 

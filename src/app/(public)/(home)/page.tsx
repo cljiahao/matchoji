@@ -1,11 +1,8 @@
-import { Plus } from 'lucide-react';
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { connection } from 'next/server';
 
-import { Button } from '@/components/ui/button';
-import { LogDialog } from '@/components/widgets/log-dialog';
 import {
   CITY_COOKIE,
   CitySwitch,
@@ -17,9 +14,9 @@ import {
   listLatestTasterDrinkReviews,
   listTopDrinks,
   resolveCity,
-  topDrinksHref,
   topTeasHref,
   type CafeListing,
+  type CitySlug,
 } from '@/features/cafes';
 import { ReviewItem } from '@/features/reviews';
 import { TastingFeed, loadFeed, type Tasting } from '@/features/social';
@@ -27,8 +24,11 @@ import { createClient } from '@/integrations/supabase/server';
 import { PAGE_ROUTES } from '@/lib/constants/routes';
 import { SITE_DESCRIPTION, SITE_TAGLINE } from '@/lib/constants/site';
 
+import { LogDrinkButton } from './log-drink-button';
+
 const RAIL_SIZE = 3;
 const TOP_SIZE = 5;
+const TOP_BASES = ['hojicha', 'matcha'] as const;
 
 interface HomeProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -60,16 +60,33 @@ async function loadFollowingFeed(): Promise<Tasting[]> {
   return user ? loadFeed(supabase) : [];
 }
 
-// Cafés grouped by their area, biggest area first; a café with no area is left out of this
-// list rather than filed under an invented one.
-function groupByArea(cafes: CafeListing[]): { area: string; count: number }[] {
-  const counts = new Map<string, number>();
+interface AreaCount {
+  // Null for the cafés with no area, which are listed under the city itself.
+  area: string | null;
+  count: number;
+}
+
+// Cafés grouped by their area, biggest area first and the unplaced ones last, rather than filed
+// under an invented area.
+function groupByArea(cafes: CafeListing[]): AreaCount[] {
+  const counts = new Map<string | null, number>();
   for (const cafe of cafes) {
-    if (cafe.area) counts.set(cafe.area, (counts.get(cafe.area) ?? 0) + 1);
+    const area = cafe.area || null;
+    counts.set(area, (counts.get(area) ?? 0) + 1);
   }
   return [...counts]
     .map(([area, count]) => ({ area, count }))
-    .sort((a, b) => b.count - a.count || a.area.localeCompare(b.area));
+    .sort(
+      (a, b) =>
+        Number(a.area === null) - Number(b.area === null) ||
+        b.count - a.count ||
+        (a.area ?? '').localeCompare(b.area ?? '')
+    );
+}
+
+function areaHref(city: CitySlug, area: string | null): string {
+  const list = cityHref(PAGE_ROUTES.CAFES, city);
+  return area ? `${list}&area=${encodeURIComponent(area)}` : list;
 }
 
 const HOME_LINKS = [
@@ -89,17 +106,22 @@ export default async function Home({ searchParams }: HomeProps) {
   const cityName = cityBySlug(city)?.name ?? city;
 
   const supabase = await createClient();
-  const [tasterReviews, topLattes, cafes, feed] = await Promise.all([
+  const [tasterReviews, rankings, cafes, feed] = await Promise.all([
     listLatestTasterDrinkReviews(supabase, { city, limit: RAIL_SIZE }),
-    listTopDrinks(supabase, { city, base: 'hojicha', style: 'latte', limit: TOP_SIZE }),
+    Promise.all(
+      TOP_BASES.map(async (base) => ({
+        base,
+        drinks: await listTopDrinks(supabase, { city, base, limit: TOP_SIZE }),
+      }))
+    ),
     listCafes(supabase, { city }),
     loadFollowingFeed(),
   ]);
   const areas = groupByArea(cafes);
-  // The panel stands in for every rail above, so it follows what actually renders (cafés with no
-  // area render no rail).
+  const ranked = rankings.filter(({ drinks }) => drinks.length > 0);
+  // The panel says nothing is here, so any listed café or rail above rules it out.
   const nothingYet =
-    tasterReviews.length === 0 && topLattes.length === 0 && areas.length === 0 && feed.length === 0;
+    tasterReviews.length === 0 && ranked.length === 0 && cafes.length === 0 && feed.length === 0;
 
   return (
     <>
@@ -150,28 +172,28 @@ export default async function Home({ searchParams }: HomeProps) {
           </section>
         )}
 
-        {topLattes.length > 0 && (
-          <section aria-labelledby="top-lattes" className="space-y-4">
+        {ranked.map(({ base, drinks }) => (
+          <section key={base} aria-labelledby={`top-${base}`} className="space-y-4">
             <div className="flex items-baseline justify-between gap-4">
-              <h2 id="top-lattes" className="text-2xl font-bold tracking-tight">
-                Top hojicha lattes in {cityName}
+              <h2 id={`top-${base}`} className="text-2xl font-bold tracking-tight">
+                Top {base} drinks in {cityName}
               </h2>
               <Link
-                href={topDrinksHref({ city, base: 'hojicha', style: 'latte' })}
+                href={cityHref(PAGE_ROUTES.TOP, city)}
                 className="text-brand shrink-0 text-sm font-semibold hover:underline"
               >
                 See all
               </Link>
             </div>
             <ol className="grid gap-4 md:grid-cols-2">
-              {topLattes.map((drink) => (
+              {drinks.map((drink) => (
                 <li key={drink.id}>
                   <DrinkRow drink={drink} showCafe />
                 </li>
               ))}
             </ol>
           </section>
-        )}
+        ))}
 
         {areas.length > 0 && (
           <section aria-labelledby="cafes-by-area" className="space-y-4">
@@ -188,12 +210,12 @@ export default async function Home({ searchParams }: HomeProps) {
             </div>
             <ul className="flex flex-wrap gap-2">
               {areas.map(({ area, count }) => (
-                <li key={area}>
+                <li key={area ?? ''}>
                   <Link
-                    href={`${PAGE_ROUTES.CAFES}?city=${city}&area=${encodeURIComponent(area)}`}
+                    href={areaHref(city, area)}
                     className="border-border hover:bg-muted inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold"
                   >
-                    {area}
+                    {area ?? cityName}
                     <span className="text-muted-foreground font-normal">{count}</span>
                   </Link>
                 </li>
@@ -213,14 +235,7 @@ export default async function Home({ searchParams }: HomeProps) {
             <p className="text-muted-foreground max-w-sm">
               Be the first. Log a hojicha or matcha drink you&rsquo;ve had and it starts the list.
             </p>
-            <LogDialog
-              trigger={
-                <Button className="min-h-11">
-                  <Plus aria-hidden="true" />
-                  Log a drink
-                </Button>
-              }
-            />
+            <LogDrinkButton />
           </section>
         )}
 

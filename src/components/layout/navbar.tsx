@@ -13,7 +13,6 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { LogDialog } from '@/components/widgets/log-dialog';
 import { AuthStatus } from '@/features/auth';
-import { SearchPill } from '@/features/products';
 import { NotificationBell } from '@/features/social';
 import { PAGE_ROUTES } from '@/lib/constants/routes';
 import { cn } from '@/lib/utils';
@@ -38,6 +37,44 @@ function isActive(href: string, pathname: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+interface SiteSearchFormProps {
+  defaultValue?: string;
+  size?: 'md' | 'lg';
+  className?: string;
+}
+
+// A plain GET form so search works before hydration; the header and /search share it.
+export function SiteSearchForm({ defaultValue, size = 'md', className }: SiteSearchFormProps) {
+  return (
+    <form action={PAGE_ROUTES.SEARCH} role="search" className={cn('relative', className)}>
+      <Search
+        aria-hidden="true"
+        className={cn(
+          'text-muted-foreground pointer-events-none absolute top-1/2 -translate-y-1/2',
+          size === 'lg' ? 'left-5 h-5 w-5' : 'left-3.5 h-4 w-4'
+        )}
+      />
+      <input
+        // Remount on a new query: soft navigation keeps client state, and an uncontrolled
+        // input would otherwise keep showing the previous search.
+        key={defaultValue ?? ''}
+        type="search"
+        name="q"
+        maxLength={80}
+        defaultValue={defaultValue}
+        placeholder={size === 'lg' ? 'Search cafés, drinks and teas' : 'Cafés, drinks, teas'}
+        aria-label="Search cafés, drinks and teas"
+        className={cn(
+          'border-border placeholder:text-muted-foreground bg-background hover:border-input focus-visible:border-ring w-full rounded-full border transition-colors',
+          size === 'lg'
+            ? 'h-14 pr-5 pl-13 text-base focus-visible:shadow-sm'
+            : 'h-11 pr-4 pl-10 text-sm md:h-10'
+        )}
+      />
+    </form>
+  );
+}
+
 export function Navbar() {
   const pathname = usePathname();
   const atHomeActive = AT_HOME_LINKS.some((link) => isActive(link.href, pathname));
@@ -54,9 +91,9 @@ export function Navbar() {
           Matchoji
         </Link>
 
-        {/* Explore has its own search, so the bar's only shows elsewhere. */}
-        {!pathname.startsWith(PAGE_ROUTES.EXPLORE) && (
-          <SearchPill className="hidden lg:block lg:w-48 xl:w-72" />
+        {/* Explore and Search have their own, so the bar's only shows elsewhere. */}
+        {!pathname.startsWith(PAGE_ROUTES.EXPLORE) && !pathname.startsWith(PAGE_ROUTES.SEARCH) && (
+          <SiteSearchForm className="hidden lg:block lg:w-48 xl:w-72" />
         )}
 
         {/* Phones reach these through the bottom tab bar instead. */}
@@ -102,8 +139,8 @@ export function Navbar() {
 
         <div className="ml-auto flex items-center gap-2 lg:gap-3">
           <Link
-            href={PAGE_ROUTES.EXPLORE}
-            aria-label="Search teas"
+            href={PAGE_ROUTES.SEARCH}
+            aria-label="Search"
             className="hover:bg-muted flex h-11 w-11 items-center justify-center rounded-full md:hidden"
           >
             <Search aria-hidden="true" className="h-5 w-5" />

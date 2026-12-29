@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { CategoryBadge } from '@/features/products';
 
+import { cityBySlug } from '../lib/city';
 import { formatPrice } from '../lib/format';
 import { drinkHref } from '../lib/hrefs';
 import { SERVING_LABELS, STYLE_LABELS } from '../lib/labels';
@@ -12,9 +13,11 @@ interface DrinkRowProps {
   drink: DrinkListing;
   // Set on lists that span cafés, such as similar drinks.
   showCafe?: boolean;
+  // Set on lists that span cities, such as search results.
+  showCity?: boolean;
 }
 
-export function DrinkRow({ drink, showCafe = false }: DrinkRowProps) {
+export function DrinkRow({ drink, showCafe = false, showCity = false }: DrinkRowProps) {
   const facts = [
     STYLE_LABELS[drink.style],
     SERVING_LABELS[drink.serving],
@@ -32,6 +35,7 @@ export function DrinkRow({ drink, showCafe = false }: DrinkRowProps) {
       </div>
       <p className="text-muted-foreground mt-0.5 text-sm">
         {showCafe && `${drink.cafe.name} · `}
+        {showCity && `${cityBySlug(drink.cafe.citySlug)?.name} · `}
         {facts.join(' · ')}
       </p>
       <ScorePair scores={drink.scores} compact className="mt-3" />

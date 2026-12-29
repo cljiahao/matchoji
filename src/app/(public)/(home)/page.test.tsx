@@ -126,9 +126,9 @@ describe('Home', () => {
     expect(screen.getByRole('navigation', { name: 'City' })).toBeInTheDocument();
   });
 
-  it('shows the taster rail, top lattes and areas when there are cafés', async () => {
+  it('shows the taster rail, both rankings and areas when there are cafés', async () => {
     state.latest.mockResolvedValue([{ review, drink }]);
-    state.top.mockResolvedValue([drink]);
+    state.top.mockImplementation(async (_client, { base }) => [{ ...drink, id: base, base }]);
     state.cafes.mockResolvedValue([cafe('1', 'Bugis'), cafe('2', 'Bugis'), cafe('3', 'Orchard')]);
 
     render(await Home(search()));
@@ -138,11 +138,18 @@ describe('Home', () => {
       'href',
       '/cafes/kurasu-bugis/hojicha-latte'
     );
-    const top = screen.getByRole('region', { name: 'Top hojicha lattes in Singapore' });
-    expect(within(top).getByRole('link', { name: 'See all' })).toHaveAttribute(
-      'href',
-      '/top/singapore-hojicha-latte'
-    );
+    for (const base of ['hojicha', 'matcha']) {
+      const top = screen.getByRole('region', { name: `Top ${base} drinks in Singapore` });
+      expect(within(top).getByRole('link', { name: 'See all' })).toHaveAttribute(
+        'href',
+        '/top?city=singapore'
+      );
+    }
+    // Every style, so no style filter is sent.
+    expect(state.top.mock.calls.map((call) => call[1])).toEqual([
+      { city: 'singapore', base: 'hojicha', limit: 5 },
+      { city: 'singapore', base: 'matcha', limit: 5 },
+    ]);
     const areas = screen.getByRole('region', { name: 'Cafés by area' });
     expect(within(areas).getByRole('link', { name: /Bugis/ })).toHaveAttribute(
       'href',
@@ -151,24 +158,25 @@ describe('Home', () => {
     expect(screen.queryByText(/No drinks rated/)).not.toBeInTheDocument();
   });
 
-  it('hides taster rail when empty', async () => {
-    state.top.mockResolvedValue([drink]);
+  it('hides the taster rail and a ranking with no drinks', async () => {
+    state.top.mockImplementation(async (_client, { base }) => (base === 'matcha' ? [drink] : []));
     render(await Home(search()));
     expect(
       screen.queryByRole('region', { name: 'Latest from our tasters' })
     ).not.toBeInTheDocument();
-    expect(screen.getByRole('region', { name: /Top hojicha lattes/ })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: /Top matcha drinks/ })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: /Top hojicha drinks/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Cafés by area' })).not.toBeInTheDocument();
   });
 
-  it('cafés with no area still show the invitation, since no rail renders', async () => {
-    state.cafes.mockResolvedValue([cafe('1', null)]);
+  it('lists cafés with no area under the city, last, and drops the invitation', async () => {
+    state.cafes.mockResolvedValue([cafe('1', null), cafe('2', null), cafe('3', 'Bugis')]);
     render(await Home(search()));
-    expect(screen.queryByRole('region', { name: 'Cafés by area' })).not.toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', { name: 'No drinks rated in Singapore yet' })
-    ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Log a drink' })).toBeInTheDocument();
+    const areas = screen.getByRole('region', { name: 'Cafés by area' });
+    const links = within(areas).getAllByRole('link').slice(1);
+    expect(links.map((link) => link.textContent)).toEqual(['Bugis1', 'Singapore2']);
+    expect(links[1]).toHaveAttribute('href', '/cafes?city=singapore');
+    expect(screen.queryByText(/No drinks rated/)).not.toBeInTheDocument();
   });
 
   it('with no café data shows one invitation and still the at-home row, with no empty rails', async () => {
@@ -199,11 +207,10 @@ describe('Home', () => {
     expect(state.top.mock.calls[0][1]).toMatchObject({
       city: 'johor-bahru',
       base: 'hojicha',
-      style: 'latte',
     });
     expect(state.cafes.mock.calls[0][1]).toEqual({ city: 'johor-bahru' });
     expect(
-      screen.getByRole('region', { name: 'Top hojicha lattes in Johor Bahru' })
+      screen.getByRole('region', { name: 'Top hojicha drinks in Johor Bahru' })
     ).toBeInTheDocument();
   });
 
@@ -213,7 +220,7 @@ describe('Home', () => {
     expect(state.top.mock.calls[0][1]).toMatchObject({ city: 'johor-bahru' });
 
     render(await Home(search({ city: 'bogus' })));
-    expect(state.top.mock.calls[1][1]).toMatchObject({ city: 'johor-bahru' });
+    expect(state.top.mock.calls[2][1]).toMatchObject({ city: 'johor-bahru' });
   });
 
   it('falls back to Singapore with neither a cookie nor a valid ?city=', async () => {

@@ -29,3 +29,4 @@ export {
   type TopDrinksOptions,
   type TopDrinksPage,
 } from './cafes-service';
+export { SEARCH_LIMIT, hasSearchableText, searchSite, type SiteSearchResults } from './site-search';

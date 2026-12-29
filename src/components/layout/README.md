@@ -4,7 +4,7 @@
 
 The app shell: navbar, footer, and the theme/query/sign-in-prompt providers every page
 renders inside. Navbar and footer share the `max-w-site` column so their edges line up with
-page content; the navbar carries the logo, a search pill (off on Explore, which has its own),
+page content; the navbar carries the logo, a search pill for cafés, drinks and teas (`SiteSearchForm`, to `/search`; off on Explore and Search, which have their own),
 Cafés, Top and Tasters links and an "At home" menu (Teas, Learn, Regions; `MobileTabBar`, a fixed bottom bar with Home, Cafés,
 Log, Top and Journal, replaces them below `md`; Journal is also in the account menu), the global "Log a
 drink" dialog (`LogDialog`: a café drink or a tea) and `NotificationBell` and `AuthStatus` (sign-in button or user menu). The footer has
@@ -22,7 +22,7 @@ Navbar, footer and tab-bar controls keep a 44px minimum touch target, including 
 
 `Providers` also turns Zod's JIT off (`z.config({ jitless: true })`): Zod's probe for `new Function` is reported as a CSP violation on every page under a policy with no `'unsafe-eval'`. `providers.test.tsx` holds that.
 
-The phone tab bar is Home, Cafés, Log, Top, Tasters: Journal lives in the account menu (`UserMenu`) and tea search behind the header's search icon, labelled "Search teas".
+The phone tab bar is Home, Cafés, Log, Top, Tasters: Journal lives in the account menu (`UserMenu`) and search behind the header's search icon, labelled "Search".
 
 ## Contents
 
