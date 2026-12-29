@@ -20,13 +20,17 @@ allowBuilds:
 # vite >=8.3.0 <8.3.7 (via vitest): GHSA-p4f5-76q4-ffq7 critical; fixed in 8.3.7.
 overrides:
   'vite@>=8.3.0 <8.3.7': '^8.3.7'
-  # @tailwindcss/typography 0.5.20 pins 6.0.10 (GHSA moderate: quadratic selector parsing); the
+  # @tailwindcss/typography 0.5.20 pins 6.0.10 (GHSA moderate: quadratic selector parsing; 7.x also GHSA-67xj-gfww-g738, patched in 7.1.8); the
   # plugin only uses parse/walk/stringify, unchanged in 7.x, and the built CSS is byte-identical.
-  '@tailwindcss/typography>postcss-selector-parser': '^7.1.7'
+  '@tailwindcss/typography>postcss-selector-parser': '^7.1.8'
   # follow-redirects 1.16.1 (via axios): GHSA-mrwp-f3q8-3g9p high; patched in 1.16.2.
   'follow-redirects@<1.16.2': '^1.16.2'
   # glob 13.0.6 (via @sentry/bundler-plugins): GHSA-3g3m-2fjr-6pw4 AbortSignal bypass; patched in 14.0.2.
-  'glob@>=9.0.0 <14.0.2': '^14.0.2'
+  # glob 14.0.4: GHSA-qxr8-q827-836c and GHSA-c6wh-w8c3-cv3g (moderate); patched in 14.0.6.
+  'glob@>=9.0.0 <14.0.6': '^14.0.6'
+  # cross-spawn 7.0.6 (via eslint, Windows-only, dev-time): GHSA-ghv9-86vm-4v8m critical,
+  # GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f high; patched in 7.1.1.
+  'cross-spawn@>=7.0.0 <7.1.1': '^7.1.1'
   # minimatch <=11.0.6: GHSA-g3hv-75wg-m249 globparts amplification DoS (<11.0.1) and
   # GHSA-cf2h-pxjq-68xw high (>=11.0.0 <=11.0.6); fixed in 11.0.7.
   'minimatch@<11.0.7': '^11.0.7'
