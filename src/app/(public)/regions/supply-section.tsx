@@ -1,24 +1,14 @@
-import type { Metadata } from 'next';
 import Link from 'next/link';
-import { connection } from 'next/server';
 
-import { BackLink } from '@/components/widgets';
 import { discoverHref } from '@/features/products';
 import {
   Sparkline,
   formatChange,
-  getSupplyOverview,
   percentChange,
   type PrefectureSupply,
+  type SupplyOverview,
   type YearValue,
 } from '@/features/supply';
-import { createClient } from '@/integrations/supabase/server';
-import { PAGE_ROUTES } from '@/lib/constants/routes';
-
-export const metadata: Metadata = {
-  title: 'Tea supply in numbers',
-  description: 'Harvest and price numbers behind the matcha shortage, by year.',
-};
 
 const number = (value: number) => value.toLocaleString('en-US');
 
@@ -59,7 +49,7 @@ function PrefectureCard({ supply }: { supply: PrefectureSupply }) {
   return (
     <article className="bg-muted flex h-full flex-col gap-4 rounded-2xl px-5 py-4">
       <header>
-        <h2 className="text-lg font-bold tracking-tight">{supply.prefecture}</h2>
+        <h3 className="text-lg font-bold tracking-tight">{supply.prefecture}</h3>
         {supply.regions.length > 0 && (
           <p className="text-sm">
             {supply.regions.map((region, i) => (
@@ -195,16 +185,13 @@ function FiguresTable({ prefectures }: { prefectures: PrefectureSupply[] }) {
   );
 }
 
-export default async function SupplyPage() {
-  // Figures change only when the seed is rerun, but the page reads Supabase, so like the
-  // other public pages it renders per request; see the home page for why.
-  await connection();
-  const { national, prefectures } = await getSupplyOverview(await createClient());
-
+export function SupplySection({ national, prefectures }: SupplyOverview) {
   return (
-    <div className="max-w-site mx-auto w-full px-6 py-10 sm:py-14">
-      <BackLink href={PAGE_ROUTES.REGIONS} label="Tea regions" />
-      <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Tea supply in numbers</h1>
+    // The margin keeps the heading clear of the sticky header when linked to.
+    <section id="supply" aria-labelledby="supply-heading" className="mt-14 scroll-mt-24">
+      <h2 id="supply-heading" className="text-2xl font-bold tracking-tight">
+        Tea supply in numbers
+      </h2>
       <p className="text-muted-foreground mt-2 max-w-2xl">
         Official harvest figures for the prefectures our regions are in. Tea fields are shrinking in
         every one of them; tencha, the leaf matcha is made from, is a small share of Japan&apos;s
@@ -229,7 +216,7 @@ export default async function SupplyPage() {
 
       {prefectures.length > 0 && <FiguresTable prefectures={prefectures} />}
 
-      <footer className="text-muted-foreground mt-10 max-w-2xl space-y-2 text-xs">
+      <div className="text-muted-foreground mt-10 max-w-2xl space-y-2 text-xs">
         <p>
           Tea fields and raw tea: 出典：農林水産省「作物統計調査」（
           <a href="https://www.e-stat.go.jp/" className="underline underline-offset-2">
@@ -252,10 +239,10 @@ export default async function SupplyPage() {
           from the federation&apos;s, so tencha shares use the federation&apos;s own totals.
         </p>
         <p>
-          The scarce and tight levels on the regions page are Matchoji&apos;s reading of shortage
-          reporting, not part of these statistics.
+          The scarce and tight levels above are Matchoji&apos;s reading of shortage reporting, not
+          part of these statistics.
         </p>
-      </footer>
-    </div>
+      </div>
+    </section>
   );
 }

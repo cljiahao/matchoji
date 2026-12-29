@@ -5,7 +5,7 @@
 Reusable components composed from `src/components/ui/` primitives, project-owned (not CLI-managed).
 `CustomFormField` binds any control (inputs, the review form's selects and star input) to
 react-hook-form with one label style, `htmlFor`, and inline errors. `UnitInput` is a 44px-tall text or number input with its unit (S$, g, ml, °C) shown inside the field. `LinkList` renders the
-footer's section links. `BackLink` is the one back link (chevron, "Back to <label>" for
+footer's section links. `TeaSectionLinks` is the row of tea pages (Teas, Learn, Regions, Tea shops) with the current one marked. `BackLink` is the one back link (chevron, "Back to <label>" for
 screen readers, 44px hit area, focus ring), named by where it goes.
 
 `tea-map/` is the Leaflet map (OpenStreetMap tiles, imported client-side inside an effect, so the server renders only its labelled `role="region"` container): pins carry names, region pins link on, shop pins open a popup with Directions; controls use tokens at 44px, and dark mode dims the tiles with a CSS filter.
@@ -23,6 +23,8 @@ screen readers, 44px hit area, focus ring), named by where it goes.
 - `link-list.tsx`
 - `log-dialog/`
 - `tea-map/`
+- `tea-section-links.test.tsx`
+- `tea-section-links.tsx`
 - `unit-input.test.tsx`
 - `unit-input.tsx`
 

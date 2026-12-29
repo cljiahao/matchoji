@@ -2,7 +2,7 @@
 
 ## Purpose
 
-`/explore`: every tea, filtered by the URL (`?q=&category=&region=&grade=&rating=&sort=`). A
+`/explore`, titled "Teas" ("Matcha teas" or "Hojicha teas" when filtered to one), under the tea section links: every tea, filtered by the URL (`?q=&category=&region=&grade=&rating=&sort=`). A
 filter rail of links (tea, minimum rating, grade, region), folded behind a "Filters" button on
 phones; a search pill that keeps the other filters, a sort select, and wide result rows. Grade
 options are the grades of the teas the other filters leave. A search, region, grade or rating

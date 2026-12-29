@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
+import { TeaSectionLinks } from '@/components/widgets';
 import { COURSES, CourseCard, GUIDES, RECIPES, RecipeCard, guideHref } from '@/features/learn';
+import { PAGE_ROUTES } from '@/lib/constants/routes';
 
 export const metadata: Metadata = {
   title: 'Learn',
@@ -11,6 +13,7 @@ export const metadata: Metadata = {
 export default function LearnPage() {
   return (
     <div className="max-w-site mx-auto w-full px-6 py-10 sm:py-14">
+      <TeaSectionLinks current={PAGE_ROUTES.LEARN} />
       <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Learn</h1>
       <p className="text-muted-foreground mt-2 max-w-xl">
         How to make matcha and hojicha at home, and what to look for when you buy them. Each recipe

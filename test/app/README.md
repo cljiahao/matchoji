@@ -5,7 +5,7 @@
 Route-level tests for `src/app/`, rendered as async Server Components against a fake
 Supabase client: the home page's per-request render,
 Explore (SQL filters including grade and minimum rating, sort, search, "Show more" and the shown count, the match sort and badges, no-results
-and empty states), the regions page (counts, supply levels, both sorts, links), the supply page (national
+and empty states), the regions page (counts, supply levels, both sorts, links), the supply section of the regions page (national
 tiles, prefecture cards, sources, empty state), the sell page (signed out, applying,
 pending, rejected with its reason, approved with listings), the admin page (404 for
 non-admins, the Cafés & drinks and Tasters tabs, queue and reports for admins), the account page (signed out and signed in, privacy and blocks), taster profiles (public,
@@ -15,7 +15,7 @@ loading routes, the public error boundary, and the OAuth callback's redirect han
 
 `seo.test.ts` queues a `drink_ranks` result per top list for the sitemap, which includes a drink list only once it has a qualifying drink.
 
-`seo.test.ts` covers the sitemap (browse, `/top`, `/top/teas`, `/cafes`, approved café and drink pages, Learn, course and tea pages, a tea list only once enough teas are rated and a drink list only once a drink qualifies) and robots rules. `learn.test.tsx`
+`seo.test.ts` covers the sitemap (browse, `/top`, `/cafes`, approved café and drink pages, Learn, course and tea pages, no retired tea-list or supply page, and a drink list only once a drink qualifies) and robots rules. `learn.test.tsx`
 covers the Learn index (courses, recipes, guides), course and lesson pages (outline, practice,
 previous/next, the done button, 404s), recipe pages (brew numbers, steps, tips, the pre-filled log button's
 sign-in prompt, 404s) and guide pages. `config.test.ts` checks the proxy skips
@@ -46,7 +46,9 @@ The Explore and journal empty states are checked for their "Log a drink" button.
 - `learn.test.tsx`
 - `loading-boundaries.test.ts`
 - `pages.test.tsx`
+- `redirects.test.ts`
 - `seo.test.ts`
+- `tea-sections.test.tsx`
 
 `pages.test.tsx` and `seo.test.ts` also cover the public error boundary's `reset` prop and the sitemap's per-city URLs and omission of empty indexes.
 

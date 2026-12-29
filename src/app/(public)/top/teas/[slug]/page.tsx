@@ -1,43 +1,37 @@
-import type { Metadata } from 'next';
-import Link from 'next/link';
-import { notFound } from 'next/navigation';
-import { cache } from 'react';
+import { notFound, permanentRedirect } from 'next/navigation';
 
-import { TopListRows, findTopList } from '@/features/discovery';
-import { listCatalogue } from '@/features/products';
+import { regionSlug } from '@/features/discovery';
+import { discoverHref, listRegions } from '@/features/products';
 import { createClient } from '@/integrations/supabase/server';
 
-interface TopListPageProps {
+interface RetiredTeaListProps {
   params: Promise<{ slug: string }>;
 }
 
-// One read per request, shared by the page and its metadata.
-const loadCatalogue = cache(async () => listCatalogue(await createClient()));
+const matcha = { category: 'matcha' } as const;
+const hojicha = { category: 'hojicha' } as const;
 
-export async function generateMetadata({ params }: TopListPageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const list = findTopList(await loadCatalogue(), slug);
-  if (!list) return { title: 'List not found' };
-  return { title: list.title, description: list.blurb };
+// Every fixed tea list there was, with the Explore filter that shows the same teas. A Map, so a
+// slug such as "constructor" finds nothing.
+const FIXED_LISTS = new Map([
+  ['matcha', discoverHref({ sort: 'top' }, matcha)],
+  ['hojicha', discoverHref({ sort: 'top' }, hojicha)],
+  ['best-value-matcha', discoverHref({ sort: 'bestvalue' }, matcha)],
+  ['best-value-hojicha', discoverHref({ sort: 'bestvalue' }, hojicha)],
+]);
+
+async function regionTarget(slug: string): Promise<string | null> {
+  if (!slug.startsWith('from-')) return null;
+  const regions = await listRegions(await createClient());
+  const region = regions.find(({ name }) => regionSlug(name) === slug);
+  return region ? discoverHref({ sort: 'top' }, { regionId: region.id }) : null;
 }
 
-export default async function TopListPage({ params }: TopListPageProps) {
+// The tea lists are retired. A list only showed once enough teas were rated, so the redirect goes
+// by the slug alone and an old link keeps working whatever today's ratings are.
+export default async function RetiredTeaListPage({ params }: RetiredTeaListProps) {
   const { slug } = await params;
-  const catalogue = await loadCatalogue();
-  // A list below its threshold does not exist, so a stale link or a typed slug is not-found.
-  const list = findTopList(catalogue, slug);
-  if (!list) notFound();
-
-  return (
-    <div className="max-w-site mx-auto w-full px-6 py-10 sm:py-14">
-      <Link href="/top/teas" className="text-brand text-sm font-semibold hover:underline">
-        All tea lists
-      </Link>
-      <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{list.title}</h1>
-      <p className="text-muted-foreground mt-2 max-w-xl">{list.blurb}</p>
-      <div className="mt-8">
-        <TopListRows list={list} catalogue={catalogue} />
-      </div>
-    </div>
-  );
+  const target = FIXED_LISTS.get(slug) ?? (await regionTarget(slug));
+  if (!target) notFound();
+  permanentRedirect(target);
 }

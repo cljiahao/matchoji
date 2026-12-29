@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
+import { TeaSectionLinks } from '@/components/widgets';
 import { LogDialog } from '@/components/widgets/log-dialog';
 import { WantToTryButton } from '@/features/journal';
 import {
@@ -24,11 +25,12 @@ import {
 } from '@/features/products';
 import { MatchBadge, loadMatches } from '@/features/taste';
 import { createClient } from '@/integrations/supabase/server';
+import { PAGE_ROUTES } from '@/lib/constants/routes';
 
 const MATCH_POOL = 500;
 
 export const metadata: Metadata = {
-  title: 'Explore teas',
+  title: 'Teas',
   description: 'Browse and filter matcha and hojicha by rating, region, grade and value.',
 };
 
@@ -93,11 +95,12 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
   // Any narrowing that leaves nothing is "no match", not an empty catalogue.
   const narrowed = Boolean(filters.q || filters.regionId || filters.grade || filters.minRating);
   const teaName = filters.category ? CATEGORY_STYLES[filters.category].label : 'Teas';
-  let heading = filters.category ? `Explore ${teaName}` : 'Explore teas';
+  let heading = filters.category ? `${teaName} teas` : 'Teas';
   if (filters.q) heading = `Results for “${filters.q}”`;
 
   return (
     <div className="max-w-site mx-auto w-full px-6 py-10 sm:py-14">
+      <TeaSectionLinks current={PAGE_ROUTES.EXPLORE} />
       <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{heading}</h1>
 
       <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-14">

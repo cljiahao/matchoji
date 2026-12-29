@@ -19,6 +19,15 @@ const nextConfig: NextConfig = {
   //   remotePatterns: [{ protocol: 'https', hostname: 'example.com' }],
   // },
 
+  async redirects() {
+    // Retired pages whose links are already out there. /top/teas/<slug> is redirected by its own
+    // page, which knows which Explore filter matches the list.
+    return [
+      { source: '/top/teas', destination: '/explore', permanent: true },
+      { source: '/regions/supply', destination: '/regions', permanent: true },
+    ];
+  },
+
   async headers() {
     // X-Frame-Options is omitted in dev: browsers enforce it even for localhost, which blocks
     // IDE-embedded preview panes (most render via <iframe>). Every deployed environment keeps it.

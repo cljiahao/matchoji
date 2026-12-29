@@ -19,7 +19,6 @@ vi.mock('./sitemap-counts', () => ({
 vi.mock('@/features/cafes', () => ({
   CITIES: [{ slug: 'singapore' }, { slug: 'johor-bahru' }],
   cityHref: (path: string, city: string) => `${path}?city=${city}`,
-  topTeasHref: (slug?: string) => (slug ? `/top/teas/${slug}` : '/top/teas'),
   listTopDrinkLists: async () => state.drinkLists,
   listTopDrinks: async (_: unknown, { city }: { city: 'singapore' | 'johor-bahru' }) =>
     state.ranked[city],
@@ -87,10 +86,11 @@ describe('sitemap', () => {
     expect(urls).toContain('/about/how-we-rate');
   });
 
-  it('lists the drink top lists and the tea lists index', async () => {
+  it('lists the drink top lists and no redirected page', async () => {
     const urls = (await sitemap()).map((entry) => new URL(entry.url).pathname);
     expect(urls).toContain('/top/singapore-hojicha-latte');
-    expect(urls).toContain('/top/teas');
+    expect(urls).not.toContain('/top/teas');
+    expect(urls).not.toContain('/regions/supply');
   });
 
   it('omits /sell', async () => {

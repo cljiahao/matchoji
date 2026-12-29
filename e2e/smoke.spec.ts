@@ -66,13 +66,30 @@ test.describe('public pages', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Tea regions' })).toBeVisible();
     const map = page.getByRole('region', { name: 'Map of tea-growing regions' });
     const empty = page.getByText('No regions listed yet.');
-    const list = page.locator('main ul a[href^="/explore"]').first();
+    const list = page.locator('main ul a[href^="/explore?region="]').first();
     // The map only draws when a region has coordinates; the list alone is a valid page, and with
     // both present the union matches two elements, so take the first.
     await expect(map.or(list).or(empty).first()).toBeVisible();
     if (await empty.isVisible()) return;
     await expect(list).toBeVisible();
     if (await map.count()) await expect(map).toHaveClass(/leaflet-container/);
+  });
+
+  test('regions carries the supply figures and their sources', async ({ page }) => {
+    await page.goto('/regions');
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Tea supply in numbers' })
+    ).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Aichi Prefecture' })).toBeVisible();
+  });
+
+  test('the tea pages share one row of section links', async ({ page }) => {
+    await page.goto('/learn');
+    const nav = page.getByRole('navigation', { name: 'Tea sections' });
+    await expect(nav.getByRole('link', { name: 'Learn' })).toHaveAttribute('aria-current', 'page');
+    await nav.getByRole('link', { name: 'Teas' }).click();
+    await expect(page).toHaveURL(/\/explore$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Teas' })).toBeVisible();
   });
 
   test('shops lists shops beside a map, or says there are none', async ({ page }) => {
@@ -91,29 +108,36 @@ test.describe('public pages', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Top drinks' })).toBeVisible();
   });
 
-  test('tea lists live under /top/teas', async ({ page }) => {
-    await page.goto('/top/teas');
-    await expect(page.getByRole('heading', { level: 1, name: 'Top teas at home' })).toBeVisible();
+  test('retired tea and supply pages redirect permanently', async ({ request }) => {
+    const moved = async (path: string) => {
+      const response = await request.get(path, { maxRedirects: 0 });
+      return [response.status(), response.headers()['location']?.replace(/^https?:\/\/[^/]+/, '')];
+    };
+    expect(await moved('/top/teas')).toEqual([308, '/explore']);
+    expect(await moved('/regions/supply')).toEqual([308, '/regions']);
+    expect(await moved('/top/teas/matcha')).toEqual([308, '/explore?category=matcha']);
+    expect(await moved('/top/teas/best-value-hojicha')).toEqual([
+      308,
+      '/explore?category=hojicha&sort=bestvalue',
+    ]);
+    expect((await request.get('/top/teas/no-such-list-zzz')).status()).toBe(404);
   });
 
   test.describe('old tea list links', () => {
     // /top/matcha ends in not-found while too few teas are rated, and the browser logs that 404.
     test.use({
       allowedProblems: [
-        /^console: Failed to load resource: .*status of 404.* \(https?:\/\/[^/]+\/top\/(teas\/)?matcha\)$/,
+        /^console: Failed to load resource: .*status of 404.* \(https?:\/\/[^/]+\/top\/matcha\)$/,
       ],
     });
 
-    test('an old tea list link lands on /top/teas, and a junk slug is not found', async ({
-      page,
-    }) => {
-      // The group's loading boundary flushes the shell first, so over HTTP the 308 shows as a 200
-      // plus a client redirect; the unit tests hold the 308 itself. /top/matcha is a list only once
-      // enough teas are rated, so either outcome is right, but never a page left at /top/matcha.
+    test('an old /top tea list link never stays on a tea list', async ({ page }) => {
+      // /top/matcha forwards to /top/teas/matcha only once enough teas are rated, so it ends on
+      // the filtered Teas page or in not-found, never on a page of its own.
       await page.goto('/top/matcha');
       await page.waitForLoadState('networkidle');
-      if (page.url().endsWith('/top/teas/matcha')) {
-        await expect(page.getByRole('link', { name: 'All tea lists' })).toBeVisible();
+      if (page.url().includes('/explore')) {
+        await expect(page).toHaveURL(/\/explore\?category=matcha$/);
       } else {
         await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('Top drinks');
       }
@@ -196,5 +220,7 @@ test.describe('search engine files', () => {
     // only the always-listed pages are checked.
     expect(sitemap).toContain('/explore</loc>');
     expect(sitemap).toContain('/regions</loc>');
+    expect(sitemap).not.toContain('/top/teas');
+    expect(sitemap).not.toContain('/regions/supply');
   });
 });

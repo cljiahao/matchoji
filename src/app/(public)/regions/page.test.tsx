@@ -28,13 +28,14 @@ describe('RegionsPage', () => {
         error: null,
       },
       products: { data: [{ region_id: 'r1', category: 'matcha' }], error: null },
+      tea_production_stats: { data: [], error: null },
     }).client;
 
     render(await RegionsPage({ searchParams: Promise.resolve({}) }));
 
     const map = screen.getByRole('region', { name: 'Map of tea-growing regions' });
     expect(map).toBeInTheDocument();
-    const list = screen.getByRole('list');
+    const list = screen.getByRole('list', { name: 'Regions' });
     expect(within(list).getByRole('link', { name: /Uji, Kyoto/ })).toHaveAttribute(
       'href',
       '/explore?region=r1'
@@ -46,9 +47,10 @@ describe('RegionsPage', () => {
     supabase.current = createFakeSupabase({
       regions: { data: [], error: null },
       products: { data: [], error: null },
+      tea_production_stats: { data: [], error: null },
     }).client;
     render(await RegionsPage({ searchParams: Promise.resolve({}) }));
-    expect(screen.queryByRole('region')).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Map of tea-growing regions' })).toBeNull();
     expect(screen.getByText('No regions listed yet.')).toBeInTheDocument();
   });
 });

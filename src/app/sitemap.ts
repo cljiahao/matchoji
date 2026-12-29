@@ -7,9 +7,7 @@ import {
   listCafeSitemapEntries,
   listTopDrinkLists,
   listTopDrinks,
-  topTeasHref,
 } from '@/features/cafes';
-import { buildTopLists } from '@/features/discovery';
 import {
   COURSES,
   GUIDES,
@@ -26,7 +24,7 @@ import { PAGE_ROUTES } from '@/lib/constants/routes';
 
 import { cityHasCafes, hasTrustedTasters } from './sitemap-counts';
 
-// Catalogue teas plus the public browse, top-list and Learn pages. Read per request so builds need no database.
+// Catalogue teas plus the public browse, drink top-list and Learn pages. Read per request so builds need no database.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
   const supabase = await createClient();
@@ -56,9 +54,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages = [
     ...cityPages,
     PAGE_ROUTES.EXPLORE,
-    topTeasHref(),
     PAGE_ROUTES.REGIONS,
-    PAGE_ROUTES.SUPPLY,
     PAGE_ROUTES.SHOPS,
     ...(hasTasters ? [PAGE_ROUTES.TASTERS] : []),
     PAGE_ROUTES.HOW_WE_RATE,
@@ -66,8 +62,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(MARKETPLACE_ENABLED ? [PAGE_ROUTES.SELL] : []),
     // Only drink lists with a qualifying drink exist; the rest return not-found and stay out.
     ...drinkLists.map((list) => `${PAGE_ROUTES.TOP}/${list.slug}`),
-    // Likewise only tea lists with enough rated teas.
-    ...buildTopLists(catalogue).map((list) => topTeasHref(list.slug)),
     ...RECIPES.map((recipe) => recipeHref(recipe.slug)),
     ...GUIDES.map((guide) => guideHref(guide.slug)),
     ...COURSES.flatMap((course) => [
