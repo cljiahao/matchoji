@@ -29,6 +29,14 @@ it adds new rows, updates revised values and leaves the rest untouched.
 seeded tea to its page on the maker's shop: Ippodo's global store, Marukyu Koyamaen's English
 shop, and Aiya's US shop home page. It fills only empty links and is safe to rerun.
 
+`20261229_cafes_and_drinks.sql` adds 19 hojicha and matcha cafés (10 in Singapore, 9 in Johor
+Bahru) and 40 of their drinks, each named in a published source listed in the file header. Every
+row goes in as `pending`, so nothing is public until an admin approves it in `/admin`. It sets no
+ratings, reviews or coordinates, and leaves a price empty when sources disagree or are undated.
+Drinks take SGD or MYR from their café's city. It is safe to rerun: a café already present (same
+city, name and area, or same address) and a drink its café already has are skipped, including
+after approval. The test is `test/db/seed-cafes-and-drinks.test.ts`.
+
 ## Contents
 
 - `20261023_real_teas.sql`
@@ -36,6 +44,7 @@ shop, and Aiya's US shop home page. It fills only empty links and is safe to rer
 - `20261023_tea_production_stats.sql`
 - `20261024_shop_urls.sql`
 - `20261023_tea_grades.sql`
+- `20261229_cafes_and_drinks.sql`
 
 ## Parent
 

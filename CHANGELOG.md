@@ -28,6 +28,7 @@ All notable changes to this project are documented here. Format follows
 
 ### Added
 
+- Seed script `supabase/seed/20261229_cafes_and_drinks.sql`: 19 hojicha and matcha cafés in Singapore and Johor Bahru with 40 drinks from published sources, all `pending` until an admin approves them in `/admin`, no ratings. The owner runs it by hand in the Supabase SQL editor; a rerun, even after approval, adds nothing. `test/db/seed-cafes-and-drinks.test.ts` covers the counts, SGD and MYR currencies, rerun and anon visibility. No migration.
 - Tests for `CitySwitch`, `CafeFilters`, `TeaSelect`, the admin moderation controls and the café and drink link-preview routes, and `test/db/cafes-edge-cases.test.ts` for the taster-public trigger, shared-reviewer drink merges, merges into an already merged café, `cities` write refusal and the pending-drink cap.
 - Database schema for café drinks (migration `20261110000000_cafes_and_drinks.sql`, slice S1 of the repositioning; the owner applies it in the Supabase SQL editor before the app slices that use it merge): cities (Singapore, Johor Bahru), cafés and drinks that anyone signed in can suggest for review, trusted tasters with Instagram-linked drink reviews kept apart from the community score, café and drink rating views, merges, admin edit functions and moderation notifications. Deleting an account also unlinks a taster's reviews, and a rejected café hides its drinks. Nothing in the app uses it yet, and teas are unchanged.
 
