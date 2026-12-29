@@ -1,4 +1,5 @@
 import type { ProductCategory } from '@/features/products';
+import type { DrinkCurrency, DrinkStyle } from '@/integrations/supabase/database.types';
 
 // A catalogue tea with the admin-edited links, so the links form can show what is saved.
 export interface CatalogueTea {
@@ -40,6 +41,7 @@ export type ReviewDecision = 'approved' | 'rejected';
 
 export interface AdminCafe {
   id: string;
+  slug: string;
   name: string;
   citySlug: string;
   area: string | null;
@@ -57,11 +59,15 @@ export interface AdminDrink {
   id: string;
   cafeId: string;
   cafeName: string;
+  cafeSlug: string;
+  cafeStatus: AdminCafe['status'];
+  slug: string;
   name: string;
   base: 'hojicha' | 'matcha';
-  style: 'latte' | 'straight' | 'iced_latte' | 'float' | 'other';
+  style: DrinkStyle;
   serving: 'hot' | 'iced' | 'both';
   price: number | null;
+  currency: DrinkCurrency;
   photoUrl: string | null;
   photoCredit: string | null;
   teaProductId: string | null;
@@ -78,4 +84,12 @@ export interface AdminProfile {
   instagramHandle: string | null;
   isPublic: boolean;
   isTrustedTaster: boolean;
+}
+
+// A page that now exists, to open or to share.
+export interface PublishedPage {
+  label: string;
+  path: string;
+  // What gets copied: a café has a short link for posts.
+  sharePath: string;
 }

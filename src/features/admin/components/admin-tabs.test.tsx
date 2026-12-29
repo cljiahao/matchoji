@@ -9,50 +9,49 @@ beforeEach(() => {
   window.history.replaceState(null, '', '/');
 });
 
-function setup(counts = { queueCount: 3, reportCount: 0 }) {
+function setup(counts = { placeCount: 3, teaCount: 0, reportCount: 0 }, photo = <p>photo body</p>) {
   render(
     <AdminTabs
-      cafeCount={0}
-      drinkCount={0}
-      cafes={<p>cafes body</p>}
-      drinks={<p>drinks body</p>}
-      tasters={<p>tasters body</p>}
       {...counts}
-      queue={<p>queue body</p>}
+      places={<p>places body</p>}
+      teas={<p>teas body</p>}
+      tasters={<p>tasters body</p>}
       reports={<p>reports body</p>}
-      photo={<p>photo body</p>}
+      photo={photo}
       price={<p>price body</p>}
       shops={<p>shops body</p>}
     />
   );
 }
 
+const panelOf = (text: string) => screen.getByText(text).closest('[role=tabpanel]');
+
 describe('AdminTabs', () => {
-  it('opens on the review queue, and shows a count only when there is work', () => {
+  it('opens on cafés and drinks, and shows a count only when there is work', () => {
     setup();
 
-    expect(screen.getByRole('tab', { name: 'Review queue, 3 waiting' })).toHaveAttribute(
+    expect(screen.getByRole('tab', { name: 'Cafés & drinks, 3 waiting' })).toHaveAttribute(
       'aria-selected',
       'true'
     );
     expect(screen.getByRole('tab', { name: 'Reports' })).toBeInTheDocument();
-    expect(screen.getByText('queue body')).toBeInTheDocument();
+    expect(panelOf('places body')).toHaveAttribute('data-state', 'active');
     // Hidden by the panel's inactive-state class, which jsdom does not apply.
-    expect(screen.getByText('reports body').closest('[role=tabpanel]')).toHaveAttribute(
-      'data-state',
-      'inactive'
-    );
+    expect(panelOf('teas body')).toHaveAttribute('data-state', 'inactive');
   });
 
-  it('switches to the form tabs', async () => {
+  it('switches to the other tabs and writes the hash', async () => {
     setup();
 
-    await userEvent.click(screen.getByRole('tab', { name: 'Tea photo' }));
-    expect(screen.getByText('photo body')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('tab', { name: 'Tea price' }));
-    expect(screen.getByText('price body')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('tab', { name: 'Reports' }));
-    expect(screen.getByText('reports body')).toBeInTheDocument();
+    for (const [name, body, hash] of [
+      ['Teas', 'teas body', '#teas'],
+      ['Tea price', 'price body', '#price'],
+      ['Tea shops', 'shops body', '#shops'],
+    ]) {
+      await userEvent.click(screen.getByRole('tab', { name }));
+      expect(panelOf(body)).toHaveAttribute('data-state', 'active');
+      expect(window.location.hash).toBe(hash);
+    }
   });
 
   it('opens on the tab named in the hash', () => {
@@ -60,36 +59,10 @@ describe('AdminTabs', () => {
     setup();
 
     expect(screen.getByRole('tab', { name: 'Tea photo' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByText('photo body').closest('[role=tabpanel]')).toHaveAttribute(
-      'data-state',
-      'active'
-    );
-  });
-
-  it('writes the chosen tab to the hash', async () => {
-    setup();
-
-    await userEvent.click(screen.getByRole('tab', { name: 'Tea price' }));
-    expect(window.location.hash).toBe('#price');
   });
 
   it('keeps what was typed in a panel when its tab is left and come back to', async () => {
-    render(
-      <AdminTabs
-        cafeCount={0}
-        drinkCount={0}
-        cafes={<p>cafes body</p>}
-        drinks={<p>drinks body</p>}
-        tasters={<p>tasters body</p>}
-        queueCount={0}
-        reportCount={0}
-        queue={<p>queue body</p>}
-        reports={<p>reports body</p>}
-        photo={<input aria-label="Credit" />}
-        price={<p>price body</p>}
-        shops={<p>shops body</p>}
-      />
-    );
+    setup(undefined, <input aria-label="Credit" />);
 
     await userEvent.click(screen.getByRole('tab', { name: 'Tea photo' }));
     await userEvent.type(screen.getByLabelText('Credit'), 'Ippodo');
@@ -97,34 +70,6 @@ describe('AdminTabs', () => {
     await userEvent.click(screen.getByRole('tab', { name: 'Tea photo' }));
 
     expect(screen.getByLabelText('Credit')).toHaveValue('Ippodo');
-  });
-
-  it('has tabs for cafés, drinks and tasters, with counts on the two queues', async () => {
-    render(
-      <AdminTabs
-        queueCount={0}
-        cafeCount={2}
-        drinkCount={0}
-        reportCount={0}
-        queue={<p>queue body</p>}
-        cafes={<p>cafes body</p>}
-        drinks={<p>drinks body</p>}
-        tasters={<p>tasters body</p>}
-        reports={<p>reports body</p>}
-        photo={<p>photo body</p>}
-        price={<p>price body</p>}
-        shops={<p>shops body</p>}
-      />
-    );
-
-    expect(screen.getByRole('tab', { name: 'Cafés, 2 waiting' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Drinks' })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('tab', { name: 'Tasters' }));
-    expect(window.location.hash).toBe('#tasters');
-    expect(screen.getByText('tasters body').closest('[role=tabpanel]')).toHaveAttribute(
-      'data-state',
-      'active'
-    );
   });
 
   it('keeps the tab buttons 44px tall', () => {

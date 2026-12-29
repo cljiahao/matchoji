@@ -114,9 +114,11 @@ interface ReviewQueueListProps {
   teas: PendingTea[];
   shops: PendingShop[];
   catalogue: ProductSummary[];
+  // Off while the marketplace is parked.
+  showShops: boolean;
 }
 
-export function ReviewQueueList({ teas, shops, catalogue }: ReviewQueueListProps) {
+export function ReviewQueueList({ teas, shops, catalogue, showShops }: ReviewQueueListProps) {
   return (
     <div className="space-y-10">
       <section aria-labelledby="queue-teas" className="space-y-3">
@@ -133,20 +135,22 @@ export function ReviewQueueList({ teas, shops, catalogue }: ReviewQueueListProps
           </ul>
         )}
       </section>
-      <section aria-labelledby="queue-shops" className="space-y-3">
-        <h2 id="queue-shops" className="text-2xl font-bold tracking-tight">
-          Shop applications ({shops.length})
-        </h2>
-        {shops.length === 0 ? (
-          <p className="text-muted-foreground text-sm">Nothing to review.</p>
-        ) : (
-          <ul className="divide-y rounded-2xl border">
-            {shops.map((shop) => (
-              <ShopItem key={shop.id} shop={shop} />
-            ))}
-          </ul>
-        )}
-      </section>
+      {showShops && (
+        <section aria-labelledby="queue-shops" className="space-y-3">
+          <h2 id="queue-shops" className="text-2xl font-bold tracking-tight">
+            Shop applications ({shops.length})
+          </h2>
+          {shops.length === 0 ? (
+            <p className="text-muted-foreground text-sm">Nothing to review.</p>
+          ) : (
+            <ul className="divide-y rounded-2xl border">
+              {shops.map((shop) => (
+                <ShopItem key={shop.id} shop={shop} />
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
     </div>
   );
 }

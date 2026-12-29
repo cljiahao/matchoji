@@ -5,7 +5,6 @@ export const BASE_LABELS: Record<DrinkBase, string> = { hojicha: 'Hojicha', matc
 export const STYLE_LABELS: Record<DrinkStyle, string> = {
   latte: 'Latte',
   straight: 'Straight',
-  iced_latte: 'Iced latte',
   float: 'Float',
   other: 'Other',
 };

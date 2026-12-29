@@ -12,7 +12,29 @@ vi.mock('@/integrations/supabase/server', () => ({
   createClient: async () => ({ auth: { getUser: async () => ({ data: { user: session.user } }) } }),
 }));
 const admin = vi.hoisted(() => ({ isAdmin: vi.fn(), listCafeQueue: vi.fn() }));
-vi.mock('@/features/admin', () => ({ ...admin }));
+vi.mock('@/features/admin', () => {
+  const stub = () => null;
+  return {
+    ...admin,
+    AdminTabs: stub,
+    CafeEditForm: stub,
+    DrinkEditForm: stub,
+    ReportsQueue: stub,
+    ReviewQueueList: stub,
+    ShopsForm: stub,
+    SubmissionQueue: stub,
+    TastersForm: stub,
+    TeaLinksForm: stub,
+    TeaPriceForm: stub,
+    listApprovedCafes: async () => [],
+    listApprovedDrinks: async () => [],
+    listApprovedTeas: async () => [],
+    listDrinkQueue: async () => [{}, {}],
+    listOpenReports: async () => [],
+    listReviewQueue: async () => ({ teas: [{}], shops: [{}, {}, {}] }),
+    listTrustedTasters: async () => [],
+  };
+});
 vi.mock('@/features/shops', () => ({ listShops: vi.fn() }));
 
 import AdminPage, { generateMetadata } from './page';
@@ -35,5 +57,14 @@ describe('admin page', () => {
     await expect(AdminPage()).rejects.toThrow('NEXT_NOT_FOUND');
     expect((await generateMetadata()).title).toBe('Not found');
     expect(admin.listCafeQueue).not.toHaveBeenCalled();
+  });
+
+  it('counts waiting cafés, drinks and teas for an admin, not parked seller applications', async () => {
+    session.user = { id: 'u1' };
+    admin.isAdmin.mockResolvedValue(true);
+    admin.listCafeQueue.mockResolvedValue([{}]);
+    const page = await AdminPage();
+    const tabs = page.props.children[1];
+    expect(tabs.props).toMatchObject({ placeCount: 3, teaCount: 1, reportCount: 0 });
   });
 });

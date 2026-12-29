@@ -34,7 +34,7 @@ export type DrinkStatus = 'pending' | 'approved' | 'rejected';
 export type CityCountry = 'SG' | 'MY';
 export type DrinkCurrency = 'SGD' | 'MYR';
 export type DrinkBase = 'hojicha' | 'matcha';
-export type DrinkStyle = 'latte' | 'straight' | 'iced_latte' | 'float' | 'other';
+export type DrinkStyle = 'latte' | 'straight' | 'float' | 'other';
 export type DrinkServing = 'hot' | 'iced' | 'both';
 export type Disclosure = 'none' | 'invited' | 'gifted' | 'paid';
 
@@ -927,6 +927,10 @@ export interface Database {
       };
       review_drink: {
         Args: { drink: string; decision: 'approved' | 'rejected'; note?: string };
+        Returns: undefined;
+      };
+      approve_cafe_with_drinks: {
+        Args: { cafe: string; drink_ids: string[] };
         Returns: undefined;
       };
       merge_cafe: { Args: { duplicate: string; keep: string }; Returns: undefined };

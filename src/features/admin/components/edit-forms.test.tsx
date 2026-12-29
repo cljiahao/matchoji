@@ -17,9 +17,11 @@ import { CafeEditForm, changedFields } from './cafe-edit-form';
 import { DrinkEditForm, changedDrinkFields } from './drink-edit-form';
 
 const ID = '11111111-1111-4111-8111-111111111111';
+const SITE = 'https://matchoji.example';
 const TEA = '33333333-3333-4333-8333-333333333333';
 const cafe = {
   id: ID,
+  slug: 'kopi-hou',
   name: 'Kopi Hou',
   citySlug: 'singapore',
   area: 'Tiong Bahru',
@@ -36,6 +38,10 @@ const drink = {
   id: ID,
   cafeId: 'c1',
   cafeName: 'Kopi Hou',
+  cafeSlug: 'kopi-hou',
+  cafeStatus: 'approved' as const,
+  slug: 'hojicha-latte',
+  currency: 'SGD' as const,
   name: 'Hojicha latte',
   base: 'hojicha' as const,
   style: 'latte' as const,
@@ -55,7 +61,7 @@ describe('CafeEditForm', () => {
   it('sends only what changed to update_cafe', async () => {
     const fake = createFakeSupabase({ 'rpc:update_cafe': { data: null, error: null } });
     supabase.current = fake.client;
-    renderWithQuery(<CafeEditForm cafes={[cafe]} />);
+    renderWithQuery(<CafeEditForm cafes={[cafe]} siteUrl={SITE} />);
 
     await userEvent.selectOptions(screen.getByLabelText('Café'), ID);
     await userEvent.type(screen.getByLabelText('Instagram handle (no @)'), 'kopihou');
@@ -68,7 +74,7 @@ describe('CafeEditForm', () => {
   it('does not call the database when nothing changed or the input is invalid', async () => {
     const fake = createFakeSupabase({});
     supabase.current = fake.client;
-    renderWithQuery(<CafeEditForm cafes={[cafe]} />);
+    renderWithQuery(<CafeEditForm cafes={[cafe]} siteUrl={SITE} />);
     await userEvent.selectOptions(screen.getByLabelText('Café'), ID);
 
     await userEvent.click(screen.getByRole('button', { name: 'Save café' }));
@@ -83,6 +89,7 @@ describe('CafeEditForm', () => {
   it('leaves a blanked coordinate alone', () => {
     const before = {
       name: 'a',
+      city_slug: 'singapore',
       area: '',
       address: '',
       instagram_handle: '',
@@ -100,6 +107,7 @@ describe('DrinkEditForm', () => {
     supabase.current = fake.client;
     renderWithQuery(
       <DrinkEditForm
+        siteUrl={SITE}
         drinks={[drink]}
         teas={[
           {
@@ -139,7 +147,7 @@ describe('DrinkEditForm', () => {
       'rpc:update_drink': { data: null, error: { message: 'No such drink.' } },
     });
     supabase.current = fake.client;
-    renderWithQuery(<DrinkEditForm drinks={[drink]} teas={[]} />);
+    renderWithQuery(<DrinkEditForm drinks={[drink]} teas={[]} siteUrl={SITE} />);
     await userEvent.selectOptions(screen.getByLabelText('Drink'), ID);
     await userEvent.clear(screen.getByLabelText('Name'));
     await userEvent.type(screen.getByLabelText('Name'), 'Iced hojicha');
@@ -149,7 +157,7 @@ describe('DrinkEditForm', () => {
     expect(router.refresh).not.toHaveBeenCalled();
   });
 
-  it('leaves a blanked price alone', () => {
+  it('sends a blanked price as empty, which clears it', () => {
     const before = {
       name: 'a',
       base: 'matcha' as const,
@@ -160,6 +168,6 @@ describe('DrinkEditForm', () => {
       photo_credit: '',
       tea_product_id: '',
     };
-    expect(changedDrinkFields(before, { ...before, price: '' })).toEqual({});
+    expect(changedDrinkFields(before, { ...before, price: '' })).toEqual({ price: '' });
   });
 });

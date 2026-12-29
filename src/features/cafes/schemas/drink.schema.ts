@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { NAME, optionalNumber } from './fields';
 
 export const DRINK_BASES = ['hojicha', 'matcha'] as const;
-export const DRINK_STYLES = ['latte', 'straight', 'iced_latte', 'float', 'other'] as const;
+export const DRINK_STYLES = ['latte', 'straight', 'float', 'other'] as const;
 export const DRINK_SERVINGS = ['hot', 'iced', 'both'] as const;
 
 export const drinkSchema = z.object({

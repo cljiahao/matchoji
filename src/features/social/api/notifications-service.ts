@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import { drinkHref, loadDrinkSummaries, type DrinkSummary } from '@/features/reviews';
+import { drinkHref } from '@/features/reviews';
 import type { Database, NotificationKind } from '@/integrations/supabase/database.types';
 import { isMissingTable } from '@/integrations/supabase/missing-table';
 import { selectIn } from '@/integrations/supabase/select-in';
@@ -25,20 +25,55 @@ export interface Notification {
 
 const LATEST = 20;
 
-function drinkPathFor(drinks: Map<string, DrinkSummary>, drinkId: string | null): string | null {
-  const drink = drinkId ? drinks.get(drinkId) : undefined;
-  return drink ? drinkHref(drink.cafe.slug, drink.slug) : null;
+interface CafeTarget {
+  id: string;
+  slug: string;
+  status: string;
+  merged_into: string | null;
 }
 
-async function loadCafeSlugs(supabase: Client, ids: string[]): Promise<Map<string, string>> {
-  const { data, error } = await selectIn(ids, (batch) =>
-    supabase.from('cafes').select('id, slug').in('id', batch)
+interface Targets {
+  drinkPaths: Map<string, string>;
+  cafePaths: Map<string, string>;
+}
+
+// A rejected café has no page unless it was merged, when its address forwards to the survivor.
+const hasPage = (cafe: CafeTarget) => cafe.status !== 'rejected' || cafe.merged_into !== null;
+
+// Where each drink or café notification can lead. A rejected drink has no page of its own, so it
+// leads to its café; anything with no page at all gets no link.
+async function loadTargets(
+  supabase: Client,
+  drinkIds: string[],
+  cafeIds: string[]
+): Promise<Targets> {
+  const none: Targets = { drinkPaths: new Map(), cafePaths: new Map() };
+  const drinks = await selectIn([...new Set(drinkIds)], (batch) =>
+    supabase.from('drinks').select('id, cafe_id, slug, status, merged_into').in('id', batch)
   );
-  if (error) {
-    if (isMissingTable(error)) return new Map();
-    throw error;
+  if (drinks.error) {
+    if (isMissingTable(drinks.error)) return none;
+    throw drinks.error;
   }
-  return new Map(data.map((c) => [c.id, c.slug]));
+  const cafes = await selectIn(
+    [...new Set([...cafeIds, ...drinks.data.map((d) => d.cafe_id)])],
+    (batch) => supabase.from('cafes').select('id, slug, status, merged_into').in('id', batch)
+  );
+  if (cafes.error) {
+    if (isMissingTable(cafes.error)) return none;
+    throw cafes.error;
+  }
+  const open = new Map(cafes.data.filter(hasPage).map((c) => [c.id, c.slug]));
+  const cafePaths = new Map([...open].map(([id, slug]) => [id, `/cafes/${slug}`]));
+  const drinkPaths = new Map(
+    drinks.data.flatMap((d) => {
+      const slug = open.get(d.cafe_id);
+      if (!slug) return [];
+      const gone = d.status === 'rejected' && d.merged_into === null;
+      return [[d.id, gone ? `/cafes/${slug}` : drinkHref(slug, d.slug)] as const];
+    })
+  );
+  return { drinkPaths, cafePaths };
 }
 
 // The reader's latest notifications (RLS returns only theirs), with who did what.
@@ -57,12 +92,9 @@ export async function listNotifications(supabase: Client): Promise<Notification[
   );
   if (namesError) throw namesError;
   const nameById = new Map(names.map((n) => [n.id, n.display_name]));
-  const drinks = await loadDrinkSummaries(
+  const { drinkPaths, cafePaths } = await loadTargets(
     supabase,
-    data.flatMap((n) => (n.drink_id ? [n.drink_id] : []))
-  );
-  const cafeSlugs = await loadCafeSlugs(
-    supabase,
+    data.flatMap((n) => (n.drink_id ? [n.drink_id] : [])),
     data.flatMap((n) => (n.cafe_id ? [n.cafe_id] : []))
   );
   return data.map((n) => ({
@@ -72,8 +104,8 @@ export async function listNotifications(supabase: Client): Promise<Notification[
     actorName: n.actor_id ? (nameById.get(n.actor_id) ?? 'Someone') : null,
     reviewId: n.review_id,
     productId: n.product_id,
-    drinkPath: drinkPathFor(drinks, n.drink_id),
-    cafePath: n.cafe_id && cafeSlugs.has(n.cafe_id) ? `/cafes/${cafeSlugs.get(n.cafe_id)}` : null,
+    drinkPath: (n.drink_id && drinkPaths.get(n.drink_id)) || null,
+    cafePath: (n.cafe_id && cafePaths.get(n.cafe_id)) || null,
     body: n.body,
     read: n.read_at !== null,
     createdAt: n.created_at,

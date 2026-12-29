@@ -214,3 +214,14 @@ describe('/top/[slug]', () => {
     });
   });
 });
+
+describe('a retired iced latte address', () => {
+  it('redirects to the latte list', async () => {
+    await expect(
+      TopDrinksPage({
+        params: Promise.resolve({ slug: 'singapore-hojicha-iced-latte' }),
+        searchParams: Promise.resolve({}),
+      })
+    ).rejects.toThrow('NEXT_REDIRECT /top/singapore-hojicha-latte');
+  });
+});

@@ -9,6 +9,14 @@ All notable changes to this project are documented here. Format follows
 
 - Vercel functions now run in Singapore (`sin1`, set in the new `vercel.json`) instead of the default US East, so server renders sit next to Supabase and close to readers in Singapore and Johor Bahru. No code or migration change.
 
+### Fixed
+
+- Adding cafés as admin. Needs migration `20261113000000_admin_seeding.sql`, which the owner must apply in the Supabase SQL editor **before** this version is deployed. The account menu links admins to `/admin` with the number of cafés and drinks waiting. `/admin` opens on cafés and drinks, with waiting drinks grouped under their café; seller applications are hidden while the marketplace is parked.
+- A waiting café can be approved together with its waiting drinks, all or nothing, and rejecting it rejects them too, with the reason sent to each submitter. Every submitted field is shown and editable before approval (a waiting café's city included); a waiting café or drink's address follows a rename and is fixed once approved. Approved pages have View page and Copy link.
+- The café editor fills latitude and longitude from a pasted full Google Maps link or "lat, lng".
+- A rejected café's notification no longer links to a missing page, and a rejected drink's links to its café.
+- "Iced latte" is no longer a drink style, since Served already says iced: existing ones become iced lattes, and `/top/<city>-<base>-iced-latte` redirects to the latte list.
+
 ### Security
 
 - Sweep leftovers. The data export no longer includes `actor_id` on notifications (another person's id), keeping the type, target ids, body and timestamps. Adding a café or drink only says "already listed" when the violated index is the duplicate-name one (`cafes_city_name_area_key`, `drinks_cafe_name_key`); any other unique violation surfaces as the error it is. New database tests pin that a deleted author's drink-review photo is cleared and that `drink_ranks` ties end on `drink_id`. No migration: `delete_my_account` already clears review photos and the app orders ranks by `drink_id`.

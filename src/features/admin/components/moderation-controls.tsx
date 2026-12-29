@@ -41,12 +41,17 @@ export function useAction() {
   return { busy, run };
 }
 
-// Approve in one tap; reject asks for the reason the submitter will see.
+// Approve in one tap; reject asks for the reason the submitter will see. approveLabel null
+// leaves only rejecting, for something that cannot be approved yet.
 export function Decision({
   label,
   onDecide,
   busy,
+  approveLabel = `Approve ${label}`,
+  approveVariant = 'default',
 }: {
+  approveLabel?: string | null;
+  approveVariant?: 'default' | 'outline';
   label: string;
   onDecide: (decision: ReviewDecision, note?: string) => void;
   busy: boolean;
@@ -92,21 +97,25 @@ export function Decision({
   }
   return (
     <div className="flex flex-wrap gap-2">
-      <Button
-        type="button"
-        size="lg"
-        className="min-h-11 max-w-full"
-        title={label}
-        disabled={busy}
-        onClick={() => onDecide('approved')}
-      >
-        <span className="truncate">Approve {label}</span>
-      </Button>
+      {approveLabel !== null && (
+        <Button
+          type="button"
+          size="lg"
+          className="min-h-11 max-w-full"
+          variant={approveVariant}
+          title={label}
+          disabled={busy}
+          onClick={() => onDecide('approved')}
+        >
+          <span className="truncate">{approveLabel}</span>
+        </Button>
+      )}
       <Button
         type="button"
         size="lg"
         className="min-h-11"
         variant="outline"
+        aria-label={approveLabel === null ? `Reject ${label}…` : undefined}
         onClick={() => setRejecting(true)}
       >
         Reject…

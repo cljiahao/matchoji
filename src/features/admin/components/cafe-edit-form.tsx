@@ -1,18 +1,24 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { CITIES } from '@/features/cafes';
 import { createClient } from '@/integrations/supabase/client';
 
 import { updateCafe } from '../api/admin-service';
+import { parseLocation } from '../lib/coordinates';
+import { cafePage } from '../lib/pages';
 import { cafeFieldsSchema, type CafeFields } from '../schemas';
 import type { AdminCafe } from '../types';
 import { errorMessage } from './moderation-controls';
+import { ShareLinks } from './share-links';
+
+const selectClass = 'border-input bg-background h-11 w-full rounded-md border px-3 text-sm';
 
 const TEXT_FIELDS = [
   ['name', 'Name'],
@@ -23,11 +29,20 @@ const TEXT_FIELDS = [
   ['lat', 'Latitude'],
   ['lng', 'Longitude'],
 ] as const;
-type FieldKey = (typeof TEXT_FIELDS)[number][0];
+type FieldKey = (typeof TEXT_FIELDS)[number][0] | 'city_slug';
+const KEYS: FieldKey[] = [...TEXT_FIELDS.map(([key]) => key), 'city_slug'];
+
+const LOCATION_HELP = {
+  found: 'Latitude and longitude filled in.',
+  'short-link':
+    'That is a short link, which holds no coordinates. Open it in a browser and paste the full address.',
+  unrecognised: 'No coordinates found. Paste a full Google Maps link or “lat, lng”.',
+};
 
 function initial(cafe: AdminCafe): Record<FieldKey, string> {
   return {
     name: cafe.name,
+    city_slug: cafe.citySlug,
     area: cafe.area ?? '',
     address: cafe.address ?? '',
     instagram_handle: cafe.instagramHandle ?? '',
@@ -41,7 +56,7 @@ function initial(cafe: AdminCafe): Record<FieldKey, string> {
 // set a coordinate but this form does not clear one.
 export function changedFields(before: Record<FieldKey, string>, after: Record<FieldKey, string>) {
   const out: Record<string, string | number> = {};
-  for (const [key] of TEXT_FIELDS) {
+  for (const key of KEYS) {
     const value = after[key].trim();
     if (value === before[key].trim()) continue;
     if (key === 'lat' || key === 'lng') {
@@ -51,11 +66,21 @@ export function changedFields(before: Record<FieldKey, string>, after: Record<Fi
   return out;
 }
 
-function Editor({ cafe }: { cafe: AdminCafe }) {
+export function CafeEditor({ cafe, onSaved }: { cafe: AdminCafe; onSaved?: () => void }) {
   const router = useRouter();
+  const id = useId();
   const before = initial(cafe);
   const [values, setValues] = useState(before);
   const [busy, setBusy] = useState(false);
+  const [pasted, setPasted] = useState('');
+  const location = pasted.trim() ? parseLocation(pasted) : null;
+
+  function paste(text: string) {
+    setPasted(text);
+    const parsed = parseLocation(text);
+    if (parsed.kind === 'found')
+      setValues((v) => ({ ...v, lat: String(parsed.lat), lng: String(parsed.lng) }));
+  }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -76,6 +101,7 @@ function Editor({ cafe }: { cafe: AdminCafe }) {
       await updateCafe(createClient(), cafe.id, parsed.data satisfies CafeFields);
       toast.success(`${cafe.name} saved.`);
       router.refresh();
+      onSaved?.();
     } catch (error) {
       toast.error(errorMessage(error));
     } finally {
@@ -85,15 +111,51 @@ function Editor({ cafe }: { cafe: AdminCafe }) {
 
   return (
     <form onSubmit={submit} className="max-w-xl space-y-4" aria-label="Edit café">
+      {cafe.status === 'pending' && (
+        <div className="space-y-2">
+          <Label htmlFor={`${id}-city`}>City</Label>
+          <select
+            id={`${id}-city`}
+            className={selectClass}
+            value={values.city_slug}
+            onChange={(e) => setValues({ ...values, city_slug: e.target.value })}
+          >
+            {CITIES.map((city) => (
+              <option key={city.slug} value={city.slug}>
+                {city.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
       {TEXT_FIELDS.map(([key, label]) => (
-        <div key={key} className="space-y-2">
-          <Label htmlFor={`cafe-${key}`}>{label}</Label>
-          <Input
-            id={`cafe-${key}`}
-            className="h-11"
-            value={values[key]}
-            onChange={(e) => setValues({ ...values, [key]: e.target.value })}
-          />
+        <div key={key} className="space-y-4">
+          {key === 'lat' && (
+            <div className="space-y-2">
+              <Label htmlFor={`${id}-location`}>Google Maps link or “lat, lng”</Label>
+              <Input
+                id={`${id}-location`}
+                className="h-11"
+                value={pasted}
+                aria-describedby={`${id}-location-help`}
+                onChange={(e) => paste(e.target.value)}
+                // Enter here means "I have pasted", not "save".
+                onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
+              />
+              <p id={`${id}-location-help`} role="status" className="text-muted-foreground text-sm">
+                {location && LOCATION_HELP[location.kind]}
+              </p>
+            </div>
+          )}
+          <div className="space-y-2">
+            <Label htmlFor={`${id}-${key}`}>{label}</Label>
+            <Input
+              id={`${id}-${key}`}
+              className="h-11"
+              value={values[key]}
+              onChange={(e) => setValues({ ...values, [key]: e.target.value })}
+            />
+          </div>
         </div>
       ))}
       <Button type="submit" size="lg" className="min-h-11" disabled={busy}>
@@ -103,7 +165,7 @@ function Editor({ cafe }: { cafe: AdminCafe }) {
   );
 }
 
-export function CafeEditForm({ cafes }: { cafes: AdminCafe[] }) {
+export function CafeEditForm({ cafes, siteUrl }: { cafes: AdminCafe[]; siteUrl: string }) {
   const [id, setId] = useState('');
   const cafe = cafes.find((c) => c.id === id);
   return (
@@ -115,7 +177,7 @@ export function CafeEditForm({ cafes }: { cafes: AdminCafe[] }) {
         <Label htmlFor="edit-cafe-pick">Café</Label>
         <select
           id="edit-cafe-pick"
-          className="border-input bg-background h-11 w-full rounded-md border px-3 text-sm"
+          className={selectClass}
           value={id}
           onChange={(e) => setId(e.target.value)}
         >
@@ -128,7 +190,12 @@ export function CafeEditForm({ cafes }: { cafes: AdminCafe[] }) {
           ))}
         </select>
       </div>
-      {cafe && <Editor key={cafe.id} cafe={cafe} />}
+      {cafe && (
+        <>
+          <ShareLinks page={cafePage(cafe.name, cafe.slug)} siteUrl={siteUrl} />
+          <CafeEditor key={cafe.id} cafe={cafe} />
+        </>
+      )}
     </section>
   );
 }

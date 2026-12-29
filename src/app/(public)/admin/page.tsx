@@ -6,12 +6,11 @@ import { cache } from 'react';
 import {
   AdminTabs,
   CafeEditForm,
-  CafeQueue,
   DrinkEditForm,
-  DrinkQueue,
   ReportsQueue,
   ReviewQueueList,
   ShopsForm,
+  SubmissionQueue,
   TastersForm,
   TeaLinksForm,
   TeaPriceForm,
@@ -27,6 +26,7 @@ import {
 } from '@/features/admin';
 import { listShops } from '@/features/shops';
 import { createClient } from '@/integrations/supabase/server';
+import { MARKETPLACE_ENABLED, SITE_URL } from '@/lib/constants/env';
 
 // Only admins learn the page exists: everyone else gets "not found", title included.
 const canReview = cache(async () => {
@@ -40,7 +40,7 @@ const canReview = cache(async () => {
 export async function generateMetadata(): Promise<Metadata> {
   await connection();
   return {
-    title: (await canReview()) ? 'Review queue' : 'Not found',
+    title: (await canReview()) ? 'Admin' : 'Not found',
     robots: { index: false },
   };
 }
@@ -72,33 +72,43 @@ export default async function AdminPage() {
     listTrustedTasters(supabase),
   ]);
 
+  // Seller applications belong to the parked marketplace.
+  const sellers = MARKETPLACE_ENABLED ? queue.shops : [];
+
   return (
     <div className="max-w-site mx-auto w-full space-y-8 px-6 py-10 sm:py-14">
       <div>
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Review queue</h1>
+        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Admin</h1>
         <p className="text-muted-foreground mt-2 max-w-2xl">
-          Teas, cafés and drinks tasters added, shops that applied, and who is a trusted taster. A
-          rejection reason is shown to whoever submitted it; merging moves a duplicate&apos;s
-          tastings onto the tea it repeats.
+          Approve what people suggested, then copy the link to share it. A rejection reason is shown
+          to whoever submitted it.
         </p>
       </div>
       <AdminTabs
-        queueCount={queue.teas.length + queue.shops.length}
-        cafeCount={cafeQueue.length}
-        drinkCount={drinkQueue.length}
+        placeCount={cafeQueue.length + drinkQueue.length}
+        teaCount={queue.teas.length + sellers.length}
         reportCount={reports.length}
-        queue={<ReviewQueueList teas={queue.teas} shops={queue.shops} catalogue={catalogue} />}
-        cafes={
+        places={
           <div className="space-y-10">
-            <CafeQueue cafes={cafeQueue} approved={approvedCafes} />
-            <CafeEditForm cafes={approvedCafes} />
+            <SubmissionQueue
+              cafes={cafeQueue}
+              drinks={drinkQueue}
+              approvedCafes={approvedCafes}
+              approvedDrinks={approvedDrinks}
+              teas={catalogue}
+              siteUrl={SITE_URL}
+            />
+            <CafeEditForm cafes={approvedCafes} siteUrl={SITE_URL} />
+            <DrinkEditForm drinks={approvedDrinks} teas={catalogue} siteUrl={SITE_URL} />
           </div>
         }
-        drinks={
-          <div className="space-y-10">
-            <DrinkQueue drinks={drinkQueue} approved={approvedDrinks} />
-            <DrinkEditForm drinks={approvedDrinks} teas={catalogue} />
-          </div>
+        teas={
+          <ReviewQueueList
+            teas={queue.teas}
+            shops={sellers}
+            catalogue={catalogue}
+            showShops={MARKETPLACE_ENABLED}
+          />
         }
         tasters={<TastersForm tasters={tasters} />}
         reports={<ReportsQueue reports={reports} />}
@@ -127,7 +137,7 @@ export default async function AdminPage() {
         shops={
           <section aria-labelledby="shop-locations" className="space-y-1">
             <h2 id="shop-locations" className="text-2xl font-bold tracking-tight">
-              Shops
+              Tea shops
             </h2>
             <p className="text-muted-foreground mb-5 text-sm">
               Real shop locations behind the Where to buy map. Add one only with an address from the

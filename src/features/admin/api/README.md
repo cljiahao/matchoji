@@ -9,7 +9,7 @@ reported text and who wrote it) and `resolveReport`, plus `setTeaPrice` (a tea's
 or null to clear it).
 The café-drinks additions: `listCafeQueue` and `listDrinkQueue` (pending rows from `admin_cafes` and
 `admin_drinks`, with the adder), `listApprovedCafes` and `listApprovedDrinks` (merge targets and edit
-pickers), `reviewCafe`, `reviewDrink`, `mergeCafe`, `mergeDrink`, `updateCafe`, `updateDrink`
+pickers), `reviewCafe`, `approveCafeWithDrinks` (the café and the drinks the admin was shown, all or nothing), `listPublishedPages` (fresh slugs for View page and Copy link; none for a café that is not listed), `reviewDrink`, `mergeCafe`, `mergeDrink`, `updateCafe`, `updateDrink`
 (allow-listed fields, Zod-checked first), `searchProfiles` and `listTrustedTasters` (from
 `public_profiles`, which includes private profiles) and `setTrustedTaster`. The lists return `[]` on a
 missing table (`42P01`, `PGRST205`); the actions throw the database's error unchanged.

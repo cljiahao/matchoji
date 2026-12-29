@@ -12,6 +12,7 @@ export {
   drinkListSlug,
   drinkListTitle,
   parseDrinkListSlug,
+  retiredDrinkListKey,
   topDrinksHref,
   topTeasHref,
   type DrinkListKey,
