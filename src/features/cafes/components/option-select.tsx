@@ -29,7 +29,7 @@ export const OptionSelect = forwardRef<HTMLButtonElement, OptionSelectProps>(fun
 ) {
   return (
     <Select value={value ?? ''} onValueChange={(next) => onChange?.(next)}>
-      <SelectTrigger ref={ref} id={id} onBlur={onBlur} className="h-10 w-full" {...aria}>
+      <SelectTrigger ref={ref} id={id} onBlur={onBlur} className="min-h-11 w-full" {...aria}>
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>

@@ -73,6 +73,7 @@ export function SearchCombobox({
     <div className="space-y-3">
       <Input
         autoFocus
+        className="h-11"
         maxLength={80}
         role="combobox"
         aria-label={label}
@@ -133,7 +134,7 @@ export function SearchCombobox({
           <span className="text-muted-foreground text-sm">
             {options.length === 0 ? emptyMessage : "Can't find it?"}
           </span>
-          <Button type="button" variant="outline" size="sm" onClick={onAddNew}>
+          <Button type="button" variant="outline" onClick={onAddNew} className="min-h-11">
             {addLabel}
           </Button>
         </div>

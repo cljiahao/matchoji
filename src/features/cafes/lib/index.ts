@@ -7,6 +7,7 @@ export {
   currentCity,
   resolveCity,
 } from './city';
+export { LOG_DIALOG_CLASS } from './dialog-class';
 export { formatPrice } from './format';
 export { cafeHref, cityHref, drinkHref } from './hrefs';
 export { BASE_LABELS, SERVING_LABELS, STYLE_LABELS } from './labels';

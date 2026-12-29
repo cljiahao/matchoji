@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithQuery } from '../../../../test/support/render';
@@ -32,5 +33,30 @@ describe('AddCafeForm city', () => {
   it('defaults to Singapore', () => {
     show();
     expect(city()).toHaveTextContent('Singapore');
+  });
+});
+
+describe('AddCafeForm extra fields', () => {
+  it('shows name and city, with the rest behind a toggle', async () => {
+    show();
+    expect(screen.getByLabelText('Café name')).toBeVisible();
+    expect(screen.getByLabelText('Area (optional)')).not.toBeVisible();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Add area, address or links' }));
+
+    expect(screen.getByLabelText('Area (optional)')).toBeVisible();
+  });
+
+  it('opens by itself and focuses a hidden field that has an error', async () => {
+    renderWithQuery(<AddCafeForm initialName="Kissa" onAdded={vi.fn()} onCancel={vi.fn()} />);
+    const toggle = screen.getByRole('button', { name: 'Add area, address or links' });
+    await userEvent.click(toggle);
+    await userEvent.type(screen.getByLabelText('Website (optional)'), 'nope');
+    await userEvent.click(toggle);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Add café' }));
+
+    await waitFor(() => expect(screen.getByLabelText('Website (optional)')).toHaveFocus());
+    expect(screen.getByText('Start with https://')).toBeVisible();
   });
 });

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { useSession, useSignInPrompt } from '@/features/auth';
 
 import { useCafeSearch } from '../hooks/use-cafe-search.query';
 import { useCafeStatus } from '../hooks/use-cafe-status.query';
@@ -14,11 +15,13 @@ import { useIsTrustedTaster } from '../hooks/use-trusted-taster.query';
 import { cityBySlug } from '../lib/city';
 import { drinkHref } from '../lib/hrefs';
 import { BASE_LABELS, SERVING_LABELS, STYLE_LABELS } from '../lib/labels';
+import { logReturnPath, type LogIntent } from '../lib/log-intent';
 import type { Cafe, Drink, FlowCafe, FlowDrink } from '../types';
 import { AddCafeForm } from './add-cafe-form';
 import { AddDrinkForm } from './add-drink-form';
 import { DrinkReviewForm } from './drink-review-form';
 import { SearchCombobox } from './search-combobox';
+import { ShareDrinkButton } from './share-drink-button';
 
 type Step = 'cafe' | 'add-cafe' | 'drink' | 'add-drink' | 'rate' | 'done';
 
@@ -29,6 +32,8 @@ interface DrinkLogFlowProps {
   initialCafe?: FlowCafe;
   // Set from an empty café list: opens on the add-café form, since there is nothing to pick.
   startAtAddCafe?: boolean;
+  // The café name typed before sign-in, carried back to the add-café form.
+  initialCafeName?: string;
   // Offered beside the café search, where the caller also has the tea flow to switch to.
   onBrewedAtHome?: () => void;
   onDone: () => void;
@@ -66,7 +71,7 @@ function pendingNote(cafe: FlowCafe, drink: RateTarget): string | null {
   ].filter(Boolean);
   if (waiting.length === 0) return null;
   const subject = `The ${waiting.join(' and the ')}`;
-  return `${subject} ${waiting.length > 1 ? 'are' : 'is'} still awaiting approval, so others cannot see your rating yet.`;
+  return `${subject} ${waiting.length > 1 ? 'are' : 'is'} being checked, so others cannot see your rating yet. We'll notify you here on Matchoji.`;
 }
 
 function BackButton({ onClick, disabled }: { onClick: () => void; disabled?: boolean }) {
@@ -85,20 +90,24 @@ function BackButton({ onClick, disabled }: { onClick: () => void; disabled?: boo
 }
 
 // The café-drink path of the log dialog: pick or add a café, pick or add a drink, then rate it.
-// Closing unmounts it, so each opening starts fresh. Items the person adds wait for review but
-// are theirs to rate straight away.
+// Closing unmounts it, so each opening starts fresh. A signed-out person can pick the café and
+// drink, and signs in before rating or adding. Items they add wait for review but are theirs to
+// rate straight away.
 export default function DrinkLogFlow(props: DrinkLogFlowProps) {
   const { initialDrink, onBrewedAtHome, onDone } = props;
   const [chosenStep, setStep] = useState<Step>(() => openingStep(props));
   const [cafe, setCafe] = useState<FlowCafe | undefined>(() => openingCafe(props));
   const [target, setTarget] = useState<RateTarget | undefined>(initialDrink);
-  const [cafeQuery, setCafeQuery] = useState('');
+  const [cafeQuery, setCafeQuery] = useState(props.initialCafeName ?? '');
   const [drinkQuery, setDrinkQuery] = useState('');
   const [saving, setSaving] = useState(false);
   const [savedId, setSavedId] = useState<string>();
   // A save that lands after the person has moved on to another drink confirms nothing here.
   const step: Step =
     chosenStep === 'rate' && savedId === target?.id && target ? 'done' : chosenStep;
+
+  const { session, isLoading: sessionLoading } = useSession();
+  const promptSignIn = useSignInPrompt();
 
   const headingRef = useRef<HTMLHeadingElement>(null);
   const firstStep = useRef(true);
@@ -126,6 +135,31 @@ export default function DrinkLogFlow(props: DrinkLogFlowProps) {
     setStep('drink');
   }
 
+  // A new café has no drinks to search, so it goes straight to adding one.
+  function addedCafe(added: Cafe) {
+    pickCafe(added);
+    setStep('add-drink');
+  }
+
+  // Sign-in is a full page load, so what was picked rides back in the URL.
+  function signIn(intent: LogIntent, reason: string) {
+    promptSignIn({ reason, nextPath: logReturnPath(window.location, intent) });
+  }
+
+  function addCafe() {
+    if (session) setStep('add-cafe');
+    else if (!sessionLoading) {
+      signIn({ log: 'add-cafe', logName: cafeQuery.trim() }, 'Sign in to add a café.');
+    }
+  }
+
+  function addDrink() {
+    if (session) setStep('add-drink');
+    else if (!sessionLoading) {
+      signIn({ log: 'drink', logCafe: cafe?.slug }, 'Sign in to add a drink.');
+    }
+  }
+
   function pickDrink(picked: Drink) {
     setTarget(picked);
     setSavedId(undefined);
@@ -137,7 +171,7 @@ export default function DrinkLogFlow(props: DrinkLogFlowProps) {
     setStep('drink');
   }
 
-  let title = 'Log a drink';
+  let title = 'Rate a drink';
   if (step === 'rate' && target) title = `Rate ${target.name}`;
   if (step === 'done') title = 'Rating saved';
   const note =
@@ -158,7 +192,7 @@ export default function DrinkLogFlow(props: DrinkLogFlowProps) {
           {step === 'drink' && `What did you have at ${cafe?.name}?`}
           {step === 'add-drink' &&
             "Add the drink. You can rate it now; it's listed once we've checked it."}
-          {step === 'rate' && 'How was it?'}
+          {step === 'rate' && (session || sessionLoading ? 'How was it?' : 'Sign in to rate it.')}
           {step === 'done' && `You rated ${target?.name} at ${cafe?.name}.`}
         </DialogDescription>
       </DialogHeader>
@@ -186,7 +220,7 @@ export default function DrinkLogFlow(props: DrinkLogFlowProps) {
             if (picked) pickCafe(picked);
           }}
           addLabel="Add this café"
-          onAddNew={() => setStep('add-cafe')}
+          onAddNew={addCafe}
         />
       )}
 
@@ -197,14 +231,14 @@ export default function DrinkLogFlow(props: DrinkLogFlowProps) {
           onClick={onBrewedAtHome}
           className="text-muted-foreground min-h-11 justify-self-center"
         >
-          Log a tea brewed at home
+          I brewed a tea at home
         </Button>
       )}
 
       {step === 'add-cafe' && (
         <AddCafeForm
           initialName={cafeQuery.trim()}
-          onAdded={pickCafe}
+          onAdded={addedCafe}
           onCancel={() => setStep('cafe')}
         />
       )}
@@ -229,7 +263,7 @@ export default function DrinkLogFlow(props: DrinkLogFlowProps) {
             if (picked) pickDrink(picked);
           }}
           addLabel="Add a drink"
-          onAddNew={() => setStep('add-drink')}
+          onAddNew={addDrink}
         />
       )}
 
@@ -242,20 +276,46 @@ export default function DrinkLogFlow(props: DrinkLogFlowProps) {
         />
       )}
 
+      {step === 'rate' && target && cafe && !session && !sessionLoading && (
+        <div className="space-y-3">
+          <p className="text-sm">Your café and drink will still be picked when you come back.</p>
+          <Button
+            type="button"
+            size="lg"
+            className="min-h-11 w-full"
+            onClick={() =>
+              signIn(
+                { log: 'drink', logCafe: cafe.slug, logDrink: target.slug },
+                'Sign in to rate café drinks.'
+              )
+            }
+          >
+            Sign in to rate
+          </Button>
+        </div>
+      )}
+
       {step === 'rate' && target && tasterError && (
         <div role="alert" className="space-y-3">
           <p className="text-sm">
             Could not check your tasting badge, so we cannot show the right form.
           </p>
-          <Button type="button" variant="outline" onClick={() => void retryTaster()}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => void retryTaster()}
+            className="min-h-11"
+          >
             Try again
           </Button>
         </div>
       )}
-      {step === 'rate' && target && !tasterError && isTaster === undefined && (
-        <p className="text-muted-foreground text-sm">Loading…</p>
-      )}
-      {step === 'rate' && target && isTaster !== undefined && (
+      {step === 'rate' &&
+        target &&
+        (session || sessionLoading) &&
+        !tasterError &&
+        isTaster === undefined && <p className="text-muted-foreground text-sm">Loading…</p>}
+      {step === 'rate' && target && session && isTaster !== undefined && (
         <DrinkReviewForm
           drink={target}
           isTaster={isTaster}
@@ -269,9 +329,13 @@ export default function DrinkLogFlow(props: DrinkLogFlowProps) {
           {note && <p className="bg-muted rounded-2xl px-5 py-4 text-sm">{note}</p>}
           <Button asChild size="lg" className="min-h-11 w-full">
             <Link href={drinkHref(cafe.slug, target.slug)} onClick={onDone}>
-              View drink
+              See the drink
             </Link>
           </Button>
+          <ShareDrinkButton
+            path={drinkHref(cafe.slug, target.slug)}
+            title={`${target.name} at ${cafe.name}`}
+          />
           <Button
             type="button"
             variant="outline"
@@ -279,7 +343,7 @@ export default function DrinkLogFlow(props: DrinkLogFlowProps) {
             onClick={showDrinks}
             className="min-h-11 w-full"
           >
-            Log another here
+            Rate another here
           </Button>
         </div>
       )}
