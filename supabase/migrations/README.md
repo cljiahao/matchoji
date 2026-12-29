@@ -86,6 +86,8 @@ the learner, audited, 200 a day at most, and gone with the account.
 
 `20261113000000_admin_seeding.sql` adds `approve_cafe_with_drinks`, makes rejecting a café reject its waiting drinks, rebuilds a waiting café or drink's slug on rename, lets a waiting café's city change, and turns `iced_latte` drinks into iced lattes. Safe to rerun; apply it before deploying, and re-apply it after any rerun of `20261111000000_sweep_hardening.sql`, which redefines functions it replaces.
 
+`20261230000000_drink_wishlist.sql` adds `drink_wishlist` (saved café drinks, own rows only, listed drinks only), removes a saved row when its drink is rated without ever failing the rating, carries saved rows through a drink merge, and appends `area` and the drink-list order columns to `drink_ranks`. Safe to rerun; apply it before merging code that reads the new table or columns. Once applied, `20261112000000` can no longer be rerun.
+
 ## Contents
 
 - `20260914071129_phase1_schema.sql`
@@ -119,6 +121,7 @@ the learner, audited, 200 a day at most, and gone with the account.
 - `20261110000000_cafes_and_drinks.sql`
 - `20261111000000_sweep_hardening.sql`
 - `20261112000000_cafe_read_perf.sql`
+- `20261230000000_drink_wishlist.sql`
 
 ## Parent
 

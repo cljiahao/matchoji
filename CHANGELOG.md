@@ -5,6 +5,10 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Added
+
+- Groundwork for the café guide redesign (design in `docs/superpowers/specs/2026-12-30-cafe-guide-redesign-design.md`): saved drinks with a "Want to try" button, the query behind the coming Drinks page, and saved drinks in the data export. Needs migration `20261230000000_drink_wishlist.sql`, which the owner applies in the Supabase SQL editor **before** the slices that read it are merged. No page shows the button or the query yet. In lists, an unrated drink or café no longer says "Not yet rated".
+
 ### Changed
 
 - Rating a drink is shorter. Stars, notes and photo show first; "Add taste details" opens the tasting date, flavour notes and scales. Trusted tasters always see the date, the post link and the gifted, paid or invited question. A signed-out person can choose the café and drink first and signs in before rating. The saved step offers "See the drink", "Share" (not while the café or drink is being checked) and "Rate another here". Adding a café asks for name and city, with area, address and links behind "Add area, address or links", and continues to the drink and the rating. "Log a drink" in the rating dialog and its default button is now "Rate a drink". No migration.
