@@ -4,7 +4,7 @@
   "seeded_at": "2026-09-14",
   "seeded_files": {
     "AGENTS.md": {
-      "origin_hash": "98b82de0323193042aefd34fb4fd2f0d04500fbb490264509b95e7823184b4cb",
+      "origin_hash": "b8b00bf3dbf15986b49e4bd81b8643c577de5b4ff2de55a1aa65f88ed10cfa48",
       "path": "AGENTS.md"
     },
     ".claude/settings.json": {
@@ -76,7 +76,7 @@
       "path": ".claude/comment-hygiene-patterns.txt"
     },
     ".github/workflows/ci.yml": {
-      "origin_hash": "86afbc58b4fff3c15b3ef88b4aee39d740f4019e3c3416a6c791785c23250b83",
+      "origin_hash": "137319ab38a1194f37b3ce3d646c121c38b2882c5be90a43cc3306562ab07add",
       "path": ".github/workflows/ci.yml"
     },
     ".claude/ci-gates.sh": {
