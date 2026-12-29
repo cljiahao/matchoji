@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
 import { createFakeSupabase } from '../../../../test/support/fake-supabase';
-import { loadIsTrustedTaster, searchCafes, searchDrinks } from './cafes-search';
+import {
+  findCafeBySlug,
+  findDrinkBySlugs,
+  isMyCafe,
+  isMyDrink,
+  loadIsTrustedTaster,
+  searchCafes,
+  searchDrinks,
+} from './cafes-search';
 
 const CAFE_ROW = {
   id: 'c1',
@@ -20,7 +28,12 @@ const CAFE_ROW = {
 
 describe('searchCafes', () => {
   it('searches approved and own pending cafés by name, skipping merged ones', async () => {
-    const fake = createFakeSupabase({ cafes: { data: [CAFE_ROW], error: null } });
+    const fake = createFakeSupabase({
+      cafes: [
+        { data: [CAFE_ROW], error: null },
+        { data: [], error: null },
+      ],
+    });
     const found = await searchCafes(fake.client, '50%_off, bar');
 
     expect(found.map((c) => c.id)).toEqual(['c1']);
@@ -105,5 +118,82 @@ describe('loadIsTrustedTaster', () => {
   it('throws when the read fails, so a taster is never given the wrong form', async () => {
     const fake = createFakeSupabase({ public_profiles: { data: null, error: { code: 'x' } } });
     await expect(loadIsTrustedTaster(fake.client, 'u1')).rejects.toMatchObject({ code: 'x' });
+  });
+});
+
+const DRINK_ROW = {
+  id: 'd1',
+  cafe_id: 'c1',
+  slug: 'latte',
+  name: 'Latte',
+  base: 'matcha',
+  style: 'latte',
+  serving: 'hot',
+  price: null,
+  currency: 'SGD',
+  photo_url: null,
+  photo_credit: null,
+  tea_product_id: null,
+  status: 'approved',
+  merged_into: null,
+};
+
+describe('city order', () => {
+  it('lists the chosen city first, then the others', async () => {
+    const jb = { ...CAFE_ROW, id: 'c2', city_slug: 'johor-bahru' };
+    const fake = createFakeSupabase({
+      cafes: [
+        { data: [jb], error: null },
+        { data: [CAFE_ROW], error: null },
+      ],
+    });
+
+    const found = await searchCafes(fake.client, 'bar', 'johor-bahru');
+
+    expect(found.map((c) => c.id)).toEqual(['c2', 'c1']);
+    expect(fake.calls).toContainEqual({
+      table: 'cafes',
+      method: 'eq',
+      args: ['city_slug', 'johor-bahru'],
+    });
+    expect(fake.calls).toContainEqual({
+      table: 'cafes',
+      method: 'neq',
+      args: ['city_slug', 'johor-bahru'],
+    });
+  });
+});
+
+describe('looking up by slug', () => {
+  it('finds a café, or nothing', async () => {
+    const hit = createFakeSupabase({ cafes: { data: CAFE_ROW, error: null } });
+    await expect(findCafeBySlug(hit.client, 'matcha-bar')).resolves.toMatchObject({ id: 'c1' });
+    const miss = createFakeSupabase({ cafes: { data: null, error: null } });
+    await expect(findCafeBySlug(miss.client, 'gone')).resolves.toBeNull();
+  });
+
+  it('finds a drink with its café', async () => {
+    const fake = createFakeSupabase({
+      cafes: { data: CAFE_ROW, error: null },
+      drinks: { data: DRINK_ROW, error: null },
+    });
+
+    await expect(findDrinkBySlugs(fake.client, 'matcha-bar', 'latte')).resolves.toMatchObject({
+      id: 'd1',
+      cafeId: 'c1',
+      cafe: { slug: 'matcha-bar', name: 'Matcha Bar' },
+    });
+  });
+});
+
+describe('what the viewer added', () => {
+  it('asks the viewer’s own lists, since added_by is not readable', async () => {
+    const fake = createFakeSupabase({
+      my_cafes: { data: { id: 'c1' }, error: null },
+      my_drinks: { data: null, error: null },
+    });
+
+    await expect(isMyCafe(fake.client, 'c1')).resolves.toBe(true);
+    await expect(isMyDrink(fake.client, 'd1')).resolves.toBe(false);
   });
 });

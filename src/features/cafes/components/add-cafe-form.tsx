@@ -12,7 +12,7 @@ import { CustomFormField } from '@/components/widgets';
 
 import { FriendlyError } from '../api/cafes-mutations';
 import { useCreateCafe } from '../hooks/use-create-cafe.mutation';
-import { CITIES, DEFAULT_CITY } from '../lib/city';
+import { CITIES, currentCity } from '../lib/city';
 import { cafeSchema, type CafeInput, type CafeOutput } from '../schemas/cafe.schema';
 import type { Cafe } from '../types';
 import { OptionSelect } from './option-select';
@@ -32,7 +32,7 @@ export function AddCafeForm({ initialName = '', onAdded, onCancel }: AddCafeForm
     resolver: zodResolver(cafeSchema),
     defaultValues: {
       name: initialName,
-      citySlug: DEFAULT_CITY,
+      citySlug: currentCity(),
       area: '',
       address: '',
       instagramHandle: '',

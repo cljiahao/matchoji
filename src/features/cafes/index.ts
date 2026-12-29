@@ -11,6 +11,8 @@ export type {
   Drink,
   DrinkListing,
   DrinkPageResult,
+  FlowCafe,
+  FlowDrink,
   ScorePair as ScorePairData,
   TasterDrinkReview,
   TopDrinkList,

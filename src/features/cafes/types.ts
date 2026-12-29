@@ -68,6 +68,14 @@ export interface DrinkListing extends Drink {
   cafe: { slug: string; name: string; area: string | null; citySlug: string };
 }
 
+// What the log flow needs to know about a café or drink chosen before it opened. A café known
+// only through one of its drinks has no status.
+export type FlowCafe = Pick<Cafe, 'id' | 'slug' | 'name'> & { status?: CafeStatus };
+export type FlowDrink = Pick<
+  DrinkListing,
+  'id' | 'cafeId' | 'slug' | 'name' | 'base' | 'status' | 'cafe'
+>;
+
 // A merged or rejected page forwards instead of failing, so a link posted to Instagram never 404s.
 export interface PageRedirect {
   kind: 'redirect';

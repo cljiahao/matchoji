@@ -80,64 +80,62 @@ beforeEach(() => {
 });
 
 describe('LogDialog', () => {
-  it('chooser routes to drink flow', async () => {
+  it('opens straight on the café drink steps, titled like its button', async () => {
     setup();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Log a tasting' }));
-    const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByRole('button', { name: /A tea I brewed/ })).toBeInTheDocument();
-    await userEvent.click(within(dialog).getByRole('button', { name: /A café drink/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Log a drink' }));
 
+    expect(await screen.findByRole('dialog', { name: 'Log a drink' })).toBeInTheDocument();
     expect(await screen.findByRole('combobox', { name: 'Search cafés' })).toBeInTheDocument();
   });
 
-  it('routes the tea choice to the tea flow', async () => {
+  it('still reaches the tea flow for a tea brewed at home', async () => {
     setup();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Log a tasting' }));
-    await userEvent.click(await screen.findByRole('button', { name: /A tea I brewed/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Log a drink' }));
+    await userEvent.click(await screen.findByRole('button', { name: /brewed at home/i }));
 
     expect(await screen.findByRole('combobox', { name: 'Search products' })).toBeInTheDocument();
   });
 
-  it('initial drink skips chooser', async () => {
+  it('initial drink skips the café steps', async () => {
     setup({ initial: { kind: 'drink', drink: DRINK } });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Log a tasting' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Log a drink' }));
 
     expect(await screen.findByRole('heading', { name: 'Rate Hojicha latte' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /A café drink/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /brewed at home/i })).not.toBeInTheDocument();
   });
 
-  it('initial tea skips chooser', async () => {
+  it('initial tea skips the café steps', async () => {
     setup({ initial: { kind: 'tea' } });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Log a tasting' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Log a drink' }));
 
     expect(await screen.findByRole('combobox', { name: 'Search products' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /A café drink/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /brewed at home/i })).not.toBeInTheDocument();
   });
 
-  it('returns to the chooser when reopened', async () => {
+  it('returns to the café step when reopened', async () => {
     setup();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Log a tasting' }));
-    await userEvent.click(await screen.findByRole('button', { name: /A café drink/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Log a drink' }));
+    await userEvent.click(await screen.findByRole('button', { name: /brewed at home/i }));
     await userEvent.keyboard('{Escape}');
-    await userEvent.click(screen.getByRole('button', { name: 'Log a tasting' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Log a drink' }));
 
-    expect(await screen.findByRole('button', { name: /A tea I brewed/ })).toBeInTheDocument();
+    expect(await screen.findByRole('combobox', { name: 'Search cafés' })).toBeInTheDocument();
   });
 
   it('asks signed-out visitors to sign in instead of opening', async () => {
     setup({}, null);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Log a tasting' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Log a drink' }));
 
     const prompt = await screen.findByRole('dialog', { name: 'Join Matchoji' });
     expect(within(prompt).getByText('Sign in to log and rate what you try.')).toBeInTheDocument();
     await waitFor(() =>
-      expect(screen.queryByRole('button', { name: /A café drink/ })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /brewed at home/i })).not.toBeInTheDocument()
     );
   });
 });

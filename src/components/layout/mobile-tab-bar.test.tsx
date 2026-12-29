@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -55,8 +55,13 @@ describe('MobileTabBar', () => {
   });
 
   it('logs a drink from the middle tab, asking a signed-out visitor to sign in', async () => {
+    const fake = createFakeBrowserClient();
+    supabase.current = fake.client;
     renderWithQuery(<MobileTabBar />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Log' }));
-    expect(screen.queryByRole('dialog', { name: 'Log a tasting' })).not.toBeInTheDocument();
+    const log = await screen.findByRole('button', { name: 'Log' });
+    await waitFor(() => expect(log).toBeEnabled());
+    await userEvent.click(log);
+    expect(fake.auth.signInWithOAuth).toHaveBeenCalled();
+    expect(screen.queryByRole('dialog', { name: 'Log a drink' })).not.toBeInTheDocument();
   });
 });

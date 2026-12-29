@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { LogDialogHost, ResumeLog } from '@/components/widgets/log-dialog';
+
 import { MobileTabBar } from './mobile-tab-bar';
 import { Navbar } from './navbar';
 import { SiteFooter } from './site-footer';
@@ -20,15 +22,18 @@ function SkipLink() {
 
 export function SiteShell({ children }: { children: ReactNode }) {
   return (
-    // Bottom padding below sm keeps the footer clear of the fixed tab bar.
-    <div className="flex min-h-screen flex-col pb-16 md:pb-0">
-      <SkipLink />
-      <Navbar />
-      <main id={MAIN_CONTENT_ID} tabIndex={-1} className="flex flex-1 flex-col outline-none">
-        {children}
-      </main>
-      <SiteFooter />
-      <MobileTabBar />
-    </div>
+    <LogDialogHost>
+      {/* Bottom padding below sm keeps the footer clear of the fixed tab bar. */}
+      <div className="flex min-h-screen flex-col pb-16 md:pb-0">
+        <SkipLink />
+        <Navbar />
+        <main id={MAIN_CONTENT_ID} tabIndex={-1} className="flex flex-1 flex-col outline-none">
+          {children}
+        </main>
+        <SiteFooter />
+        <MobileTabBar />
+        <ResumeLog />
+      </div>
+    </LogDialogHost>
   );
 }

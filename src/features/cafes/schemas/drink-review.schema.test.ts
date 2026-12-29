@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { drinkReviewSchemaFor } from './drink-review.schema';
+import { INSTAGRAM_POST_URL, drinkReviewSchemaFor } from './drink-review.schema';
 
 const POST = 'https://www.instagram.com/p/Cabc_123-x/';
 
@@ -46,7 +46,7 @@ describe('drinkReviewSchemaFor', () => {
       'https://example.com/p/abc/',
       'http://www.instagram.com/p/abc/',
       'https://www.instagram.com/someone/',
-      'https://www.instagram.com/p/abc/?utm=1',
+      'https://www.instagram.com/p/abc/extra',
     ]) {
       const result = schema.safeParse({ stars: 4, instagramUrl: url, disclosure: 'none' });
       expect(result.success, url).toBe(false);
@@ -66,5 +66,35 @@ describe('drinkReviewSchemaFor', () => {
     const schema = drinkReviewSchemaFor({ isTaster: false, base: 'matcha' });
     expect(schema.safeParse({ stars: 0 }).success).toBe(false);
     expect(schema.safeParse({ stars: 4, teaStrength: 6 }).success).toBe(false);
+  });
+});
+
+describe('Instagram links from the Share button', () => {
+  const schema = drinkReviewSchemaFor({ isTaster: true, base: 'matcha' });
+  const parse = (instagramUrl: string) =>
+    schema.safeParse({ stars: 4, disclosure: 'none', instagramUrl });
+
+  it.each([
+    ['https://www.instagram.com/p/ABC/?igsh=xyz', 'https://www.instagram.com/p/ABC/'],
+    [
+      'https://instagram.com/reel/A-b_1?utm_source=ig_web#x',
+      'https://www.instagram.com/reel/A-b_1/',
+    ],
+    [' https://www.instagram.com/p/ABC ', 'https://www.instagram.com/p/ABC/'],
+  ])('stores %s as %s', (input, stored) => {
+    const parsed = parse(input);
+    expect(parsed.data?.instagramUrl).toBe(stored);
+    expect(stored).toMatch(INSTAGRAM_POST_URL);
+  });
+
+  it.each([
+    'http://www.instagram.com/p/ABC/',
+    'https://evil.example/p/ABC/',
+    'https://www.instagram.com.evil.example/p/ABC/',
+    'https://user@www.instagram.com/p/ABC/',
+    'https://www.instagram.com/someone/',
+    'not a link',
+  ])('still refuses %s', (input) => {
+    expect(parse(input).success).toBe(false);
   });
 });

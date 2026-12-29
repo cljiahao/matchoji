@@ -6,11 +6,12 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { useSession, useSignInPrompt } from '@/features/auth';
 
-import type { DrinkListing } from '../types';
+import { logReturnPath } from '../lib/log-intent';
+import type { FlowDrink } from '../types';
 import { LazyDrinkLogFlow } from './lazy-drink-log-flow';
 
 interface RateThisDrinkProps {
-  drink: Pick<DrinkListing, 'id' | 'name' | 'base'>;
+  drink: FlowDrink;
 }
 
 // The drink page's call to action. Rating needs an account, so a signed-out visitor gets the
@@ -22,7 +23,16 @@ export function RateThisDrink({ drink }: RateThisDrinkProps) {
 
   function handleOpenChange(next: boolean) {
     if (next && !session) {
-      if (!sessionLoading) promptSignIn({ reason: 'Sign in to rate café drinks.' });
+      if (!sessionLoading) {
+        promptSignIn({
+          reason: 'Sign in to rate café drinks.',
+          nextPath: logReturnPath(window.location, {
+            log: 'drink',
+            logCafe: drink.cafe.slug,
+            logDrink: drink.slug,
+          }),
+        });
+      }
       return;
     }
     setOpen(next);
