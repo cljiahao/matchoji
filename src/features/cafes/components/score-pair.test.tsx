@@ -51,6 +51,16 @@ describe('ScorePair', () => {
     expect(screen.getByText('Not yet rated')).toBeTruthy();
   });
 
+  it('shows nothing in the compact form when nobody has rated it', () => {
+    const { container } = render(
+      <ScorePair
+        scores={scores({ tasterAvg: null, tasterCount: 0, communityAvg: null, communityCount: 0 })}
+        compact
+      />
+    );
+    expect(container).toBeEmptyDOMElement();
+  });
+
   it('has a compact form for lists', () => {
     render(<ScorePair scores={scores({ tasterDisclosedCount: 1 })} compact />);
     expect(screen.getByText(/Taster/)).toBeTruthy();

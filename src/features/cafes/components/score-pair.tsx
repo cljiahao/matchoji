@@ -5,7 +5,8 @@ import type { ScorePair as Scores } from '../types';
 
 interface ScorePairProps {
   scores: Scores;
-  // The list form drops the big numerals so rows stay scannable at phone width.
+  // The list form drops the big numerals so rows stay scannable at phone width, and says nothing
+  // for an unrated entry rather than repeat it down the list.
   compact?: boolean;
   className?: string;
 }
@@ -45,6 +46,7 @@ export function ScorePair({ scores, compact = false, className }: ScorePairProps
   const hasCommunity = scores.communityAvg !== null && scores.communityCount > 0;
 
   if (!hasTaster && !hasCommunity) {
+    if (compact) return null;
     return <p className={cn('text-muted-foreground text-sm', className)}>Not yet rated</p>;
   }
 

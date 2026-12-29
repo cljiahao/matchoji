@@ -32,6 +32,8 @@ The compact want-to-try button extends its hit area to 44px without growing visu
 
 `TastingActions` reports a failed delete (including a tasting that was already gone, which now throws instead of passing silently) with its "Could not delete that tasting" toast.
 
+`SaveDrinkButton` is the café-drink counterpart of `WantToTryButton`, with the same full and compact forms and sign-in prompt. No page mounts it yet.
+
 ## Contents
 
 - `freshness-hint.test.tsx`
@@ -41,6 +43,8 @@ The compact want-to-try button extends its hit area to 44px without growing visu
 - `journal-timeline.test.tsx`
 - `journal-timeline.tsx`
 - `public-stats-strip.tsx`
+- `save-drink-button.test.tsx`
+- `save-drink-button.tsx`
 - `stash-editor.test.tsx`
 - `stash-editor.tsx`
 - `tasting-actions.test.tsx`

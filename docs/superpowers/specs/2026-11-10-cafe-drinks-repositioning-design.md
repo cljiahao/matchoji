@@ -1,3 +1,5 @@
+> Partly replaced by `2026-12-30-cafe-guide-redesign-design.md`: the §6.2 page list for home, `/top` and `/tasters`, and all of §6.3 (navigation).
+
 # Matchoji: café-drink repositioning and cleanup (design)
 
 Date: 2026-11-10. Status: owner questions answered 2026-11-10; awaiting approval of the full document. When approved, this goes in the repo at

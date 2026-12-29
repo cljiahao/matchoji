@@ -155,6 +155,7 @@ describe('ExportDataButton', () => {
         products: empty,
         my_cafes: empty,
         my_drinks: empty,
+        drink_wishlist: empty,
       },
     });
     supabase.current = fake.client;

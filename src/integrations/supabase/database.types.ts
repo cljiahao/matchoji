@@ -681,6 +681,24 @@ export interface Database {
         };
         Relationships: [];
       };
+      drink_wishlist: {
+        Row: {
+          user_id: string;
+          drink_id: string;
+          created_at: string;
+        };
+        Insert: {
+          user_id: string;
+          drink_id: string;
+          created_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          drink_id?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
       wishlist: {
         Row: {
           user_id: string;
@@ -869,6 +887,10 @@ export interface Database {
           has_taster: boolean;
           rank_score: number;
           rank_count: number;
+          area: string | null;
+          list_score: number;
+          list_count: number;
+          list_priced: boolean;
         };
         Relationships: [];
       };

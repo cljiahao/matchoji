@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { cache } from 'react';
+import { z } from 'zod';
 
 import { REVIEW_COLUMNS, mapReviewRow, type Review } from '@/features/reviews';
 import type { Database, DrinkBase, DrinkStyle } from '@/integrations/supabase/database.types';
@@ -9,17 +10,20 @@ import { selectIn } from '@/integrations/supabase/select-in';
 import {
   ALL_DRINK_LISTS,
   CITIES,
+  CitySlugSchema,
   cafeHref,
   drinkHref,
   drinkListSlug,
   drinkListTitle,
 } from '../lib';
+import { DRINK_BASES, DRINK_STYLES } from '../schemas/drink.schema';
 import type {
   Cafe,
   CafeListing,
   CafePageResult,
   CafeSitemapEntry,
   City,
+  CitySlug,
   Drink,
   DrinkListing,
   DrinkPageResult,
@@ -649,6 +653,118 @@ export async function listSimilarDrinks(
     to: limit - 1,
   });
   return read.drinks;
+}
+
+export const DRINKS_PAGE_SIZE = 20;
+
+// The filters come from the URL, so an unknown optional value is ignored rather than refused.
+const DrinkFilterSchema = z.object({
+  city: CitySlugSchema,
+  base: z.enum(DRINK_BASES).optional().catch(undefined),
+});
+const DrinksPageSchema = DrinkFilterSchema.extend({
+  style: z.enum(DRINK_STYLES).optional().catch(undefined),
+  area: z.string().min(1).max(80).optional().catch(undefined),
+  page: z.coerce.number().int().min(1).max(10_000).catch(1),
+});
+
+// Spelled out because the schema's coercion would type page as unknown and required.
+export interface DrinksPageQuery {
+  city: CitySlug;
+  base?: DrinkBase;
+  style?: DrinkStyle;
+  area?: string;
+  page?: number;
+}
+
+export interface RankedDrinkListing extends DrinkListing {
+  // Only qualifying drinks get a rank number.
+  qualifies: boolean;
+}
+
+export interface DrinksPage {
+  drinks: RankedDrinkListing[];
+  // Every drink matching the filters, not just this page.
+  total: number;
+  pageCount: number;
+  // The page that was read, after an unusable value fell back to 1.
+  page: number;
+}
+
+// PostgREST's answer to a range that starts past the last row.
+const RANGE_PAST_END = 'PGRST103';
+
+// The Drinks page: qualifying drinks first in top-list order, then the rest with priced ones
+// ahead, then by name. The view zeroes the score of a drink that does not qualify.
+export async function listDrinksPage(
+  supabase: Client,
+  input: DrinksPageQuery
+): Promise<DrinksPage> {
+  const { city, base, style, area, page } = DrinksPageSchema.parse(input);
+  const filtered = () => {
+    let query = supabase
+      .from('drink_ranks')
+      .select('drink_id, qualifies', { count: 'exact' })
+      .eq('city_slug', city);
+    if (base) query = query.eq('base', base);
+    if (style) query = query.eq('style', style);
+    if (area) query = query.eq('area', area);
+    return query;
+  };
+  const start = (page - 1) * DRINKS_PAGE_SIZE;
+  let read = await filtered()
+    .order('qualifies', { ascending: false })
+    .order('has_taster', { ascending: false })
+    .order('list_score', { ascending: false })
+    .order('list_count', { ascending: false })
+    .order('list_priced', { ascending: false })
+    .order('name')
+    .order('drink_id')
+    .range(start, start + DRINKS_PAGE_SIZE - 1);
+  const pastEnd = read.error?.code === RANGE_PAST_END;
+  // A stale or hand-typed page number still needs the total, so the pager can lead back.
+  if (pastEnd) read = await filtered().range(0, 0);
+  if (read.error) {
+    return emptyOrThrow(read.error, { drinks: [], total: 0, pageCount: 1, page });
+  }
+
+  const rows = pastEnd ? [] : read.data;
+  const qualifies = new Map(rows.map((r) => [r.drink_id, r.qualifies]));
+  const drinks = await hydrateDrinks(
+    supabase,
+    rows.map((r) => r.drink_id)
+  );
+  const total = read.count ?? rows.length;
+  return {
+    drinks: drinks.map((d) => ({ ...d, qualifies: qualifies.get(d.id) ?? false })),
+    total,
+    pageCount: Math.max(1, Math.ceil(total / DRINKS_PAGE_SIZE)),
+    page,
+  };
+}
+
+export interface DrinkFilterOptions {
+  styles: DrinkStyle[];
+  areas: string[];
+}
+
+// The styles and areas that have at least one drink, so the Drinks page offers no empty choice.
+export async function listDrinkFilterOptions(
+  supabase: Client,
+  input: z.input<typeof DrinkFilterSchema>
+): Promise<DrinkFilterOptions> {
+  const { city, base } = DrinkFilterSchema.parse(input);
+  const rows = await readAllPages((from, to) => {
+    let query = supabase.from('drink_ranks').select('style, area').eq('city_slug', city);
+    if (base) query = query.eq('base', base);
+    return query.order('drink_id').range(from, to);
+  });
+  const styles = new Set(rows.map((r) => r.style));
+  const areas = new Set(rows.flatMap((r) => (r.area ? [r.area] : [])));
+  return {
+    styles: DRINK_STYLES.filter((s) => styles.has(s)),
+    areas: [...areas].sort((a, b) => a.localeCompare(b)),
+  };
 }
 
 // Newest trusted-taster review per person and drink, so a re-log cannot pad the rail.

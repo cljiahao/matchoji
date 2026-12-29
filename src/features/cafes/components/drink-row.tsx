@@ -1,6 +1,8 @@
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 
 import { CategoryBadge } from '@/features/products';
+import { cn } from '@/lib/utils';
 
 import { cityBySlug } from '../lib/city';
 import { formatPrice } from '../lib/format';
@@ -15,19 +17,25 @@ interface DrinkRowProps {
   showCafe?: boolean;
   // Set on lists that span cities, such as search results.
   showCity?: boolean;
+  // A control such as a save button. It sits beside the link, never inside it.
+  action?: ReactNode;
 }
 
-export function DrinkRow({ drink, showCafe = false, showCity = false }: DrinkRowProps) {
+const CARD = 'border-border hover:bg-muted/60 rounded-2xl border transition-colors';
+const LINK =
+  'focus-visible:ring-ring rounded-2xl p-5 focus-visible:ring-2 focus-visible:outline-none';
+
+export function DrinkRow({ drink, showCafe = false, showCity = false, action }: DrinkRowProps) {
   const facts = [
     STYLE_LABELS[drink.style],
     SERVING_LABELS[drink.serving],
     drink.price === null ? null : formatPrice(drink.price, drink.currency),
   ].filter((fact): fact is string => fact !== null);
 
-  return (
+  const link = (
     <Link
       href={drinkHref(drink.cafe.slug, drink.slug)}
-      className="border-border hover:bg-muted/60 focus-visible:ring-ring block rounded-2xl border p-5 transition-colors focus-visible:ring-2 focus-visible:outline-none"
+      className={action ? cn(LINK, 'block min-w-0 flex-1') : cn(CARD, LINK, 'block')}
     >
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="text-lg font-bold tracking-tight">{drink.name}</h3>
@@ -40,5 +48,13 @@ export function DrinkRow({ drink, showCafe = false, showCity = false }: DrinkRow
       </p>
       <ScorePair scores={drink.scores} compact className="mt-3" />
     </Link>
+  );
+  if (!action) return link;
+
+  return (
+    <div className={cn(CARD, 'flex items-start')}>
+      {link}
+      <div className="shrink-0 py-4 pr-4">{action}</div>
+    </div>
   );
 }
