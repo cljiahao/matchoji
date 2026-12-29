@@ -90,17 +90,18 @@ function setup(
 ) {
   const fake = createFakeSupabase(results);
   supabase.current = fake.client;
-  renderWithQuery(
+  const queue = (waiting: AdminDrink[]) => (
     <SubmissionQueue
       cafes={props.cafes ?? [cafe]}
-      drinks={props.drinks ?? [drink]}
+      drinks={waiting}
       approvedCafes={[liveCafe]}
       approvedDrinks={props.approvedDrinks ?? []}
       teas={props.teas ?? []}
       siteUrl="https://matchoji.example"
     />
   );
-  return fake;
+  const view = renderWithQuery(queue(props.drinks ?? [drink]));
+  return { ...fake, showDrinks: (waiting: AdminDrink[]) => view.rerender(queue(waiting)) };
 }
 
 const rpcArgs = (calls: ReturnType<typeof createFakeSupabase>['calls']) =>
@@ -257,25 +258,85 @@ describe('SubmissionQueue', () => {
   const cafeOnly = () => screen.getByRole('button', { name: 'Approve café only' });
   const why = 'Save or close the open editor before approving this café.';
 
-  it('approves nothing in the group while a drink is being edited, and says why', async () => {
-    setup();
-    await userEvent.click(screen.getByRole('button', { name: 'Edit Hojicha latte' }));
+  const press = (name: string) => userEvent.click(screen.getByRole('button', { name }));
+  const expectBlocked = () => {
     for (const button of [combined(), cafeOnly()]) {
       expect(button).toBeDisabled();
       expect(button).toHaveAccessibleDescription(why);
     }
-    expect(screen.getByText(why)).toHaveAttribute('role', 'status');
-
-    await userEvent.click(screen.getByRole('button', { name: 'Close editing Hojicha latte' }));
+  };
+  const expectOpen = () => {
     expect(combined()).toBeEnabled();
     expect(cafeOnly()).toBeEnabled();
     expect(screen.queryByText(why)).not.toBeInTheDocument();
+  };
+  const other: AdminDrink = { ...drink, id: LIVE, name: 'Matcha latte' };
+
+  it('keeps the empty status region in the accessibility tree', () => {
+    setup();
+    const region = screen.getByRole('status');
+    expect(region).toBeEmptyDOMElement();
+    // jsdom applies no CSS, so the classes are what can show a display:none.
+    expect(region.className.split(' ')).not.toContain('empty:hidden');
+    expect(region).toHaveClass('empty:sr-only');
   });
 
-  it('says why approval is gone while the café is being edited', async () => {
+  it('approves nothing in the group while a drink is being edited, and says why', async () => {
     setup();
-    await userEvent.click(screen.getByRole('button', { name: 'Edit Kopi Hou' }));
+    const region = screen.getByRole('status');
+    await press('Edit Hojicha latte');
+    expectBlocked();
+    expect(region).toHaveTextContent(why);
+    expect(screen.queryByRole('button', { name: 'Approve Hojicha latte' })).not.toBeInTheDocument();
+
+    await press('Close editing Hojicha latte');
+    expectOpen();
+  });
+
+  it('allows approval again once the edited drink is saved', async () => {
+    setup({ 'rpc:update_drink': { data: null, error: null } });
+    await press('Edit Hojicha latte');
+    await userEvent.selectOptions(screen.getByLabelText('Serving'), 'both');
+    await press('Save drink');
+    await waitFor(() => expect(router.refresh).toHaveBeenCalled());
+    expectOpen();
+  });
+
+  it('says why while the café is edited, and allows approval once it is closed', async () => {
+    setup();
+    await press('Edit Kopi Hou');
     expect(screen.getByText(why)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Approve/ })).not.toBeInTheDocument();
+    await press('Close editing Kopi Hou');
+    expectOpen();
+  });
+
+  it('allows approval again once the edited café is saved', async () => {
+    setup({ 'rpc:update_cafe': { data: null, error: null } });
+    await press('Edit Kopi Hou');
+    await userEvent.selectOptions(screen.getByLabelText('City'), 'johor-bahru');
+    await press('Save café');
+    await waitFor(() => expect(router.refresh).toHaveBeenCalled());
+    expectOpen();
+  });
+
+  it('drops the block when the edited drink leaves the group', async () => {
+    const { showDrinks } = setup({}, { drinks: [drink, other] });
+    await press('Edit Hojicha latte');
+    expect(screen.getByRole('button', { name: /and 2 drinks/ })).toBeDisabled();
+    expect(cafeOnly()).toBeDisabled();
+    // As after a refresh that found it rejected or merged elsewhere.
+    showDrinks([other]);
+    expect(screen.getByRole('button', { name: 'Approve Kopi Hou and 1 drink' })).toBeEnabled();
+    expect(cafeOnly()).toBeEnabled();
+  });
+
+  it('cannot approve a drink on its own while it is being edited', async () => {
+    setup({}, { cafes: [], drinks: [liveDrink] });
+    await press('Edit Matcha latte');
+    expect(screen.queryByRole('button', { name: 'Approve Matcha latte' })).not.toBeInTheDocument();
+    await press('Close editing Matcha latte');
+    expect(screen.getByRole('button', { name: 'Approve Matcha latte' })).toBeEnabled();
   });
 
   it('shows the address, coordinates, photo, credit and tea', () => {

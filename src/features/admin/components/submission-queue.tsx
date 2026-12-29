@@ -353,45 +353,49 @@ function CafeGroup({
           <EditToggle editing={editing} name={cafe.name} onToggle={() => setEditing(!editing)} />
         )}
       </div>
-      {cafe &&
-        (editing ? (
-          <CafeEditor cafe={cafe} onSaved={() => setEditing(false)} />
-        ) : (
-          <>
-            <Fields
-              fields={[
-                ['City', cityBySlug(cafe.citySlug)?.name ?? cafe.citySlug],
-                ['Area', cafe.area],
-                ['Address', cafe.address],
-                ['Coordinates', cafe.lat === null ? null : `${cafe.lat}, ${cafe.lng}`],
-                [
-                  'Instagram',
-                  cafe.instagramHandle && (
-                    <External href={`https://www.instagram.com/${cafe.instagramHandle}/`}>
-                      @{cafe.instagramHandle}
-                    </External>
-                  ),
-                ],
-                [
-                  'Website',
-                  cafe.websiteUrl && <External href={cafe.websiteUrl}>{cafe.websiteUrl}</External>,
-                ],
-              ]}
-            />
-            <CafeDecision
-              cafe={cafe}
-              waiting={group.drinks}
-              approved={approvedCafes}
-              publish={publish}
-              blockedBy={blocked ? blockedId : undefined}
-            />
-          </>
-        ))}
       {cafe && (
-        // Always mounted, so screen readers announce the text when it appears.
-        <p id={blockedId} role="status" className="text-sm font-medium empty:hidden">
-          {blocked && 'Save or close the open editor before approving this café.'}
-        </p>
+        <div>
+          {editing ? (
+            <CafeEditor cafe={cafe} onSaved={() => setEditing(false)} />
+          ) : (
+            <div className="space-y-3">
+              <Fields
+                fields={[
+                  ['City', cityBySlug(cafe.citySlug)?.name ?? cafe.citySlug],
+                  ['Area', cafe.area],
+                  ['Address', cafe.address],
+                  ['Coordinates', cafe.lat === null ? null : `${cafe.lat}, ${cafe.lng}`],
+                  [
+                    'Instagram',
+                    cafe.instagramHandle && (
+                      <External href={`https://www.instagram.com/${cafe.instagramHandle}/`}>
+                        @{cafe.instagramHandle}
+                      </External>
+                    ),
+                  ],
+                  [
+                    'Website',
+                    cafe.websiteUrl && (
+                      <External href={cafe.websiteUrl}>{cafe.websiteUrl}</External>
+                    ),
+                  ],
+                ]}
+              />
+              <CafeDecision
+                cafe={cafe}
+                waiting={group.drinks}
+                approved={approvedCafes}
+                publish={publish}
+                blockedBy={blocked ? blockedId : undefined}
+              />
+            </div>
+          )}
+          {/* Always rendered, so screen readers announce the text when it appears. Empty, it
+              is only visually hidden: display:none would drop it from the accessibility tree. */}
+          <p id={blockedId} role="status" className="mt-3 text-sm font-medium empty:sr-only">
+            {blocked && 'Save or close the open editor before approving this café.'}
+          </p>
+        </div>
       )}
       {group.drinks.length > 0 && (
         <ul aria-label={`Drinks waiting at ${group.name}`} className="divide-y border-t pl-3">

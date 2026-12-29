@@ -104,6 +104,10 @@ export function CafeEditor({ cafe, onSaved }: { cafe: AdminCafe; onSaved?: () =>
     setBusy(true);
     try {
       await updateCafe(createClient(), cafe.id, parsed.data satisfies CafeFields);
+      // The saved coordinates are now the earliest there are; restoring older ones would
+      // write them back over the save.
+      setPasted('');
+      setBeforePaste(null);
       toast.success(`${cafe.name} saved.`);
       router.refresh();
       onSaved?.();

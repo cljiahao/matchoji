@@ -120,6 +120,35 @@ describe('CafeEditForm', () => {
     expect(screen.getByLabelText('Longitude')).toHaveValue('103.8');
   });
 
+  it('keeps a saved pin when the paste box is cleared afterwards', async () => {
+    const fake = await openCafe({ 'rpc:update_cafe': { data: null, error: null } });
+    await userEvent.click(paste());
+    await userEvent.paste('1.29, 103.85');
+    await userEvent.click(screen.getByRole('button', { name: 'Save café' }));
+    await waitFor(() => expect(router.refresh).toHaveBeenCalled());
+
+    await userEvent.clear(paste());
+    expect(screen.getByLabelText('Latitude')).toHaveValue('1.29');
+    await userEvent.type(screen.getByLabelText('Name'), ' Cafe');
+    await userEvent.click(screen.getByRole('button', { name: 'Save café' }));
+
+    await waitFor(() => expect(fake.calls).toHaveLength(2));
+    expect(fake.calls[1].args).toEqual([
+      { cafe: ID, fields: { name: 'Kopi Hou Cafe', lat: 1.29, lng: 103.85 } },
+    ]);
+  });
+
+  it('keeps what was pasted when the save fails', async () => {
+    await openCafe({ 'rpc:update_cafe': { data: null, error: { message: 'timeout' } } });
+    await userEvent.click(paste());
+    await userEvent.paste('1.29, 103.85');
+    await userEvent.click(screen.getByRole('button', { name: 'Save café' }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('timeout'));
+    expect(paste()).toHaveValue('1.29, 103.85');
+    expect(screen.getByLabelText('Latitude')).toHaveValue('1.29');
+  });
+
   it('offers the café page and its link', async () => {
     await openCafe();
     const copy = vi.fn(async () => undefined);
