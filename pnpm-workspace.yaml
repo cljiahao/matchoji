@@ -17,9 +17,9 @@ allowBuilds:
   lefthook: false # git-hook installer; binary ships via optional deps — no build needed, but pnpm 11 still requires an explicit decision or it blocks `pnpm <script>` runs
 
 # Security floors for transitive dependencies (lift each once its parent ships the fix).
-# vite <8.3.3 (via vitest): GHSA high/moderate dev-server file exposure and launch-editor bugs.
+# vite >=8.3.0 <8.3.7 (via vitest): GHSA-p4f5-76q4-ffq7 critical; fixed in 8.3.7.
 overrides:
-  'vite@>=8.3.0 <8.3.3': '^8.3.5'
+  'vite@>=8.3.0 <8.3.7': '^8.3.7'
   # @tailwindcss/typography 0.5.20 pins 6.0.10 (GHSA moderate: quadratic selector parsing); the
   # plugin only uses parse/walk/stringify, unchanged in 7.x, and the built CSS is byte-identical.
   '@tailwindcss/typography>postcss-selector-parser': '^7.1.7'
@@ -27,5 +27,6 @@ overrides:
   'follow-redirects@<1.16.2': '^1.16.2'
   # glob 13.0.6 (via @sentry/bundler-plugins): GHSA-3g3m-2fjr-6pw4 AbortSignal bypass; patched in 14.0.2.
   'glob@>=9.0.0 <14.0.2': '^14.0.2'
-  # minimatch <11.0.1: GHSA-g3hv-75wg-m249 globparts amplification DoS.
-  'minimatch@<11.0.1': '^11.0.1'
+  # minimatch <=11.0.6: GHSA-g3hv-75wg-m249 globparts amplification DoS (<11.0.1) and
+  # GHSA-cf2h-pxjq-68xw high (>=11.0.0 <=11.0.6); fixed in 11.0.7.
+  'minimatch@<11.0.7': '^11.0.7'
