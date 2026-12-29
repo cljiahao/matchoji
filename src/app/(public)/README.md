@@ -4,7 +4,7 @@
 
 The public route group, all readable without signing in: the home page (`(home)/page.tsx`: the café-first hero with `CitySwitch`, then sections that each hide when empty: latest taster reviews, the city's top hojicha and matcha drinks, cafés by area, who you follow, and always "Brew it at home"), Explore (`explore/`: the filtered list, filters in
 the URL as `?q=&category=&region=&grade=&rating=&sort=`), the regions page (`regions/`:
-every region with its tea counts, each linking to Explore, and `regions/supply/` with the
+every region with its tea counts, each linking to Explore, and, further down the same page, the
 official harvest figures), `learn/` (recipes and guides), product pages, the journal and `sell/` (vendor applications and listings), `account/` (your name, data and account deletion) and `admin/` (the review queue, admins
 only).
 Every page sets its own title. `not-found.tsx` answers an unknown or hidden tea (and any
@@ -17,7 +17,7 @@ The "Log a drink" buttons on the home page, Explore and the journal open `LogDia
 
 `cafes/` holds the café list, café pages and drink pages (see its README).
 
-`top/` holds the drink top-lists index (per city, base and style) and `top/[slug]/` one drink list (`singapore-hojicha-latte`); tea lists live under `top/teas/`, and an old `/top/<tea-slug>` is a 308 to `/top/teas/<slug>`. The "No drinks rated yet" panel shows only when there are no taster reviews, ranked drinks, listed cafés or feed. Home reads `?city=` through `resolveCity`, else the city cookie, else Singapore.
+`top/` holds the drink top-lists index (per city, base and style) and `top/[slug]/` one drink list (`singapore-hojicha-latte`); `top/teas/` redirects the retired tea lists, and an old `/top/<tea-slug>` is a 308 to `/top/teas/<slug>`. The "No drinks rated yet" panel shows only when there are no taster reviews, ranked drinks, listed cafés or feed. Home reads `?city=` through `resolveCity`, else the city cookie, else Singapore.
 
 `search/` finds cafés, drinks and teas by name (`noindex`).
 

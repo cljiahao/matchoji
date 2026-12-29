@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The Learn tab. `/learn` lists the courses, every recipe as a card and every guide as a row;
+The Learn tab. `/learn`, under the tea section links, lists the courses, every recipe as a card and every guide as a row;
 `courses/[course]` shows a course's outline with the learner's progress and `courses/[course]/[lesson]`
 one lesson with its practice recipe, "Mark lesson as done" and previous/next links;
 `recipes/[slug]` shows a recipe's brew numbers, ingredients, tools, steps and tips with a

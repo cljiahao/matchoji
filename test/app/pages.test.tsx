@@ -51,7 +51,6 @@ import JournalPage from '@/app/(public)/journal/(list)/page';
 import ProductPage, { generateMetadata } from '@/app/(public)/products/[id]/page';
 import RegionsLoading from '@/app/(public)/regions/loading';
 import RegionsPage from '@/app/(public)/regions/page';
-import SupplyPage from '@/app/(public)/regions/supply/page';
 import SellPage from '@/app/(public)/sell/page';
 import ProfilePage from '@/app/(public)/u/[id]/page';
 import AuthErrorPage from '@/app/auth/error/page';
@@ -147,7 +146,7 @@ describe('Explore page', () => {
       await ExplorePage({ searchParams: Promise.resolve({ category: 'hojicha', sort: 'newest' }) })
     );
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Explore Hojicha' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Hojicha teas' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Kyoto Bancha' })).toHaveAttribute(
       'href',
       '/products/p1'
@@ -230,7 +229,7 @@ describe('Explore page', () => {
 
     renderWithQuery(await ExplorePage({ searchParams: Promise.resolve({}) }));
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Explore teas' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Teas' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Kyoto Bancha' })).toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Region' })).not.toBeInTheDocument();
   });
@@ -411,6 +410,7 @@ describe('Regions page', () => {
         ],
         error: null,
       },
+      tea_production_stats: { data: [], error: null },
       products: {
         data: [
           { region_id: REGION, category: 'matcha' },
@@ -424,7 +424,7 @@ describe('Regions page', () => {
 
     expect(nextServer.connection).toHaveBeenCalled();
     expect(screen.getByRole('heading', { level: 1, name: 'Tea regions' })).toBeInTheDocument();
-    const links = within(screen.getByRole('list')).getAllByRole('link');
+    const links = within(screen.getByRole('list', { name: 'Regions' })).getAllByRole('link');
     expect(links[0]).toHaveAttribute('href', `/explore?region=${REGION}`);
     expect(links[0]).toHaveTextContent('Uji, Kyoto');
     expect(links[0]).toHaveTextContent('2 matcha');
@@ -436,7 +436,7 @@ describe('Regions page', () => {
     expect(screen.getByRole('link', { name: 'Most teas' })).toHaveAttribute('aria-current', 'true');
     expect(screen.getByRole('link', { name: 'See the harvest numbers' })).toHaveAttribute(
       'href',
-      '/regions/supply'
+      '#supply'
     );
   });
 
@@ -463,6 +463,7 @@ describe('Regions page', () => {
         ],
         error: null,
       },
+      tea_production_stats: { data: [], error: null },
       products: { data: [{ region_id: REGION, category: 'matcha' }], error: null },
     });
 
@@ -473,13 +474,20 @@ describe('Regions page', () => {
       'aria-current',
       'true'
     );
-    const cards = screen.getAllByRole('listitem').map((li) => li.textContent);
+    const list = screen.getByRole('list', { name: 'Regions' });
+    const cards = within(list)
+      .getAllByRole('listitem')
+      .map((li) => li.textContent);
     expect(cards[0]).toContain('Ise, Mie');
     expect(cards[1]).toContain('Uji, Kyoto');
   });
 
   it('says so when no regions are listed', async () => {
-    useServer({ regions: { data: [], error: null }, products: { data: [], error: null } });
+    useServer({
+      regions: { data: [], error: null },
+      products: { data: [], error: null },
+      tea_production_stats: { data: [], error: null },
+    });
 
     render(await RegionsPage({ searchParams: Promise.resolve({}) }));
 
@@ -487,7 +495,7 @@ describe('Regions page', () => {
   });
 });
 
-describe('Supply page', () => {
+describe('Regions page supply section', () => {
   const stat = (
     prefecture: string,
     year: number,
@@ -517,13 +525,14 @@ describe('Supply page', () => {
         error: null,
       },
       regions: { data: [{ id: REGION, name: 'Uji, Kyoto', prefecture: 'Kyoto' }], error: null },
+      products: { data: [], error: null },
     });
 
-    render(await SupplyPage());
+    render(await RegionsPage({ searchParams: Promise.resolve({}) }));
 
     expect(nextServer.connection).toHaveBeenCalled();
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Tea supply in numbers' })
+      screen.getByRole('heading', { level: 2, name: 'Tea supply in numbers' })
     ).toBeInTheDocument();
     expect(screen.getByText('31,900 ha')).toBeInTheDocument();
     expect(screen.getByText('−4% since 2025')).toBeInTheDocument();
@@ -531,7 +540,7 @@ describe('Supply page', () => {
     expect(screen.getByText('8.6% of all tea')).toBeInTheDocument();
 
     const cards = screen.getAllByRole('article');
-    expect(cards.map((c) => within(c).getByRole('heading', { level: 2 }).textContent)).toEqual([
+    expect(cards.map((c) => within(c).getByRole('heading', { level: 3 }).textContent)).toEqual([
       'Kyoto',
       'Shizuoka',
     ]);
@@ -551,9 +560,10 @@ describe('Supply page', () => {
     useServer({
       tea_production_stats: { data: [], error: null },
       regions: { data: [], error: null },
+      products: { data: [], error: null },
     });
 
-    render(await SupplyPage());
+    render(await RegionsPage({ searchParams: Promise.resolve({}) }));
 
     expect(screen.getByText('No harvest figures loaded yet.')).toBeInTheDocument();
     expect(screen.queryByText('All figures')).not.toBeInTheDocument();

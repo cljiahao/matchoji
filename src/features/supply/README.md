@@ -4,7 +4,7 @@
 
 Phase 4's regional scarcity dashboard: official tea harvest figures per prefecture (tea
 fields, raw tea made, and tencha, the leaf matcha is ground from), read from
-`tea_production_stats` and shaped for the `/regions/supply` page.
+`tea_production_stats` and shaped for the supply section of `/regions`.
 
 ## Contents
 

@@ -22,6 +22,7 @@ component tests;
 
 - `fake-browser-client.ts`
 - `fake-supabase.ts`
+- `ilike-supabase.ts`: a stand-in that really applies name filters, order and limit, for search tests
 - `journal.ts`
 - `render.tsx`
 - `supabase-db.ts`

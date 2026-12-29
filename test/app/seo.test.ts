@@ -71,9 +71,7 @@ describe('sitemap', () => {
       'http://localhost:3000/?city=johor-bahru',
       'http://localhost:3000/cafes?city=johor-bahru',
       'http://localhost:3000/explore',
-      'http://localhost:3000/top/teas',
       'http://localhost:3000/regions',
-      'http://localhost:3000/regions/supply',
       'http://localhost:3000/shops',
       'http://localhost:3000/about/how-we-rate',
       'http://localhost:3000/learn',
@@ -98,15 +96,13 @@ describe('sitemap', () => {
     expect(urls).not.toContain('http://localhost:3000/top');
   });
 
-  it('adds a top list only once enough teas are rated', async () => {
+  it('never lists the redirected tea and supply pages, however many teas are rated', async () => {
     const rated = Array.from({ length: 5 }, (_, i) =>
       catalogueRow(`r${i}`, { review_count: 3, avg_stars: 4 })
     );
     useServer({ catalogue_teas: { data: rated, error: null } });
     const urls = (await sitemap()).map((entry) => entry.url);
-    expect(urls).toContain('http://localhost:3000/top/teas');
-    expect(urls).toContain('http://localhost:3000/top/teas/matcha');
-    expect(urls).not.toContain('http://localhost:3000/top/teas/hojicha');
+    expect(urls.filter((url) => url.includes('/top/teas') || url.includes('/supply'))).toEqual([]);
     expect(urls).not.toContain('http://localhost:3000/top/matcha');
   });
 

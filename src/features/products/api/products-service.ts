@@ -6,6 +6,7 @@ import type {
   ProductStatus,
 } from '@/integrations/supabase/database.types';
 import { selectIn } from '@/integrations/supabase/select-in';
+import { spellingVariants } from '@/lib/utils/tea-spelling';
 
 import type { CatalogueTea, Product, ProductSummary } from '../types';
 
@@ -263,12 +264,24 @@ export async function listRegionSummaries(supabase: Client): Promise<RegionSumma
   return summarizeRegions(regions.data, products.data);
 }
 
+// search_teas returns at most this many, so merged spellings are held to it too.
+const PICKER_LIMIT = 10;
+
 // The tea picker in "Log a tasting": the search_teas function ranks matches by how closely
 // they read (pg_trgm), so a typo still finds the tea. It returns approved teas plus the caller's
-// own teas awaiting review, so logging one again does not create a duplicate.
+// own teas awaiting review, so logging one again does not create a duplicate. It is asked once
+// per spelling of hojicha, and the lists take turns so each keeps the function's ranking.
 export async function searchProducts(supabase: Client, query: string): Promise<ProductSummary[]> {
   if (query.trim().length < 2) return [];
-  const { data, error } = await supabase.rpc('search_teas', { q: query });
-  if (error) throw error;
-  return data;
+  const lists = await Promise.all(
+    spellingVariants(query).map(async (q) => {
+      const { data, error } = await supabase.rpc('search_teas', { q });
+      if (error) throw error;
+      return data;
+    })
+  );
+  const ranked = Array.from({ length: PICKER_LIMIT }, (_, rank) =>
+    lists.flatMap((list) => list.slice(rank, rank + 1))
+  ).flat();
+  return [...new Map(ranked.map((tea) => [tea.id, tea])).values()].slice(0, PICKER_LIMIT);
 }

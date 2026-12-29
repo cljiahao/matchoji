@@ -5,8 +5,8 @@
 `/regions`: every tea region with its prefecture, how many matcha and hojicha teas come from
 it, its matcha and hojicha supply levels, and its scarcity note when one is recorded. Regions
 with the most teas come first, or the scarcest first with `?sort=scarce`; each card links to
-Explore filtered to that region. Rendered per request, since counts are live, from `listRegionSummaries`. The intro links to
-`supply/`, the official harvest figures behind the levels.
+Explore filtered to that region. Rendered per request, since counts are live, from `listRegionSummaries`. The intro links down to
+`#supply` (`supply-section.tsx`): the official harvest figures behind the levels, with national tiles, a card per prefecture, a full table and the sources, from `getSupplyOverview`. The old `/regions/supply` redirects to that section (`next.config.ts`). The tea section links sit above the heading.
 
 Titled "Tea regions". Its `loading.tsx` skeleton is announced as a busy `status`.
 
@@ -23,7 +23,7 @@ The page imports `TeaMap` from its own folder, not the widgets barrel, so Leafle
 - `loading.tsx`
 - `page.test.tsx`
 - `page.tsx`
-- `supply/`
+- `supply-section.tsx`
 
 ## Parent
 

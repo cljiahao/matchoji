@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { connection } from 'next/server';
 
+import { TeaSectionLinks } from '@/components/widgets';
 import { TeaMap } from '@/components/widgets/tea-map';
 import {
   CATEGORY_STYLES,
@@ -13,14 +14,17 @@ import {
   type ProductCategory,
   type RegionSummary,
 } from '@/features/products';
+import { getSupplyOverview } from '@/features/supply';
 import { createClient } from '@/integrations/supabase/server';
 import { PAGE_ROUTES } from '@/lib/constants/routes';
 import { cn } from '@/lib/utils';
 
+import { SupplySection } from './supply-section';
+
 export const metadata: Metadata = {
   title: 'Tea regions',
   description:
-    'Where matcha and hojicha are grown: tea regions across Japan, with how many teas each has and its supply.',
+    'Where matcha and hojicha are grown: tea regions across Japan, with how many teas each has, its supply and the harvest numbers.',
 };
 
 const CATEGORIES: ProductCategory[] = ['matcha', 'hojicha'];
@@ -72,23 +76,28 @@ interface RegionsPageProps {
 }
 
 export default async function RegionsPage({ searchParams }: RegionsPageProps) {
-  // Counts are live, so the page renders per request; see the home page for why this matters
-  // to builds without Supabase env vars.
+  // Counts and harvest figures are read from Supabase, so the page renders per request; see the
+  // home page for why this matters to builds without Supabase env vars.
   await connection();
   const scarcest = (await searchParams).sort === 'scarce';
-  const summaries = await listRegionSummaries(await createClient());
+  const supabase = await createClient();
+  const [summaries, supply] = await Promise.all([
+    listRegionSummaries(supabase),
+    getSupplyOverview(supabase),
+  ]);
   const pins = regionPins(summaries);
   const regions = scarcest ? sortRegionsByScarcity(summaries) : summaries;
 
   return (
     <div className="max-w-site mx-auto w-full px-6 py-10 sm:py-14">
+      <TeaSectionLinks current={PAGE_ROUTES.REGIONS} />
       <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Tea regions</h1>
       <p className="text-muted-foreground mt-2 max-w-xl">
         Where the teas on Matchoji are grown. Pick a region to see its matcha and hojicha. Supply
         levels come from public reporting on the matcha shortage.{' '}
-        <Link href={PAGE_ROUTES.SUPPLY} className="text-foreground underline underline-offset-2">
+        <a href="#supply" className="text-foreground underline underline-offset-2">
           See the harvest numbers
-        </Link>
+        </a>
       </p>
 
       <nav aria-label="Sort regions" className="mt-6 flex gap-2">
@@ -124,7 +133,10 @@ export default async function RegionsPage({ searchParams }: RegionsPageProps) {
       )}
 
       {regions.length > 0 ? (
-        <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul
+          aria-label="Regions"
+          className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+        >
           {regions.map((region) => (
             <li key={region.id}>
               <RegionCard region={region} />
@@ -136,6 +148,8 @@ export default async function RegionsPage({ searchParams }: RegionsPageProps) {
           No regions listed yet.
         </p>
       )}
+
+      <SupplySection {...supply} />
     </div>
   );
 }

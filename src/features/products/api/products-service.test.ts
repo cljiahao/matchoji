@@ -307,6 +307,40 @@ describe('searchProducts', () => {
     expect(calls).toEqual([{ table: 'rpc:search_teas', method: 'rpc', args: [{ q: 'uji' }] }]);
   });
 
+  const hit = (id: string) => ({ id, name: `Tea ${id}`, brand: null, category: 'hojicha' });
+  const ranked = (...ids: string[]) => ({ data: ids.map(hit), error: null });
+
+  it.each(['hojicha', 'Houjicha', 'hōjicha'])('asks for every spelling of %s', async (q) => {
+    const { client, calls } = createFakeSupabase({ 'rpc:search_teas': ranked('a') });
+
+    await searchProducts(client, q);
+
+    expect(calls.map((c) => (c.args[0] as { q: string }).q.toLowerCase())).toEqual([
+      'hojicha',
+      'houjicha',
+      'hōjicha',
+    ]);
+  });
+
+  it('takes turns between the ranked lists, keeping each ranking and dropping repeats', async () => {
+    const { client } = createFakeSupabase({
+      'rpc:search_teas': [ranked('z', 'b', 'y'), ranked('m', 'z', 'a'), ranked('c')],
+    });
+
+    const found = await searchProducts(client, 'hojicha');
+
+    expect(found.map((t) => t.id)).toEqual(['z', 'm', 'c', 'b', 'y', 'a']);
+  });
+
+  it('returns no more than one search would', async () => {
+    const list = (p: string) => ranked(...Array.from({ length: 10 }, (_, i) => `${p}${i}`));
+    const { client } = createFakeSupabase({
+      'rpc:search_teas': [list('a'), list('b'), list('c')],
+    });
+
+    expect(await searchProducts(client, 'hojicha')).toHaveLength(10);
+  });
+
   it('throws the Supabase error', async () => {
     const error = new Error('boom');
     const { client } = createFakeSupabase({ 'rpc:search_teas': { data: null, error } });

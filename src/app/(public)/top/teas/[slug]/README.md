@@ -2,12 +2,15 @@
 
 ## Purpose
 
-One top list, numbered. The slug is `matcha`, `hojicha`, `best-value-matcha`, `best-value-hojicha`
-or `from-<region>`. A list that does not exist yet (fewer than 5 teas with 3 ratings each), or an
-unknown slug, is `notFound()`. The catalogue is read once per request for the page and its metadata.
+A retired tea list, redirected permanently (308) to the Explore filter that shows the same teas:
+`matcha` and `hojicha` to their tea, `best-value-<tea>` to that tea sorted by best value, and
+`from-<region>` to the region. The answer goes by the slug alone, never by ratings, since a list
+only showed once enough teas were rated. A slug that was never a list is `notFound()`. No
+`loading.tsx` sits above it, so both statuses are real.
 
 ## Contents
 
+- `page.test.tsx`
 - `page.tsx`
 
 ## Parent
