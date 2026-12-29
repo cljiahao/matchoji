@@ -6,6 +6,7 @@ import {
   cityHref,
   listCafeSitemapEntries,
   listTopDrinkLists,
+  listTopDrinks,
   topTeasHref,
 } from '@/features/cafes';
 import { buildTopLists } from '@/features/discovery';
@@ -29,24 +30,32 @@ import { cityHasCafes, hasTrustedTasters } from './sitemap-counts';
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
   const supabase = await createClient();
-  const [catalogue, cafeEntries, drinkLists, cityHasList, hasTasters] = await Promise.all([
-    listCatalogue(supabase),
-    listCafeSitemapEntries(supabase),
-    listTopDrinkLists(supabase),
-    Promise.all(CITIES.map((city) => cityHasCafes(supabase, city.slug))),
-    hasTrustedTasters(supabase),
-  ]);
+  const [catalogue, cafeEntries, drinkLists, cityHasList, cityHasRanked, hasTasters] =
+    await Promise.all([
+      listCatalogue(supabase),
+      listCafeSitemapEntries(supabase),
+      listTopDrinkLists(supabase),
+      Promise.all(CITIES.map((city) => cityHasCafes(supabase, city.slug))),
+      // /top ranks every style, so a city counts even when no style list holds its drinks.
+      Promise.all(
+        CITIES.map(async ({ slug }) => {
+          const top = await listTopDrinks(supabase, { city: slug, limit: 1 });
+          return top.length > 0;
+        })
+      ),
+      hasTrustedTasters(supabase),
+    ]);
   // Each city's home and café list is its own canonical URL (see the pages' generateMetadata).
   // A list with nothing on it is noindex, so it stays out of here too.
   const cityPages = CITIES.flatMap((city, i) => [
     cityHref(PAGE_ROUTES.HOME, city.slug),
     ...(cityHasList[i] ? [cityHref(PAGE_ROUTES.CAFES, city.slug)] : []),
+    ...(cityHasRanked[i] ? [cityHref(PAGE_ROUTES.TOP, city.slug)] : []),
   ]);
 
   const pages = [
     ...cityPages,
     PAGE_ROUTES.EXPLORE,
-    ...(drinkLists.length > 0 ? [PAGE_ROUTES.TOP] : []),
     topTeasHref(),
     PAGE_ROUTES.REGIONS,
     PAGE_ROUTES.SUPPLY,

@@ -3,11 +3,12 @@ import Link from 'next/link';
 import { connection } from 'next/server';
 import { cache } from 'react';
 
-import { AddCafeCta } from '@/components/widgets/log-dialog';
 import { drinkHref } from '@/features/reviews';
 import { InstagramHandleLink, TrustedTasterBadge, listTasters } from '@/features/social';
 import { createClient } from '@/integrations/supabase/server';
 import { PAGE_ROUTES } from '@/lib/constants/routes';
+
+import { LogDrinkButton } from '../(home)/log-drink-button';
 
 // One read per request, shared by the page and its metadata.
 const loadTasters = cache(async () => listTasters(await createClient()));
@@ -72,9 +73,9 @@ export default async function TastersPage() {
       ) : (
         <div className="bg-muted mt-8 flex flex-col items-center gap-4 rounded-3xl px-6 py-10 text-center">
           <p className="text-muted-foreground max-w-md">
-            No trusted tasters yet. In the meantime, add the cafés you know and rate their drinks.
+            No trusted tasters yet. In the meantime, log a hojicha or matcha drink you&rsquo;ve had.
           </p>
-          <AddCafeCta />
+          <LogDrinkButton />
         </div>
       )}
     </div>

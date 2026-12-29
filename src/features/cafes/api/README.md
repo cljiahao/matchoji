@@ -18,6 +18,8 @@ Supabase reads and writes, server-safe, tested against the recording fake client
 - `cafes-search.ts`
 - `cafes-service.test.ts`
 - `cafes-service.ts`
+- `site-search.test.ts`
+- `site-search.ts`: approved, unmerged cafés and drinks in every city by name, for `/search`; drink matches come from `drink_ranks`, so the café rule applies before the limit
 - `index.ts`
 
 ## Parent

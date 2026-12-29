@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
+import Link from 'next/link';
 import { cache } from 'react';
 
+import { Button } from '@/components/ui/button';
 import { AddCafeCta } from '@/components/widgets/log-dialog';
 import { TeaMap } from '@/components/widgets/tea-map';
 import {
@@ -58,9 +60,22 @@ export default async function CafesPage({ searchParams }: CafesPageProps) {
     area || tasterOnly
       ? await listCafes(await createClient(), { city, area, tasterOnly })
       : await loadCityCafes(city);
-  // The area list stays complete while an area is chosen, or the choice could not be undone.
-  const everyCafe = area ? await loadCityCafes(city) : cafes;
+  // The filter options come from the whole city, or a choice could not be changed or undone.
+  const everyCafe = area || tasterOnly ? await loadCityCafes(city) : cafes;
+  // A city with no café has nothing to filter, whatever the URL asks for.
+  const noneMatch = cafes.length === 0 && everyCafe.length > 0;
+  const pins = cafePins(cafes);
   const areas = [...new Set(everyCafe.flatMap((c) => (c.area ? [c.area] : [])))].sort();
+  // A filter is offered only when choosing it would leave some café out.
+  const areaNarrows = areas.length > 1 || everyCafe.some((c) => !c.area);
+  const tasted = everyCafe.filter((c) => c.scores.tasterCount > 0).length;
+  const summary = [
+    `${cafes.length} ${cafes.length === 1 ? 'café' : 'cafés'} in ${cityName}`,
+    area,
+    tasterOnly ? 'taster-reviewed only' : undefined,
+  ]
+    .filter(Boolean)
+    .join(', ');
 
   return (
     <div className="max-w-site mx-auto w-full px-6 py-10 sm:py-14">
@@ -74,12 +89,26 @@ export default async function CafesPage({ searchParams }: CafesPageProps) {
       <div className="mt-6">
         <CitySwitch current={city} />
       </div>
-      <div className="mt-6">
-        <CafeFilters city={city} areas={areas} area={area} tasterOnly={tasterOnly} />
-      </div>
+      {everyCafe.length > 0 && (
+        <div className="mt-4">
+          <CafeFilters
+            city={city}
+            areas={areaNarrows ? areas : []}
+            area={area}
+            tasterOnly={tasterOnly}
+            tasterNarrows={tasted > 0 && tasted < everyCafe.length}
+          />
+        </div>
+      )}
+      {/* Outside the branches below, so the same region stays mounted and its changes are read. */}
+      <p role="status" aria-live="polite" className="sr-only">
+        {summary}
+      </p>
       {cafes.length > 0 ? (
-        <div className="mt-8 space-y-6">
-          <TeaMap label={`Cafés in ${cityName}`} pins={cafePins(cafes)} className="h-72 sm:h-96" />
+        <div className="mt-6 space-y-6">
+          {pins.length > 0 && (
+            <TeaMap label={`Cafés in ${cityName}`} pins={pins} className="h-72 sm:h-96" />
+          )}
           <ul className="grid gap-4 sm:grid-cols-2">
             {cafes.map((cafe) => (
               <li key={cafe.id}>
@@ -87,22 +116,27 @@ export default async function CafesPage({ searchParams }: CafesPageProps) {
               </li>
             ))}
           </ul>
+          <div className="flex justify-center">
+            <AddCafeCta />
+          </div>
         </div>
       ) : (
         <div className="bg-muted mt-8 flex flex-col items-center gap-4 rounded-3xl px-6 py-16 text-center">
           <p className="text-muted-foreground">
-            {area || tasterOnly
+            {noneMatch
               ? `No cafés match those filters in ${cityName}.`
               : `No cafés listed in ${cityName} yet.`}
           </p>
-          {!area && !tasterOnly && (
-            <>
-              <p className="max-w-sm text-sm">
-                Know a café serving hojicha or matcha? Add it and rate its drinks to start the list.
-              </p>
-              <AddCafeCta />
-            </>
+          {noneMatch ? (
+            <Button asChild variant="outline" className="min-h-11">
+              <Link href={cityHref(PAGE_ROUTES.CAFES, city)}>Clear filters</Link>
+            </Button>
+          ) : (
+            <p className="max-w-sm text-sm">
+              Know a café serving hojicha or matcha? Add it and rate its drinks to start the list.
+            </p>
           )}
+          <AddCafeCta />
         </div>
       )}
     </div>
