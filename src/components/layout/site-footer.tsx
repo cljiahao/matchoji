@@ -36,9 +36,10 @@ export function SiteFooter({ links = [] }: SiteFooterProps) {
               </Link>
             </li>
             <li>
-              <Link href={PAGE_ROUTES.SUPPLY} className={LINK_CLASS}>
+              {/* A full load: Link scrolls while the section has yet to stream in, and lands past it. */}
+              <a href={PAGE_ROUTES.SUPPLY} className={LINK_CLASS}>
                 Tea supply
-              </Link>
+              </a>
             </li>
             <li className="md:hidden">
               <Link href={PAGE_ROUTES.LEARN} className={LINK_CLASS}>

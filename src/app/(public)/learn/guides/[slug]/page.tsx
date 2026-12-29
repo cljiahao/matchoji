@@ -43,15 +43,20 @@ export default async function GuidePage({ params }: GuidePageProps) {
 
       {guide.related.length > 0 && (
         <nav aria-label="Related" className="mt-10 flex flex-wrap gap-2">
-          {guide.related.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="bg-muted hover:text-foreground text-muted-foreground inline-flex min-h-11 items-center rounded-full px-4 py-1.5 text-sm font-semibold transition-colors md:min-h-0"
-            >
-              {link.label}
-            </Link>
-          ))}
+          {guide.related.map((link) => {
+            // A link to a section of a page needs a full load: Link scrolls while the section has
+            // yet to stream in, and lands past it.
+            const Anchor = link.href.includes('#') ? 'a' : Link;
+            return (
+              <Anchor
+                key={link.href}
+                href={link.href}
+                className="bg-muted hover:text-foreground text-muted-foreground inline-flex min-h-11 items-center rounded-full px-4 py-1.5 text-sm font-semibold transition-colors md:min-h-0"
+              >
+                {link.label}
+              </Anchor>
+            );
+          })}
         </nav>
       )}
     </article>

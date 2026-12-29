@@ -128,6 +128,15 @@ test.describe('public pages', () => {
     });
   }
 
+  test('the footer supply link lands on the figures', async ({ page }) => {
+    await page.goto('/learn');
+    await page.getByRole('link', { name: 'Tea supply' }).click();
+    await expect(page).toHaveURL(/\/regions#supply$/);
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Tea supply in numbers' })
+    ).toBeInViewport();
+  });
+
   test('the tea pages share one row of section links', async ({ page }) => {
     await page.goto('/learn');
     const nav = page.getByRole('navigation', { name: 'Tea sections' });

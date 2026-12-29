@@ -9,7 +9,7 @@ Cafés, Top and Tasters links and an "At home" menu (Teas, Learn, Regions; `Mobi
 Log, Top and Journal, replaces them below `md`; Journal is also in the account menu), the global "Log a
 drink" dialog (`LogDialog`: a café drink or a tea; `SiteShell` mounts `LogDialogHost`, which owns it so a page refresh cannot close it, and `ResumeLog`, which reopens it after sign-in) and `NotificationBell` and `AuthStatus` (sign-in button or user menu). The footer has
 the wordmark and tagline, the links the navbar lacks (Tea supply, Tea shops, How we rate, plus Regions and Learn
-on phones, where the tab bar has neither); there is no Sell link, and a fine-print row. `Providers` wraps the app in `SessionProvider`,
+on phones, where the tab bar has neither); there is no Sell link, and a fine-print row. "Tea supply" is a plain `<a>`: it points at a section of `/regions` that streams in, which a `Link` navigation scrolls past. `Providers` wraps the app in `SessionProvider`,
 so every component shares one sign-in session.
 
 The footer ends with `ThemeToggle`: Light, Dark and System radios over next-themes. Light is the default (`enableSystem` is on, `defaultTheme` stays `light`), so the site only goes dark when a visitor picks it; nothing is checked until after hydration so server and client markup match.
