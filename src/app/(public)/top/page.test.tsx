@@ -5,11 +5,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const state = vi.hoisted(() => ({
   lists: vi.fn(),
   top: vi.fn(),
+  ranked: vi.fn(),
   teaLists: new Set(['best-value-matcha', 'from-uji-kyoto']),
+  cookie: undefined as string | undefined,
+}));
+
+vi.mock('next/headers', () => ({
+  cookies: async () => ({ get: () => (state.cookie ? { value: state.cookie } : undefined) }),
 }));
 
 vi.mock('next/server', () => ({ connection: vi.fn(async () => undefined) }));
 vi.mock('next/navigation', () => ({
+  usePathname: () => '/top',
   notFound: () => {
     throw new Error('NEXT_NOT_FOUND');
   },
@@ -18,7 +25,7 @@ vi.mock('next/navigation', () => ({
   },
 }));
 vi.mock('@/components/widgets/log-dialog', () => ({
-  AddCafeCta: () => <button>Add a café</button>,
+  LogDialog: ({ trigger }: { trigger: React.ReactNode }) => trigger,
 }));
 vi.mock('@/integrations/supabase/server', () => ({ createClient: async () => ({}) }));
 vi.mock('@/features/products', async (importOriginal) => ({
@@ -33,6 +40,7 @@ vi.mock('@/features/cafes', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/features/cafes')>()),
   listTopDrinkLists: (...args: unknown[]) => state.lists(...args),
   listTopDrinksPage: (...args: unknown[]) => state.top(...args),
+  listTopDrinks: (...args: unknown[]) => state.ranked(...args),
 }));
 
 import TopDrinksPage, { generateMetadata } from './[slug]/page';
@@ -86,33 +94,78 @@ const pageOf = (drinks: ReturnType<typeof drink>[], total = drinks.length, pageC
   pageCount,
 });
 
+const search = (sp: Record<string, string> = {}) => ({ searchParams: Promise.resolve(sp) });
+
 beforeEach(() => {
+  state.cookie = undefined;
   state.lists.mockReset().mockResolvedValue([]);
   state.top.mockReset().mockResolvedValue(emptyPage);
+  state.ranked.mockReset().mockResolvedValue([]);
 });
 
 describe('/top index', () => {
-  it('lists drink tops per city', async () => {
-    state.lists.mockResolvedValue([
-      list('singapore', 'Singapore', 4),
-      list('johor-bahru', 'Johor Bahru'),
-    ]);
-    render(await TopIndexPage());
+  const both = [list('singapore', 'Singapore', 4), list('johor-bahru', 'Johor Bahru')];
+  // Every style ranked together, per base, for whichever city is asked for.
+  const rankBoth = () =>
+    state.ranked.mockImplementation(async (_client, { base }) => [drink(`all-${base}`, base)]);
+  const byStyle = (city: string) => screen.queryByRole('region', { name: `By style in ${city}` });
 
-    const sg = screen.getByRole('region', { name: 'Singapore' });
+  it('shows only the chosen city, with a switch to the other', async () => {
+    state.lists.mockResolvedValue(both);
+    rankBoth();
+    render(await TopIndexPage(search()));
+
+    const sg = screen.getByRole('region', { name: 'By style in Singapore' });
     expect(
       within(sg).getByRole('link', { name: 'Top hojicha lattes in Singapore' })
     ).toHaveAttribute('href', '/top/singapore-hojicha-latte');
     expect(within(sg).getByRole('link', { name: 'See all 4' })).toBeInTheDocument();
-    const jb = screen.getByRole('region', { name: 'Johor Bahru' });
-    expect(within(jb).queryByRole('link', { name: /See all/ })).not.toBeInTheDocument();
-    expect(screen.queryByText(/No top drinks yet/)).not.toBeInTheDocument();
+    expect(byStyle('Johor Bahru')).not.toBeInTheDocument();
+    const cities = screen.getByRole('navigation', { name: 'City' });
+    expect(within(cities).getByRole('link', { name: 'Johor Bahru' })).toHaveAttribute(
+      'href',
+      '/top?city=johor-bahru'
+    );
+    expect(screen.queryByText(/No top drinks/)).not.toBeInTheDocument();
   });
 
-  it('says so with no lists yet, and still offers tea lists under At home', async () => {
-    render(await TopIndexPage());
-    expect(screen.getByText(/No top drinks yet/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Add a café' })).toBeInTheDocument();
+  it('picks the city from ?city=, then the cookie', async () => {
+    state.lists.mockResolvedValue(both);
+    rankBoth();
+    state.cookie = 'johor-bahru';
+    const byCookie = render(await TopIndexPage(search()));
+    expect(byStyle('Johor Bahru')).toBeInTheDocument();
+    byCookie.unmount();
+
+    render(await TopIndexPage(search({ city: 'singapore' })));
+    expect(byStyle('Singapore')).toBeInTheDocument();
+  });
+
+  it('ranks every style per base, including a drink no style list holds', async () => {
+    state.ranked.mockImplementation(async (_client, { base }) =>
+      base === 'matcha' ? [{ ...drink('o1', 'Matcha Tiramisu'), style: 'other' }] : []
+    );
+    render(await TopIndexPage(search()));
+
+    const matcha = screen.getByRole('region', { name: 'Top matcha drinks in Singapore' });
+    expect(within(matcha).getByRole('link', { name: /Matcha Tiramisu/ })).toBeInTheDocument();
+    expect(within(matcha).getByRole('heading', { level: 2 })).toHaveAttribute('id', 'top-matcha');
+    expect(screen.queryByRole('region', { name: /Top hojicha drinks/ })).not.toBeInTheDocument();
+    expect(byStyle('Singapore')).not.toBeInTheDocument();
+    expect(screen.queryByText(/No top drinks/)).not.toBeInTheDocument();
+    expect(state.ranked.mock.calls.map((call) => call[1])).toEqual([
+      { city: 'singapore', base: 'hojicha', limit: 20 },
+      { city: 'singapore', base: 'matcha', limit: 20 },
+    ]);
+    expect(await indexMetadata(search())).not.toHaveProperty('robots');
+  });
+
+  it('asks to log a drink when the city has no lists, and still offers tea lists', async () => {
+    state.lists.mockResolvedValue([list('singapore', 'Singapore')]);
+    render(await TopIndexPage(search({ city: 'johor-bahru' })));
+    expect(screen.getByText(/No top drinks in Johor Bahru yet/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Log a drink' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'City' })).toBeInTheDocument();
     const home = screen.getByRole('region', { name: 'At home' });
     expect(within(home).getByRole('link')).toHaveAttribute('href', '/top/teas');
   });
@@ -154,11 +207,16 @@ describe('/top/[slug]', () => {
     await expect(TopDrinksPage(params('totally-made-up'))).rejects.toThrow('NEXT_NOT_FOUND');
   });
 
-  it('keeps an empty /top out of search and indexes it once it has lists', async () => {
-    state.lists.mockResolvedValue([]);
-    expect(await indexMetadata()).toMatchObject({ robots: { index: false } });
-    state.lists.mockResolvedValue([list('singapore', 'Singapore')]);
-    expect(await indexMetadata()).not.toHaveProperty('robots');
+  it('keeps a city with nothing ranked out of search and names a canonical per city', async () => {
+    state.ranked.mockImplementation(async (_client, { city }) =>
+      city === 'singapore' ? [drink('d1', 'Hojicha Latte')] : []
+    );
+    const sg = await indexMetadata(search());
+    expect(sg).not.toHaveProperty('robots');
+    expect(sg.alternates?.canonical).toBe('/top?city=singapore');
+    const jb = await indexMetadata(search({ city: 'johor-bahru' }));
+    expect(jb.robots).toEqual({ index: false });
+    expect(jb.alternates?.canonical).toBe('/top?city=johor-bahru');
   });
 
   it('is not found for a known list with no qualifying drink', async () => {

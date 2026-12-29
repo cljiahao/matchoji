@@ -38,7 +38,7 @@ function Tab({
 
 // Phones get an app-style tab bar, so the header stays one clean row and logging a drink
 // is always one thumb away. The tabs are the café-first sections; Journal lives in the account
-// menu and tea search behind the header's search icon.
+// menu and search behind the header's search icon.
 export function MobileTabBar() {
   const pathname = usePathname();
 

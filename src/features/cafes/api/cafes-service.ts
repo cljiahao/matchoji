@@ -104,7 +104,7 @@ const MISSING_FUNCTION = new Set(['PGRST202', '42883']);
 
 // Migrations are applied by hand, so a reader of a newer table or function returns nothing until
 // it exists; every other error is real.
-function emptyOrThrow<T>(error: { code?: string }, empty: T): T {
+export function emptyOrThrow<T>(error: { code?: string }, empty: T): T {
   if (isMissingTable(error) || (error.code !== undefined && MISSING_FUNCTION.has(error.code))) {
     return empty;
   }
@@ -264,6 +264,25 @@ async function cafeScores(supabase: Client, cafeId: string): Promise<ScorePair> 
   return toScores(data);
 }
 
+export async function withCafeScores(supabase: Client, rows: CafeRow[]): Promise<CafeListing[]> {
+  const { data: ratings, error } = await selectIn(
+    rows.map((c) => c.id),
+    (batch) => supabase.from('cafe_ratings').select(CAFE_RATING_COLUMNS).in('cafe_id', batch)
+  );
+  // Without the cafe_ratings view the cafés still list, just unscored.
+  const ratingRows = error ? emptyOrThrow(error, []) : ratings;
+  const ratingByCafe = new Map(ratingRows.map((r) => [r.cafe_id, r]));
+
+  return rows.map((row) => {
+    const rating = ratingByCafe.get(row.id);
+    return {
+      ...toCafe(row),
+      drinkCount: Number(rating?.drink_count ?? 0),
+      scores: toScores(rating),
+    };
+  });
+}
+
 export interface ListCafesOptions {
   city: string;
   area?: string;
@@ -285,22 +304,7 @@ export async function listCafes(
   const { data, error } = await query.order('name');
   if (error) return emptyOrThrow(error, []);
 
-  const { data: ratings, error: ratingsError } = await selectIn(
-    data.map((c) => c.id),
-    (batch) => supabase.from('cafe_ratings').select(CAFE_RATING_COLUMNS).in('cafe_id', batch)
-  );
-  // Without the cafe_ratings view the cafés still list, just unscored.
-  const ratingRows = ratingsError ? emptyOrThrow(ratingsError, []) : ratings;
-  const ratingByCafe = new Map(ratingRows.map((r) => [r.cafe_id, r]));
-
-  const cafes = data.map((row) => {
-    const rating = ratingByCafe.get(row.id);
-    return {
-      ...toCafe(row),
-      drinkCount: Number(rating?.drink_count ?? 0),
-      scores: toScores(rating),
-    };
-  });
+  const cafes = await withCafeScores(supabase, data);
   return cafes
     .filter((c) => !tasterOnly || c.scores.tasterCount > 0)
     .sort(
@@ -472,7 +476,7 @@ interface RankedDrinks {
 const NONE: RankedDrinks = { drinks: [], total: 0 };
 
 // Drinks by id with their café and scores, in the order given.
-async function hydrateDrinks(supabase: Client, ids: string[]): Promise<DrinkListing[]> {
+export async function hydrateDrinks(supabase: Client, ids: string[]): Promise<DrinkListing[]> {
   if (ids.length === 0) return [];
   const { data: rows, error } = await selectIn(ids, (batch) =>
     supabase.from('drinks').select(DRINK_COLUMNS).in('id', batch)

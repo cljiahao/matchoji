@@ -8,6 +8,7 @@ const state = vi.hoisted(() => ({
   cafesByCity: { singapore: [{ id: 'c1' }], 'johor-bahru': [] as unknown[] },
   tasters: [{ id: 't1' }] as unknown[],
   drinkLists: [{ slug: 'singapore-hojicha-latte' }] as unknown[],
+  ranked: { singapore: [{ id: 'd1' }], 'johor-bahru': [] as unknown[] },
 }));
 
 vi.mock('./sitemap-counts', () => ({
@@ -20,6 +21,8 @@ vi.mock('@/features/cafes', () => ({
   cityHref: (path: string, city: string) => `${path}?city=${city}`,
   topTeasHref: (slug?: string) => (slug ? `/top/teas/${slug}` : '/top/teas'),
   listTopDrinkLists: async () => state.drinkLists,
+  listTopDrinks: async (_: unknown, { city }: { city: 'singapore' | 'johor-bahru' }) =>
+    state.ranked[city],
   listCafeSitemapEntries: async () => [
     { path: '/cafes/kurasu-bugis', lastModified: '2026-11-01T00:00:00Z' },
     { path: '/cafes/kurasu-bugis/hojicha-latte', lastModified: undefined },
@@ -48,12 +51,24 @@ describe('sitemap', () => {
 
   it('leaves out the empty /top and /tasters indexes, matching their noindex', async () => {
     state.tasters = [];
-    state.drinkLists = [];
+    state.ranked.singapore = [];
     const urls = await full();
     expect(urls).not.toContain('/tasters');
-    expect(urls).not.toContain('/top');
+    expect(urls.filter((url) => url === '/top' || url.startsWith('/top?'))).toEqual([]);
     state.tasters = [{ id: 't1' }];
-    state.drinkLists = [{ slug: 'singapore-hojicha-latte' }];
+    state.ranked.singapore = [{ id: 'd1' }];
+  });
+
+  it('lists /top only for the cities that have a ranked drink', async () => {
+    expect(await full()).toContain('/top?city=singapore');
+    expect(await full()).not.toContain('/top?city=johor-bahru');
+
+    state.ranked = { singapore: [], 'johor-bahru': [{ id: 'd2' }] };
+    const urls = await full();
+    expect(urls).toContain('/top?city=johor-bahru');
+    expect(urls).not.toContain('/top?city=singapore');
+    expect(urls).not.toContain('/top');
+    state.ranked = { singapore: [{ id: 'd1' }], 'johor-bahru': [] };
   });
 
   it('lists approved cafés and drinks', async () => {

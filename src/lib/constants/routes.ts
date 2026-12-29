@@ -1,5 +1,6 @@
 export const PAGE_ROUTES = {
   HOME: '/',
+  SEARCH: '/search',
   EXPLORE: '/explore',
   TOP: '/top',
   REGIONS: '/regions',

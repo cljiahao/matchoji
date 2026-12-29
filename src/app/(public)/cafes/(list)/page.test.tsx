@@ -11,7 +11,10 @@ const state = vi.hoisted(() => ({
 vi.mock('next/headers', () => ({
   cookies: async () => ({ get: () => (state.cookie ? { value: state.cookie } : undefined) }),
 }));
-vi.mock('next/navigation', () => ({ usePathname: () => '/cafes' }));
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/cafes',
+  useRouter: () => ({ push: vi.fn() }),
+}));
 vi.mock('@/integrations/supabase/server', () => ({ createClient: async () => ({}) }));
 vi.mock('@/components/widgets/log-dialog', () => ({
   AddCafeCta: () => <button>Add a café</button>,
@@ -90,11 +93,93 @@ describe('cafés page', () => {
     expect(screen.getByRole('button', { name: 'Add a café' })).toBeTruthy();
   });
 
-  it('offers no add-café call to action when filters, not an empty city, hid the cafés', async () => {
-    state.listCafes.mockResolvedValue([]);
-    render(await CafesPage(search({ area: 'Bugis' })));
+  it('offers to clear filters that match nothing, keeping the city', async () => {
+    state.listCafes.mockImplementation(async (_client, options) =>
+      options.area ? [] : [cafe('1', 'Bugis')]
+    );
+    render(await CafesPage(search({ city: 'johor-bahru', area: 'Orchard' })));
     expect(screen.getByText(/No cafés match those filters/)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Add a café' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Clear filters' }).getAttribute('href')).toBe(
+      '/cafes?city=johor-bahru'
+    );
+    expect(screen.getByRole('button', { name: 'Add a café' })).toBeTruthy();
+  });
+
+  it('keeps "Add a café" once cafés exist', async () => {
+    render(await CafesPage(search()));
+    expect(screen.getByRole('button', { name: 'Add a café' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Clear filters' })).toBeNull();
+  });
+
+  it('shows no filters, map or "no match" for a city with no cafés', async () => {
+    state.listCafes.mockResolvedValue([]);
+    render(await CafesPage(search({ area: 'Bugis', taster: '1' })));
+    expect(screen.queryByRole('form', { name: 'Filter cafés' })).toBeNull();
+    expect(screen.queryByText('map')).toBeNull();
+    expect(screen.getByText(/No cafés listed in Singapore yet/)).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Clear filters' })).toBeNull();
+  });
+
+  it('shows the map only when a café has coordinates', async () => {
+    const unpinned = { ...cafe('1', 'Bugis'), lat: null, lng: null };
+    state.listCafes.mockResolvedValue([unpinned]);
+    const view = render(await CafesPage(search()));
+    expect(screen.queryByText('map')).toBeNull();
+    expect(screen.getByRole('link', { name: /Café 1/ })).toBeTruthy();
+    view.unmount();
+
+    state.listCafes.mockResolvedValue([unpinned, cafe('2', 'Bugis')]);
+    render(await CafesPage(search()));
+    expect(screen.getByText('map')).toBeTruthy();
+  });
+
+  it('keeps every area on offer under the taster filter', async () => {
+    state.listCafes.mockImplementation(async (_client, options) =>
+      options.tasterOnly ? [] : [cafe('1', 'Bugis'), cafe('2', 'Orchard')]
+    );
+    render(await CafesPage(search({ taster: '1' })));
+    expect(screen.getByRole('option', { name: 'Orchard' })).toBeTruthy();
+  });
+
+  it('announces the result count, in a region that survives each filter change', async () => {
+    const byArea: Record<string, unknown[]> = { Bugis: [cafe('1', 'Bugis')], Nowhere: [] };
+    state.listCafes.mockImplementation(async (_client, options) =>
+      options.area ? byArea[options.area] : [cafe('1', 'Bugis'), cafe('2', 'Orchard')]
+    );
+    const view = render(await CafesPage(search()));
+    const status = screen.getByRole('status');
+    expect(status.getAttribute('aria-live')).toBe('polite');
+    expect(status.textContent).toBe('2 cafés in Singapore');
+
+    view.rerender(await CafesPage(search({ area: 'Bugis' })));
+    expect(screen.getByRole('status')).toBe(status);
+    expect(status.textContent).toBe('1 café in Singapore, Bugis');
+
+    view.rerender(await CafesPage(search({ area: 'Nowhere', taster: '1' })));
+    expect(screen.getByRole('status')).toBe(status);
+    expect(status.textContent).toBe('0 cafés in Singapore, Nowhere, taster-reviewed only');
+  });
+
+  it('hides a filter that could not leave out any café', async () => {
+    const tasted = (id: string) => {
+      const row = cafe(id, 'Bugis');
+      return { ...row, scores: { ...row.scores, tasterCount: 1, tasterAvg: 4 } };
+    };
+    state.listCafes.mockResolvedValue([tasted('1'), tasted('2')]);
+    render(await CafesPage(search()));
+    expect(screen.queryByRole('combobox', { name: 'Area' })).toBeNull();
+    expect(screen.queryByRole('checkbox')).toBeNull();
+  });
+
+  it('keeps a filter that can leave a café out', async () => {
+    const row = cafe('1', 'Bugis');
+    state.listCafes.mockResolvedValue([
+      { ...row, scores: { ...row.scores, tasterCount: 1, tasterAvg: 4 } },
+      cafe('2', null),
+    ]);
+    render(await CafesPage(search()));
+    expect(screen.getByRole('combobox', { name: 'Area' })).toBeTruthy();
+    expect(screen.getByRole('checkbox')).toBeTruthy();
   });
 });
 
