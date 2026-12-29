@@ -4,7 +4,9 @@
 
 `LogDialog`, the app-wide way to log (navbar, mobile tab bar, home, Explore and the journal), titled "Log a drink" like its button. It opens straight on the café drink steps (`DrinkLogFlow`, `cafes`), with a secondary option for a tea brewed at home (`LogTastingFlow`, `reviews`), both loaded with `next/dynamic` on first use. `initial` starts elsewhere: `{ kind: 'drink', drink }` rates that drink, `{ kind: 'drink', cafe }` lists that café's drinks, `{ kind: 'tea', prep }` opens the tea flow with a recipe's brew settings. Logging needs an account, so a signed-out visitor gets the sign-in dialog instead, and the return path carries what they were logging.
 
-`ResumeLog`, mounted once in the app shell, reads that path after sign-in and opens one dialog; the other `LogDialog`s never read the URL.
+`LogDialogHost`, mounted around the app shell, owns the one dialog that every `LogDialog` button opens, so a page refresh after saving cannot remove it along with the button; focus returns to the button, or to `main` when it is gone. A `LogDialog` or `ResumeLog` rendered outside the shell brings a host of its own.
+
+`ResumeLog`, mounted once in the shell, reads that path after sign-in and opens the dialog; `LogDialog` buttons never read the URL.
 
 It is not re-exported from the widgets `index.ts`: importing it there would pull the `cafes` and `reviews` features into every page that uses `BackLink`. Import it from `@/components/widgets/log-dialog`. `LogTastingDialog` (`reviews`) still serves the recipe button's tea-only path.
 
@@ -15,6 +17,8 @@ It is not re-exported from the widgets `index.ts`: importing it there would pull
 - `add-cafe-cta.test.tsx`
 - `add-cafe-cta.tsx`
 - `index.ts`
+- `log-dialog-host.test.tsx`
+- `log-dialog-host.tsx`
 - `log-dialog.test.tsx`
 - `log-dialog.tsx`
 - `resume-log.test.tsx`

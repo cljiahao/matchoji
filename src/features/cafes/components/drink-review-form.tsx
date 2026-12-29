@@ -38,6 +38,8 @@ interface DrinkReviewFormProps {
   // Set to edit this review instead of logging a new one.
   review?: Review;
   onLogged?: () => void;
+  // Lets a caller keep the person on this form while the save is in flight.
+  onSavingChange?: (saving: boolean) => void;
 }
 
 // Every field gets a defined value so inputs stay controlled. Disclosure is left unset: the
@@ -69,7 +71,8 @@ function fromReview(review: Review): DrinkReviewInput {
 }
 
 // Opened only for signed-in visitors; a session that lapses mid-form sends them to sign in.
-export function DrinkReviewForm({ drink, isTaster, review, onLogged }: DrinkReviewFormProps) {
+export function DrinkReviewForm(props: DrinkReviewFormProps) {
+  const { drink, isTaster, review, onLogged, onSavingChange } = props;
   const [photo, setPhoto] = useState<File | null>(null);
   const { session, isLoading: sessionLoading } = useSession();
   const promptSignIn = useSignInPrompt();
@@ -91,6 +94,7 @@ export function DrinkReviewForm({ drink, isTaster, review, onLogged }: DrinkRevi
       promptSignIn({ reason: 'Sign in to rate café drinks.' });
       return;
     }
+    onSavingChange?.(true);
     try {
       if (review) {
         await updateReview.mutateAsync({
@@ -116,6 +120,8 @@ export function DrinkReviewForm({ drink, isTaster, review, onLogged }: DrinkRevi
       router.refresh();
     } catch (error) {
       toast.error(drinkReviewErrorMessage(error));
+    } finally {
+      onSavingChange?.(false);
     }
   }
 

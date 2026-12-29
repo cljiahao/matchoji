@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useState, type ComponentProps } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useSession } from '@/features/auth';
 import {
@@ -13,12 +13,10 @@ import {
 } from '@/features/cafes';
 import { createClient } from '@/integrations/supabase/client';
 
-import { LogDialog } from './log-dialog';
-
-type Initial = ComponentProps<typeof LogDialog>['initial'];
+import { LogDialogHost, useOpenLog, type LogStart } from './log-dialog-host';
 
 // A café or drink that has since gone falls back to the café search, never to an error.
-async function loadInitial({ log, logCafe, logDrink }: LogIntent): Promise<Initial | null> {
+async function loadInitial({ log, logCafe, logDrink }: LogIntent): Promise<LogStart | null> {
   if (log === 'tea') return { kind: 'tea' };
   if (log === 'add-cafe') return { kind: 'drink', addCafe: true };
   if (!logCafe) return null;
@@ -34,6 +32,8 @@ async function loadInitial({ log, logCafe, logDrink }: LogIntent): Promise<Initi
 // Reopens the log dialog after Google sign-in. A page holds several LogDialogs, so none of them
 // reads the URL: this one, mounted once in the shell, does.
 export function ResumeLog() {
+  const openLog = useOpenLog();
+  const opened = useRef(false);
   const { session, isLoading } = useSession();
   // Read once: the server has no URL to read, and renders nothing here either way.
   const [found] = useState(() =>
@@ -56,6 +56,19 @@ export function ResumeLog() {
     gcTime: 0,
   });
 
-  if (!intent || target.isPending) return null;
-  return <LogDialog defaultOpen trigger={null} initial={target.data ?? undefined} />;
+  const ready = intent !== null && !target.isPending;
+  const start = target.data ?? undefined;
+  useEffect(() => {
+    if (!openLog || !ready || opened.current) return;
+    opened.current = true;
+    openLog(start, null);
+  }, [openLog, ready, start]);
+
+  // Outside the app shell there is no dialog to open, so this brings its own.
+  if (openLog) return null;
+  return (
+    <LogDialogHost>
+      <ResumeLog />
+    </LogDialogHost>
+  );
 }

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
@@ -20,6 +20,14 @@ import { LogHere, LogHereButton } from './log-here';
 
 const CAFE = { id: 'c1', slug: 'kissa', name: 'Kissa', status: 'approved' as const };
 
+const tree = (withButton: boolean) => (
+  <SignInPromptProvider>
+    <main tabIndex={-1}>
+      <LogHere cafe={CAFE}>{withButton && <LogHereButton />}</LogHere>
+    </main>
+  </SignInPromptProvider>
+);
+
 function setup(session: ReturnType<typeof makeSession> | null) {
   const fake = createFakeBrowserClient({
     session,
@@ -29,14 +37,8 @@ function setup(session: ReturnType<typeof makeSession> | null) {
     },
   });
   supabase.current = fake.client;
-  renderWithQuery(
-    <SignInPromptProvider>
-      <LogHere cafe={CAFE}>
-        <LogHereButton />
-      </LogHere>
-    </SignInPromptProvider>
-  );
-  return fake;
+  const view = renderWithQuery(tree(true));
+  return { ...fake, ...view };
 }
 
 beforeAll(async () => {
@@ -68,5 +70,31 @@ describe('LogHere', () => {
     const callback = new URL(auth.signInWithOAuth.mock.calls[0]![0].options.redirectTo);
     expect(callback.searchParams.get('next')).toBe('/cafes/kissa?log=drink&logCafe=kissa');
     window.history.replaceState(null, '', '/');
+  });
+
+  // Safari does not focus a button on click, so the focused element says nothing about it.
+  it('returns focus to the clicked button even when clicking did not focus it', async () => {
+    setup(makeSession());
+    const button = screen.getByRole('button', { name: 'Log a drink here' });
+    await waitFor(() => expect(button).toBeEnabled());
+
+    fireEvent.click(button);
+    await screen.findByText('What did you have at Kissa?');
+    await userEvent.keyboard('{Escape}');
+
+    await waitFor(() => expect(button).toHaveFocus());
+  });
+
+  it('falls back to the page when the button is gone', async () => {
+    const { rerender } = setup(makeSession());
+    const button = screen.getByRole('button', { name: 'Log a drink here' });
+    await waitFor(() => expect(button).toBeEnabled());
+
+    await userEvent.click(button);
+    await screen.findByText('What did you have at Kissa?');
+    rerender(tree(false));
+    await userEvent.keyboard('{Escape}');
+
+    await waitFor(() => expect(screen.getByRole('main')).toHaveFocus());
   });
 });

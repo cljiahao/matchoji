@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 import { useCafeSearch } from '../hooks/use-cafe-search.query';
+import { useCafeStatus } from '../hooks/use-cafe-status.query';
 import { useDrinkSearch } from '../hooks/use-drink-search.query';
 import { useIsTrustedTaster } from '../hooks/use-trusted-taster.query';
 import { cityBySlug } from '../lib/city';
@@ -68,9 +69,15 @@ function pendingNote(cafe: FlowCafe, drink: RateTarget): string | null {
   return `${subject} ${waiting.length > 1 ? 'are' : 'is'} still awaiting approval, so others cannot see your rating yet.`;
 }
 
-function BackButton({ onClick }: { onClick: () => void }) {
+function BackButton({ onClick, disabled }: { onClick: () => void; disabled?: boolean }) {
   return (
-    <Button type="button" variant="ghost" onClick={onClick} className="min-h-11 justify-self-start">
+    <Button
+      type="button"
+      variant="ghost"
+      onClick={onClick}
+      disabled={disabled}
+      className="min-h-11 justify-self-start"
+    >
       <ArrowLeft aria-hidden="true" />
       Back
     </Button>
@@ -82,11 +89,16 @@ function BackButton({ onClick }: { onClick: () => void }) {
 // are theirs to rate straight away.
 export default function DrinkLogFlow(props: DrinkLogFlowProps) {
   const { initialDrink, onBrewedAtHome, onDone } = props;
-  const [step, setStep] = useState<Step>(() => openingStep(props));
+  const [chosenStep, setStep] = useState<Step>(() => openingStep(props));
   const [cafe, setCafe] = useState<FlowCafe | undefined>(() => openingCafe(props));
   const [target, setTarget] = useState<RateTarget | undefined>(initialDrink);
   const [cafeQuery, setCafeQuery] = useState('');
   const [drinkQuery, setDrinkQuery] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [savedId, setSavedId] = useState<string>();
+  // A save that lands after the person has moved on to another drink confirms nothing here.
+  const step: Step =
+    chosenStep === 'rate' && savedId === target?.id && target ? 'done' : chosenStep;
 
   const headingRef = useRef<HTMLHeadingElement>(null);
   const firstStep = useRef(true);
@@ -94,6 +106,9 @@ export default function DrinkLogFlow(props: DrinkLogFlowProps) {
   const { isTaster, isError: tasterError, refetch: retryTaster } = useIsTrustedTaster();
   const cafes = useCafeSearch(cafeQuery);
   const drinks = useDrinkSearch(cafe?.id ?? '', drinkQuery);
+  const openingCafeStatus = useCafeStatus(
+    initialDrink?.status === 'pending' ? initialDrink.cafe.slug : undefined
+  );
 
   // The comboboxes autofocus themselves; the other steps replace the form the person was in, so
   // focus moves to the new heading rather than being dropped on the dialog.
@@ -113,6 +128,7 @@ export default function DrinkLogFlow(props: DrinkLogFlowProps) {
 
   function pickDrink(picked: Drink) {
     setTarget(picked);
+    setSavedId(undefined);
     setStep('rate');
   }
 
@@ -124,7 +140,10 @@ export default function DrinkLogFlow(props: DrinkLogFlowProps) {
   let title = 'Log a drink';
   if (step === 'rate' && target) title = `Rate ${target.name}`;
   if (step === 'done') title = 'Rating saved';
-  const note = step === 'done' && cafe && target ? pendingNote(cafe, target) : null;
+  const note =
+    step === 'done' && cafe && target
+      ? pendingNote({ status: openingCafeStatus, ...cafe }, target)
+      : null;
 
   return (
     <>
@@ -145,7 +164,7 @@ export default function DrinkLogFlow(props: DrinkLogFlowProps) {
       </DialogHeader>
 
       {step === 'drink' && <BackButton onClick={() => setStep('cafe')} />}
-      {step === 'rate' && cafe && <BackButton onClick={showDrinks} />}
+      {step === 'rate' && cafe && <BackButton onClick={showDrinks} disabled={saving} />}
 
       {step === 'cafe' && (
         <SearchCombobox
@@ -237,7 +256,12 @@ export default function DrinkLogFlow(props: DrinkLogFlowProps) {
         <p className="text-muted-foreground text-sm">Loading…</p>
       )}
       {step === 'rate' && target && isTaster !== undefined && (
-        <DrinkReviewForm drink={target} isTaster={isTaster} onLogged={() => setStep('done')} />
+        <DrinkReviewForm
+          drink={target}
+          isTaster={isTaster}
+          onLogged={() => setSavedId(target.id)}
+          onSavingChange={setSaving}
+        />
       )}
 
       {step === 'done' && cafe && target && (

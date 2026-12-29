@@ -8,20 +8,24 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { useSession, useSignInPrompt } from '@/features/auth';
 
 import { logReturnPath } from '../lib/log-intent';
+import { restoreFocus } from '../lib/restore-focus';
 import type { FlowCafe } from '../types';
 import { LazyDrinkLogFlow } from './lazy-drink-log-flow';
 
-const LogHereContext = createContext<{ open: () => void; disabled: boolean } | null>(null);
+const LogHereContext = createContext<{
+  open: (from: HTMLElement) => void;
+  disabled: boolean;
+} | null>(null);
 
 // One dialog for a café page, above everything on it: saving a rating refreshes the page, which
 // can replace the empty drinks state, and a dialog owned by a button there would vanish with it.
 export function LogHere({ cafe, children }: { cafe: FlowCafe; children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
-  const opener = useRef<Element | null>(null);
+  const opener = useRef<HTMLElement | null>(null);
   const { session, isLoading } = useSession();
   const promptSignIn = useSignInPrompt();
 
-  function open() {
+  function open(from: HTMLElement) {
     if (!session) {
       promptSignIn({
         reason: 'Sign in to rate café drinks.',
@@ -29,7 +33,7 @@ export function LogHere({ cafe, children }: { cafe: FlowCafe; children: ReactNod
       });
       return;
     }
-    opener.current = document.activeElement;
+    opener.current = from;
     setIsOpen(true);
   }
 
@@ -42,7 +46,7 @@ export function LogHere({ cafe, children }: { cafe: FlowCafe; children: ReactNod
           // There is no DialogTrigger to return focus to, so it goes back to the button used.
           onCloseAutoFocus={(event) => {
             event.preventDefault();
-            if (opener.current instanceof HTMLElement) opener.current.focus();
+            restoreFocus(opener.current);
           }}
         >
           <LazyDrinkLogFlow initialCafe={cafe} onDone={() => setIsOpen(false)} />
@@ -59,7 +63,7 @@ export function LogHereButton() {
     <Button
       type="button"
       size="lg"
-      onClick={logHere.open}
+      onClick={(event) => logHere.open(event.currentTarget)}
       disabled={logHere.disabled}
       className="min-h-11"
     >
