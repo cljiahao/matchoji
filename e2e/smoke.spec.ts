@@ -88,7 +88,11 @@ test.describe('public pages', () => {
 
   test.describe('old tea list links', () => {
     // /top/matcha ends in not-found while too few teas are rated, and the browser logs that 404.
-    test.use({ allowedProblems: [/^console: Failed to load resource: .*status of 404/] });
+    test.use({
+      allowedProblems: [
+        /^console: Failed to load resource: .*status of 404.* \(https?:\/\/[^/]+\/top\/(teas\/)?matcha\)$/,
+      ],
+    });
 
     test('an old tea list link lands on /top/teas, and a junk slug is not found', async ({
       page,
@@ -180,7 +184,7 @@ test.describe('search engine files', () => {
     const sitemap = await (await request.get('/sitemap.xml')).text();
     // Tea and café entries depend on data, and /cafes stays out (noindex) until a café exists, so
     // only the always-listed pages are checked.
-    expect(sitemap).toContain('/explore');
-    expect(sitemap).toContain('/regions');
+    expect(sitemap).toContain('/explore</loc>');
+    expect(sitemap).toContain('/regions</loc>');
   });
 });

@@ -15,7 +15,7 @@ export const test = base.extend<{ problems: string[]; allowedProblems: RegExp[] 
     async ({ page, allowedProblems }, use) => {
       const problems: string[] = [];
       page.on('console', (msg) => {
-        if (msg.type() === 'error') problems.push(`console: ${msg.text()}`);
+        if (msg.type() === 'error') problems.push(`console: ${msg.text()} (${msg.location().url})`);
       });
       page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`));
       await page.addInitScript(() => {
