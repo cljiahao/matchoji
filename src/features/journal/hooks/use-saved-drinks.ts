@@ -58,6 +58,8 @@ export function useSavedDrinkToggle(drinkId: string) {
 
   return {
     saved,
+    // False until the saved ids are known, when "not saved" would be a guess.
+    loaded: query.isSuccess,
     toggle,
     // Until the saved ids arrive a tap could add what is already there.
     pending: sessionLoading || (Boolean(userId) && query.isPending),

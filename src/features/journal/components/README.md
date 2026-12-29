@@ -32,7 +32,9 @@ The compact want-to-try button extends its hit area to 44px without growing visu
 
 `TastingActions` reports a failed delete (including a tasting that was already gone, which now throws instead of passing silently) with its "Could not delete that tasting" toast.
 
-`SaveDrinkButton` is the café-drink counterpart of `WantToTryButton`, with the same full and compact forms and sign-in prompt. No page mounts it yet.
+`SaveDrinkButton` is the café-drink counterpart of `WantToTryButton`, with the same full and compact forms and sign-in prompt.
+
+`MyDrinksTabs` is the link row for `/journal?tab=`: links rather than client-side tabs, so each tab has an address and the server reads only the open one. `SavedDrinkList` shows saved drinks with café and city; a drink taken off stays in its row, with a note, until the page is left, so it can be put back.
 
 ## Contents
 
@@ -42,9 +44,11 @@ The compact want-to-try button extends its hit area to 44px without growing visu
 - `journal-stats-strip.tsx`
 - `journal-timeline.test.tsx`
 - `journal-timeline.tsx`
+- `my-drinks-tabs.tsx`
 - `public-stats-strip.tsx`
 - `save-drink-button.test.tsx`
 - `save-drink-button.tsx`
+- `saved-drink-list.tsx`
 - `stash-editor.test.tsx`
 - `stash-editor.tsx`
 - `tasting-actions.test.tsx`

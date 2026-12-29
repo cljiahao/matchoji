@@ -5,6 +5,10 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Changed
+
+- `/journal` is now "My drinks", with three tabs kept in the URL: Want to try (saved café drinks from both cities, where a drink taken off can be put back before leaving the page), Rated (your café drink ratings, with edit and delete) and Teas (tea stats, year links, taste profile, tea tastings and saved teas). It opens on Want to try, reads only what the open tab shows, and the year pages link back to the Teas tab. No migration.
+
 ### Added
 
 - Groundwork for the café guide redesign (design in `docs/superpowers/specs/2026-12-30-cafe-guide-redesign-design.md`): saved drinks with a "Want to try" button, the query behind the coming Drinks page, and saved drinks in the data export. Needs migration `20261230000000_drink_wishlist.sql`, which the owner applies in the Supabase SQL editor **before** the slices that read it are merged. No page shows the button or the query yet. In lists, an unrated drink or café no longer says "Not yet rated".
