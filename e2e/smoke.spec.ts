@@ -83,6 +83,21 @@ test.describe('public pages', () => {
     await expect(page.getByRole('link', { name: 'Aichi Prefecture' })).toBeVisible();
   });
 
+  test('an old supply link lands on the figures, clear of the header', async ({ page }) => {
+    await page.goto('/regions/supply');
+    await expect(page).toHaveURL(/\/regions#supply$/);
+    const heading = page.getByRole('heading', { level: 2, name: 'Tea supply in numbers' });
+    await expect(heading).toBeInViewport();
+    // The site header is the sticky navigation that holds the home link.
+    const header = await page
+      .getByRole('navigation')
+      .filter({ has: page.getByRole('link', { name: 'Matchoji' }) })
+      .first()
+      .boundingBox();
+    const box = await heading.boundingBox();
+    expect(box!.y).toBeGreaterThanOrEqual(header!.y + header!.height);
+  });
+
   test('the tea pages share one row of section links', async ({ page }) => {
     await page.goto('/learn');
     const nav = page.getByRole('navigation', { name: 'Tea sections' });
@@ -114,7 +129,7 @@ test.describe('public pages', () => {
       return [response.status(), response.headers()['location']?.replace(/^https?:\/\/[^/]+/, '')];
     };
     expect(await moved('/top/teas')).toEqual([308, '/explore']);
-    expect(await moved('/regions/supply')).toEqual([308, '/regions']);
+    expect(await moved('/regions/supply')).toEqual([308, '/regions#supply']);
     expect(await moved('/top/teas/matcha')).toEqual([308, '/explore?category=matcha']);
     expect(await moved('/top/teas/best-value-hojicha')).toEqual([
       308,

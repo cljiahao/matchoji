@@ -6,7 +6,7 @@ describe('retired pages', () => {
   it('redirect permanently (308) to their replacements', async () => {
     expect(await nextConfig.redirects?.()).toEqual([
       { source: '/top/teas', destination: '/explore', permanent: true },
-      { source: '/regions/supply', destination: '/regions', permanent: true },
+      { source: '/regions/supply', destination: '/regions#supply', permanent: true },
     ]);
   });
 });

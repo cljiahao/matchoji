@@ -1,7 +1,7 @@
 // "hojicha", "houjicha" and "hōjicha" are one tea. Searches accept any of them; names are shown
-// as stored. The rule matches the word's start, so a half-typed "houji" counts too.
-const HOJI = /h(?:ō|ou|o)ji/giu;
-const SPELLINGS = ['hoji', 'houji', 'hōji'];
+// as stored. The rule matches the word only up to its "j", so a half-typed "houj" counts too.
+const HOJ = /h(?:ō|ou|o)j/giu;
+const SPELLINGS = ['hoj', 'houj', 'hōj'];
 
 // A macron can arrive as a separate combining mark, which would not match the ō above.
 const compose = (text: string) => text.normalize('NFC');
@@ -9,12 +9,12 @@ const compose = (text: string) => text.normalize('NFC');
 // The terms to search for: every spelling of what was typed, or just the term as typed.
 export function spellingVariants(term: string): string[] {
   const composed = compose(term);
-  if (composed.search(HOJI) === -1) return [term];
-  return SPELLINGS.map((spelling) => composed.replace(HOJI, spelling));
+  if (composed.search(HOJ) === -1) return [term];
+  return SPELLINGS.map((spelling) => composed.replace(HOJ, spelling));
 }
 
 export const foldSpelling = (text: string): string =>
-  compose(text).toLowerCase().replace(HOJI, 'hoji');
+  compose(text).toLowerCase().replace(HOJ, 'hoj');
 
 // Each spelling is read with its own limit, then the lists are merged by name as if all were
 // spelled alike, so how a café spells the tea never decides whether its drink makes the cut.

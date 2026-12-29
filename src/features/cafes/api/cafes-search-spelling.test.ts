@@ -43,7 +43,7 @@ const client = (drinks: ReturnType<typeof drink>[], cafes = [cafe('c1', 'Bar')])
 const STORED = [drink('d1', 'Houjicha Latte'), drink('d2', 'Hojicha Latte')];
 const NAMES = ['Hojicha Latte', 'Houjicha Latte'];
 
-describe.each(['hojicha', 'Houjicha', 'HŌJICHA'])('searching %s', (query) => {
+describe.each(['hojicha', 'Houjicha', 'HŌJICHA', 'houj', 'Hoj'])('searching %s', (query) => {
   const names = (rows: { name: string }[]) => rows.map((r) => r.name).sort();
 
   it('finds both spellings in the site search, as stored', async () => {

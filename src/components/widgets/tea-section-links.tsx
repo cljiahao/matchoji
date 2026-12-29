@@ -25,7 +25,7 @@ export function TeaSectionLinks({ current }: { current: TeaSection }) {
               aria-current={href === current ? 'page' : undefined}
               // The inset ring stays visible inside the scrolling row, which clips an outer one.
               className={cn(
-                'focus-visible:ring-ring inline-flex min-h-11 items-center border-b-2 text-sm font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset',
+                'focus-visible:ring-ring inline-flex min-h-11 min-w-11 items-center justify-center border-b-2 text-sm font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset',
                 href === current
                   ? 'border-foreground'
                   : 'text-muted-foreground hover:text-foreground border-transparent'

@@ -24,7 +24,7 @@ const nextConfig: NextConfig = {
     // page, which knows which Explore filter matches the list.
     return [
       { source: '/top/teas', destination: '/explore', permanent: true },
-      { source: '/regions/supply', destination: '/regions', permanent: true },
+      { source: '/regions/supply', destination: '/regions#supply', permanent: true },
     ];
   },
 

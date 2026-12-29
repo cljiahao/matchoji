@@ -22,6 +22,10 @@ describe('spellingVariants', () => {
     ]);
   });
 
+  it.each(['hoj', 'houj', 'Hōj'])('offers every spelling of the half-typed %j', (q) => {
+    expect(spellingVariants(q)).toEqual(['hoj', 'houj', 'hōj']);
+  });
+
   it('leaves any other query as typed', () => {
     expect(spellingVariants('matcha latte')).toEqual(['matcha latte']);
   });
