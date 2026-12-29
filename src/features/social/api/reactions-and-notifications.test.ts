@@ -259,18 +259,91 @@ describe('drink and café notifications', () => {
             id: 'd1',
             cafe_id: 'c1',
             slug: 'hojicha-latte',
-            name: 'Hojicha Latte',
-            base: 'hojicha',
+            status: 'approved',
+            merged_into: null,
           },
         ],
         error: null,
       },
-      cafes: [
-        { data: [{ id: 'c1', slug: 'kurasu', name: 'Kurasu' }], error: null },
-        { data: [{ id: 'c2', slug: 'kopi' }], error: null },
-      ],
+      cafes: {
+        data: [
+          { id: 'c1', slug: 'kurasu', status: 'approved', merged_into: null },
+          { id: 'c2', slug: 'kopi', status: 'approved', merged_into: null },
+        ],
+        error: null,
+      },
     });
     const list = await listNotifications(client);
     expect(list.map(notificationHref)).toEqual(['/cafes/kurasu/hojicha-latte', '/cafes/kopi']);
+  });
+
+  it('links only to pages that exist, keeping the rejection reason', async () => {
+    const notice = (id: number, target: { cafe_id?: string; drink_id?: string }) => ({
+      id,
+      kind: target.cafe_id ? 'cafe_reviewed' : 'drink_reviewed',
+      actor_id: null,
+      review_id: null,
+      product_id: null,
+      drink_id: null,
+      cafe_id: null,
+      body: 'Kopi was not added: Closed down',
+      read_at: null,
+      created_at: '2026-10-04T00:00:00Z',
+      ...target,
+    });
+    const drinkRow = (id: string, cafe_id: string, status: string, merged_into?: string) => ({
+      id,
+      cafe_id,
+      slug: id,
+      status,
+      merged_into: merged_into ?? null,
+    });
+    const cafeRow = (id: string, status: string, merged_into?: string) => ({
+      id,
+      slug: id,
+      status,
+      merged_into: merged_into ?? null,
+    });
+    const { client } = createFakeSupabase({
+      notifications: {
+        data: [
+          notice(1, { cafe_id: 'shut' }),
+          notice(2, { drink_id: 'at-shut' }),
+          notice(3, { drink_id: 'turned-down' }),
+          notice(4, { drink_id: 'merged' }),
+          notice(5, { cafe_id: 'folded' }),
+          notice(6, { cafe_id: 'waiting' }),
+        ],
+        error: null,
+      },
+      public_profiles: { data: [], error: null },
+      drinks: {
+        data: [
+          drinkRow('at-shut', 'shut', 'rejected'),
+          drinkRow('turned-down', 'open', 'rejected'),
+          drinkRow('merged', 'open', 'rejected', 'keeper'),
+        ],
+        error: null,
+      },
+      cafes: {
+        data: [
+          cafeRow('shut', 'rejected'),
+          cafeRow('open', 'approved'),
+          cafeRow('folded', 'rejected', 'open'),
+          cafeRow('waiting', 'pending'),
+        ],
+        error: null,
+      },
+    });
+    const list = await listNotifications(client);
+    expect(list.map(notificationHref)).toEqual([
+      null,
+      null,
+      '/cafes/open',
+      '/cafes/open/merged',
+      '/cafes/folded',
+      '/cafes/waiting',
+    ]);
+    expect(describeNotification(list[0])).toBe('Kopi was not added: Closed down');
   });
 });

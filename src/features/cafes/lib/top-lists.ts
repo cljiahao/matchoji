@@ -4,7 +4,7 @@ import type { CitySlug } from '../types';
 import { CITIES, cityBySlug } from './city';
 
 // "Other" has no shared meaning across cafés, so it never gets a list of its own.
-export const LIST_STYLES: readonly DrinkStyle[] = ['latte', 'iced_latte', 'straight', 'float'];
+export const LIST_STYLES: readonly DrinkStyle[] = ['latte', 'straight', 'float'];
 export const LIST_BASES: readonly DrinkBase[] = ['hojicha', 'matcha'];
 
 export interface DrinkListKey {
@@ -13,11 +13,9 @@ export interface DrinkListKey {
   style: DrinkStyle;
 }
 
-const styleSlug = (style: DrinkStyle) => style.replace('_', '-');
-
-// e.g. singapore-hojicha-iced-latte
+// e.g. singapore-hojicha-latte
 export const drinkListSlug = ({ city, base, style }: DrinkListKey): string =>
-  `${city}-${base}-${styleSlug(style)}`;
+  `${city}-${base}-${style}`;
 
 // Every list a visitor could be offered, in the order the index shows them.
 export const ALL_DRINK_LISTS: readonly DrinkListKey[] = CITIES.flatMap((city) =>
@@ -29,10 +27,17 @@ export function parseDrinkListSlug(slug: string): DrinkListKey | undefined {
   return ALL_DRINK_LISTS.find((key) => drinkListSlug(key) === slug);
 }
 
+// Iced lattes had lists of their own until serving alone carried temperature; a posted link to
+// one belongs on the latte list.
+export function retiredDrinkListKey(slug: string): DrinkListKey | undefined {
+  return ALL_DRINK_LISTS.find(
+    (key) => key.style === 'latte' && `${key.city}-${key.base}-iced-latte` === slug
+  );
+}
+
 // "Top hojicha lattes in Singapore"; a straight drink has no plural, so it reads "Top straight hojicha".
 const TITLE_PHRASE: Record<DrinkStyle, (base: string) => string> = {
   latte: (base) => `${base} lattes`,
-  iced_latte: (base) => `${base} iced lattes`,
   straight: (base) => `straight ${base}`,
   float: (base) => `${base} floats`,
   other: (base) => `${base} drinks`,

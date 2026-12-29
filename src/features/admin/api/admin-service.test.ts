@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createFakeSupabase } from '../../../../test/support/fake-supabase';
 import { cafeFieldsSchema } from '../schemas';
 import {
+  approveCafeWithDrinks,
   isAdmin,
   listApprovedCafes,
   listApprovedDrinks,
@@ -10,6 +11,7 @@ import {
   listCafeQueue,
   listDrinkQueue,
   listOpenReports,
+  listPublishedPages,
   listReviewQueue,
   listTrustedTasters,
   mergeCafe,
@@ -596,5 +598,37 @@ describe('searchProfiles and listTrustedTasters', () => {
       public_profiles: { data: null, error: { code: '42P01', message: 'x' } },
     });
     expect(await listTrustedTasters(missing.client)).toEqual([]);
+  });
+});
+
+describe('approveCafeWithDrinks', () => {
+  it('passes the café and drinks to the database, and surfaces its refusal', async () => {
+    const ok = createFakeSupabase({ 'rpc:approve_cafe_with_drinks': { data: null, error: null } });
+    await approveCafeWithDrinks(ok.client, ID, [KEEP]);
+    expect(ok.calls[0].args).toEqual([{ cafe: ID, drink_ids: [KEEP] }]);
+
+    const error = { message: 'Only admins' };
+    const no = createFakeSupabase({ 'rpc:approve_cafe_with_drinks': { data: null, error } });
+    await expect(approveCafeWithDrinks(no.client, ID, [])).rejects.toBe(error);
+    await expect(approveCafeWithDrinks(no.client, ID, ['x'])).rejects.toThrow();
+  });
+});
+
+describe('listPublishedPages', () => {
+  it('gives no page for a café that is not listed, nor for its drinks', async () => {
+    const { client } = createFakeSupabase({
+      admin_drinks: { data: [{ cafe_id: ID, slug: 'd', name: 'D' }], error: null },
+      admin_cafes: {
+        data: [{ id: ID, slug: 'c', name: 'C', status: 'rejected' }],
+        error: null,
+      },
+    });
+    expect(await listPublishedPages(client, { cafeId: ID, drinkIds: [KEEP] })).toEqual([]);
+  });
+
+  it('throws when the lookup fails', async () => {
+    const error = { message: 'down' };
+    const { client } = createFakeSupabase({ admin_cafes: { data: null, error } });
+    await expect(listPublishedPages(client, { cafeId: ID })).rejects.toBe(error);
   });
 });

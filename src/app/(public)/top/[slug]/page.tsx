@@ -10,6 +10,8 @@ import {
   drinkListTitle,
   listTopDrinksPage,
   parseDrinkListSlug,
+  retiredDrinkListKey,
+  topDrinksHref,
   topTeasHref,
 } from '@/features/cafes';
 import { findTopList } from '@/features/discovery';
@@ -55,6 +57,8 @@ export default async function TopDrinksPage({ params, searchParams }: TopDrinksP
   const list = await loadDrinks(slug, page);
 
   if (!list) {
+    const retired = retiredDrinkListKey(slug);
+    if (retired) permanentRedirect(topDrinksHref(retired));
     // Before drinks, /top/<slug> was a tea list; those links keep working at their new home. Only a
     // slug that is a tea list today earns a permanent redirect, so junk is never cached as one.
     const catalogue = await listCatalogue(await createClient());

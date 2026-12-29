@@ -524,11 +524,11 @@ describe('listTopDrinks', () => {
       drink_ranks: ranks(['d2']),
       ...hydration(['d2']),
     });
-    await listTopDrinks(client, { city: 'singapore', base: 'matcha', style: 'iced_latte' });
+    await listTopDrinks(client, { city: 'singapore', base: 'matcha', style: 'float' });
     expect(filtersOn(calls, 'drink_ranks')).toEqual(
       expect.arrayContaining([
         ['base', 'matcha'],
-        ['style', 'iced_latte'],
+        ['style', 'float'],
       ])
     );
   });

@@ -1,4 +1,5 @@
 export {
+  approveCafeWithDrinks,
   isAdmin,
   listApprovedCafes,
   listApprovedDrinks,
@@ -6,6 +7,7 @@ export {
   listCafeQueue,
   listDrinkQueue,
   listOpenReports,
+  listPublishedPages,
   listReviewQueue,
   listTrustedTasters,
   mergeCafe,

@@ -825,8 +825,12 @@ describe('Admin page', () => {
 
     expect(screen.getByRole('heading', { name: 'Teas awaiting review (1)' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Approve Hoshi' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Shop applications (0)' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Review queue, 1 waiting' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /Shop applications/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Teas, 1 waiting' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Cafés & drinks' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
 
     const user = userEvent.setup();
     await user.click(screen.getByRole('combobox', { name: 'Tea that Hoshi duplicates' }));
@@ -836,8 +840,10 @@ describe('Admin page', () => {
     await user.click(screen.getByRole('tab', { name: 'Reports' }));
     expect(screen.getByRole('heading', { name: 'Reports (0)' })).toBeInTheDocument();
 
-    await user.click(screen.getByRole('tab', { name: 'Cafés' }));
-    expect(screen.getByRole('heading', { name: 'Cafés awaiting review (0)' })).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'Cafés & drinks' }));
+    expect(
+      screen.getByRole('heading', { name: 'Cafés and drinks awaiting review (0)' })
+    ).toBeInTheDocument();
     await user.click(screen.getByRole('tab', { name: 'Tasters' }));
     expect(screen.getByRole('heading', { name: 'Trusted tasters (0)' })).toBeInTheDocument();
   });

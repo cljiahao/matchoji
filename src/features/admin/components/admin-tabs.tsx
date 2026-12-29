@@ -5,13 +5,11 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 interface AdminTabsProps {
-  queueCount: number;
-  cafeCount: number;
-  drinkCount: number;
+  placeCount: number;
+  teaCount: number;
   reportCount: number;
-  queue: ReactNode;
-  cafes: ReactNode;
-  drinks: ReactNode;
+  places: ReactNode;
+  teas: ReactNode;
   tasters: ReactNode;
   reports: ReactNode;
   photo: ReactNode;
@@ -29,21 +27,19 @@ function Count({ n }: { n: number }) {
   );
 }
 
-// Eight jobs on one page: queues that empty out, forms that edit a single tea, café or drink, the tasters list and the shop map. The
-// counts sit on the queue tabs so a quiet day reads at a glance.
-const TABS = ['queue', 'cafes', 'drinks', 'tasters', 'reports', 'photo', 'price', 'shops'] as const;
+// Cafés and drinks come first because they are the daily job. The counts sit on the queue tabs so
+// a quiet day reads at a glance.
+const TABS = ['places', 'teas', 'tasters', 'reports', 'photo', 'price', 'shops'] as const;
 type Tab = (typeof TABS)[number];
 
-const fromHash = (hash: string): Tab => TABS.find((t) => `#${t}` === hash) ?? 'queue';
+const fromHash = (hash: string): Tab => TABS.find((t) => `#${t}` === hash) ?? 'places';
 
 export function AdminTabs({
-  queueCount,
-  cafeCount,
-  drinkCount,
+  placeCount,
+  teaCount,
   reportCount,
-  queue,
-  cafes,
-  drinks,
+  places,
+  teas,
   tasters,
   reports,
   photo,
@@ -52,7 +48,7 @@ export function AdminTabs({
 }: AdminTabsProps) {
   const trigger = 'h-11 flex-none px-3';
   // The hash is read after mount so the server render and first client render agree.
-  const [tab, setTab] = useState<Tab>('queue');
+  const [tab, setTab] = useState<Tab>('places');
   useEffect(() => {
     const sync = () => setTab(fromHash(window.location.hash));
     sync();
@@ -70,18 +66,15 @@ export function AdminTabs({
   const panel = 'data-[state=inactive]:hidden';
   return (
     <Tabs value={tab} onValueChange={change} className="gap-6">
-      <TabsList className="grid w-full grid-cols-2 group-data-[orientation=horizontal]/tabs:h-auto sm:inline-flex sm:w-fit">
-        <TabsTrigger value="queue" className={trigger}>
-          Review queue
-          <Count n={queueCount} />
+      {/* Two columns on a phone, the first tab across both, so no label is squeezed. */}
+      <TabsList className="grid w-full grid-cols-2 group-data-[orientation=horizontal]/tabs:h-auto sm:flex sm:w-fit sm:flex-wrap sm:justify-start">
+        <TabsTrigger value="places" className={`${trigger} col-span-2`}>
+          Cafés &amp; drinks
+          <Count n={placeCount} />
         </TabsTrigger>
-        <TabsTrigger value="cafes" className={trigger}>
-          Cafés
-          <Count n={cafeCount} />
-        </TabsTrigger>
-        <TabsTrigger value="drinks" className={trigger}>
-          Drinks
-          <Count n={drinkCount} />
+        <TabsTrigger value="teas" className={trigger}>
+          Teas
+          <Count n={teaCount} />
         </TabsTrigger>
         <TabsTrigger value="tasters" className={trigger}>
           Tasters
@@ -97,17 +90,14 @@ export function AdminTabs({
           Tea price
         </TabsTrigger>
         <TabsTrigger value="shops" className={trigger}>
-          Shops
+          Tea shops
         </TabsTrigger>
       </TabsList>
-      <TabsContent value="queue" forceMount className={panel}>
-        {queue}
+      <TabsContent value="places" forceMount className={panel}>
+        {places}
       </TabsContent>
-      <TabsContent value="cafes" forceMount className={panel}>
-        {cafes}
-      </TabsContent>
-      <TabsContent value="drinks" forceMount className={panel}>
-        {drinks}
+      <TabsContent value="teas" forceMount className={panel}>
+        {teas}
       </TabsContent>
       <TabsContent value="tasters" forceMount className={panel}>
         {tasters}

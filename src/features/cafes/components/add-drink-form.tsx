@@ -22,7 +22,6 @@ const BASE_OPTIONS = [
 ];
 const STYLE_OPTIONS = [
   { value: 'latte', label: 'Latte' },
-  { value: 'iced_latte', label: 'Iced latte' },
   { value: 'straight', label: 'Straight' },
   { value: 'float', label: 'Float' },
   { value: 'other', label: 'Other' },

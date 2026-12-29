@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -10,9 +10,11 @@ import { Label } from '@/components/ui/label';
 import { createClient } from '@/integrations/supabase/client';
 
 import { updateDrink } from '../api/admin-service';
+import { drinkPage } from '../lib/pages';
 import { drinkFieldsSchema } from '../schemas';
 import type { AdminDrink, CatalogueTea } from '../types';
 import { errorMessage } from './moderation-controls';
+import { ShareLinks } from './share-links';
 
 const selectClass = 'border-input bg-background h-11 w-full rounded-md border px-3 text-sm';
 
@@ -38,22 +40,29 @@ const draftOf = (d: AdminDrink): Draft => ({
   tea_product_id: d.teaProductId ?? '',
 });
 
-// Only changed fields are sent; a blank price is left alone (this form sets a price, it does
-// not clear one).
+// Only changed fields are sent; a blanked price clears it.
 export function changedDrinkFields(before: Draft, after: Draft) {
   const out: Record<string, string | number> = {};
   for (const key of Object.keys(before) as (keyof Draft)[]) {
     const value = after[key].trim();
     if (value === before[key].trim()) continue;
-    if (key === 'price') {
-      if (value !== '') out.price = Number(value);
-    } else out[key] = value;
+    if (key === 'price') out.price = value === '' ? '' : Number(value);
+    else out[key] = value;
   }
   return out;
 }
 
-function Editor({ drink, teas }: { drink: AdminDrink; teas: CatalogueTea[] }) {
+export function DrinkEditor({
+  drink,
+  teas,
+  onSaved,
+}: {
+  drink: AdminDrink;
+  teas: CatalogueTea[];
+  onSaved?: () => void;
+}) {
   const router = useRouter();
+  const id = useId();
   const before = draftOf(drink);
   const [v, setV] = useState(before);
   const [busy, setBusy] = useState(false);
@@ -76,6 +85,7 @@ function Editor({ drink, teas }: { drink: AdminDrink; teas: CatalogueTea[] }) {
       await updateDrink(createClient(), drink.id, parsed.data);
       toast.success(`${drink.name} saved.`);
       router.refresh();
+      onSaved?.();
     } catch (error) {
       toast.error(errorMessage(error));
     } finally {
@@ -86,9 +96,9 @@ function Editor({ drink, teas }: { drink: AdminDrink; teas: CatalogueTea[] }) {
   return (
     <form onSubmit={submit} className="max-w-xl space-y-4" aria-label="Edit drink">
       <div className="space-y-2">
-        <Label htmlFor="drink-name">Name</Label>
+        <Label htmlFor={`${id}-name`}>Name</Label>
         <Input
-          id="drink-name"
+          id={`${id}-name`}
           className="h-11"
           value={v.name}
           onChange={(e) => set('name', e.target.value)}
@@ -96,9 +106,9 @@ function Editor({ drink, teas }: { drink: AdminDrink; teas: CatalogueTea[] }) {
       </div>
       <div className="grid grid-cols-3 gap-3">
         <div className="space-y-2">
-          <Label htmlFor="drink-base">Base</Label>
+          <Label htmlFor={`${id}-base`}>Base</Label>
           <select
-            id="drink-base"
+            id={`${id}-base`}
             className={selectClass}
             value={v.base}
             onChange={(e) => set('base', e.target.value as Draft['base'])}
@@ -108,24 +118,23 @@ function Editor({ drink, teas }: { drink: AdminDrink; teas: CatalogueTea[] }) {
           </select>
         </div>
         <div className="space-y-2">
-          <Label htmlFor="drink-style">Style</Label>
+          <Label htmlFor={`${id}-style`}>Style</Label>
           <select
-            id="drink-style"
+            id={`${id}-style`}
             className={selectClass}
             value={v.style}
             onChange={(e) => set('style', e.target.value as Draft['style'])}
           >
             <option value="latte">Latte</option>
             <option value="straight">Straight</option>
-            <option value="iced_latte">Iced latte</option>
             <option value="float">Float</option>
             <option value="other">Other</option>
           </select>
         </div>
         <div className="space-y-2">
-          <Label htmlFor="drink-serving">Serving</Label>
+          <Label htmlFor={`${id}-serving`}>Serving</Label>
           <select
-            id="drink-serving"
+            id={`${id}-serving`}
             className={selectClass}
             value={v.serving}
             onChange={(e) => set('serving', e.target.value as Draft['serving'])}
@@ -137,9 +146,9 @@ function Editor({ drink, teas }: { drink: AdminDrink; teas: CatalogueTea[] }) {
         </div>
       </div>
       <div className="space-y-2">
-        <Label htmlFor="drink-price">Price</Label>
+        <Label htmlFor={`${id}-price`}>Price</Label>
         <Input
-          id="drink-price"
+          id={`${id}-price`}
           className="h-11"
           inputMode="decimal"
           value={v.price}
@@ -147,27 +156,27 @@ function Editor({ drink, teas }: { drink: AdminDrink; teas: CatalogueTea[] }) {
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="drink-photo-url">Photo link (https)</Label>
+        <Label htmlFor={`${id}-photo-url`}>Photo link (https)</Label>
         <Input
-          id="drink-photo-url"
+          id={`${id}-photo-url`}
           className="h-11"
           value={v.photo_url}
           onChange={(e) => set('photo_url', e.target.value)}
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="drink-photo-credit">Photo credit</Label>
+        <Label htmlFor={`${id}-photo-credit`}>Photo credit</Label>
         <Input
-          id="drink-photo-credit"
+          id={`${id}-photo-credit`}
           className="h-11"
           value={v.photo_credit}
           onChange={(e) => set('photo_credit', e.target.value)}
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="drink-tea">Tea it is made with</Label>
+        <Label htmlFor={`${id}-tea`}>Tea it is made with</Label>
         <select
-          id="drink-tea"
+          id={`${id}-tea`}
           className={selectClass}
           value={v.tea_product_id}
           onChange={(e) => set('tea_product_id', e.target.value)}
@@ -187,7 +196,15 @@ function Editor({ drink, teas }: { drink: AdminDrink; teas: CatalogueTea[] }) {
   );
 }
 
-export function DrinkEditForm({ drinks, teas }: { drinks: AdminDrink[]; teas: CatalogueTea[] }) {
+export function DrinkEditForm({
+  drinks,
+  teas,
+  siteUrl,
+}: {
+  drinks: AdminDrink[];
+  teas: CatalogueTea[];
+  siteUrl: string;
+}) {
   const [id, setId] = useState('');
   const drink = drinks.find((d) => d.id === id);
   return (
@@ -211,7 +228,21 @@ export function DrinkEditForm({ drinks, teas }: { drinks: AdminDrink[]; teas: Ca
           ))}
         </select>
       </div>
-      {drink && <Editor key={drink.id} drink={drink} teas={teas} />}
+      {drink && (
+        <>
+          {drink.cafeStatus === 'approved' ? (
+            <ShareLinks
+              page={drinkPage(drink.name, drink.cafeSlug, drink.slug)}
+              siteUrl={siteUrl}
+            />
+          ) : (
+            <p className="text-muted-foreground text-sm">
+              Its café is not listed, so this drink has no page.
+            </p>
+          )}
+          <DrinkEditor key={drink.id} drink={drink} teas={teas} />
+        </>
+      )}
     </section>
   );
 }

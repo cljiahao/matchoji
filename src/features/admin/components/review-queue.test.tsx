@@ -29,7 +29,7 @@ const catalogue = [{ id: 'keep', name: 'Sayaka', brand: 'Ippodo', category: 'mat
 function setup(results: Parameters<typeof createFakeSupabase>[0]) {
   const fake = createFakeSupabase(results);
   supabase.current = fake.client;
-  renderWithQuery(<ReviewQueueList teas={[tea]} shops={[]} catalogue={catalogue} />);
+  renderWithQuery(<ReviewQueueList teas={[tea]} shops={[]} catalogue={catalogue} showShops />);
   return fake;
 }
 
@@ -89,6 +89,7 @@ describe('ReviewQueueList', () => {
     supabase.current = fake.client;
     renderWithQuery(
       <ReviewQueueList
+        showShops
         teas={[]}
         shops={[
           {
@@ -115,5 +116,13 @@ describe('ReviewQueueList', () => {
 
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Leaf can now list teas.'));
     expect(fake.calls[0].args).toEqual([{ vendor: 'v1', decision: 'approved', note: undefined }]);
+  });
+
+  it('leaves shop applications out while the marketplace is parked', () => {
+    supabase.current = createFakeSupabase({}).client;
+    renderWithQuery(
+      <ReviewQueueList teas={[]} shops={[]} catalogue={catalogue} showShops={false} />
+    );
+    expect(screen.queryByText(/Shop applications/)).not.toBeInTheDocument();
   });
 });

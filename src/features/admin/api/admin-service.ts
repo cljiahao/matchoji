@@ -3,6 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/integrations/supabase/database.types';
 import { selectIn } from '@/integrations/supabase/select-in';
 
+import { cafePage, drinkPage } from '../lib/pages';
 import {
   cafeFieldsSchema,
   decisionSchema,
@@ -18,6 +19,7 @@ import type {
   AdminDrink,
   AdminProfile,
   CatalogueTea,
+  PublishedPage,
   ReviewDecision,
   ReviewQueue,
 } from '../types';
@@ -292,13 +294,14 @@ export async function resolveReport(
 // review note from every client, and those views add the adder's name for admins only.
 
 const CAFE_COLUMNS =
-  'id, name, city_slug, area, address, lat, lng, instagram_handle, website_url, status, created_at, adder_name';
+  'id, slug, name, city_slug, area, address, lat, lng, instagram_handle, website_url, status, created_at, adder_name';
 const DRINK_COLUMNS =
-  'id, cafe_id, name, base, style, serving, price, photo_url, photo_credit, tea_product_id, status, created_at, adder_name';
+  'id, cafe_id, slug, name, base, style, serving, price, currency, photo_url, photo_credit, tea_product_id, status, created_at, adder_name';
 
 type CafeRow = Pick<
   Database['public']['Views']['admin_cafes']['Row'],
   | 'id'
+  | 'slug'
   | 'name'
   | 'city_slug'
   | 'area'
@@ -314,6 +317,7 @@ type CafeRow = Pick<
 
 const toCafe = (r: CafeRow): AdminCafe => ({
   id: r.id,
+  slug: r.slug,
   name: r.name,
   citySlug: r.city_slug,
   area: r.area,
@@ -376,20 +380,24 @@ async function listDrinks(
   }
   if (data.length === 0) return [];
   const cafes = await selectIn([...new Set(data.map((d) => d.cafe_id))], (ids) =>
-    supabase.from('admin_cafes').select('id, name').in('id', ids)
+    supabase.from('admin_cafes').select('id, name, slug, status').in('id', ids)
   );
   // The drinks were found, so a failing café lookup is a real fault, not an empty list.
   if (cafes.error) throw cafes.error;
-  const cafeName = new Map(cafes.data.map((c) => [c.id, c.name]));
+  const cafeById = new Map(cafes.data.map((c) => [c.id, c]));
   return data.map((r) => ({
     id: r.id,
     cafeId: r.cafe_id,
-    cafeName: cafeName.get(r.cafe_id) ?? 'Unknown café',
+    cafeName: cafeById.get(r.cafe_id)?.name ?? 'Unknown café',
+    cafeSlug: cafeById.get(r.cafe_id)?.slug ?? '',
+    cafeStatus: cafeById.get(r.cafe_id)?.status ?? 'rejected',
+    slug: r.slug,
     name: r.name,
     base: r.base,
     style: r.style,
     serving: r.serving,
     price: r.price,
+    currency: r.currency,
     photoUrl: r.photo_url,
     photoCredit: r.photo_credit,
     teaProductId: r.tea_product_id,
@@ -437,6 +445,46 @@ export async function reviewDrink(
     note: noteSchema.parse(note),
   });
   if (error) throw error;
+}
+
+// All or nothing: the café and the drinks listed, which are the ones the admin was shown.
+export async function approveCafeWithDrinks(
+  supabase: Client,
+  id: string,
+  drinkIds: string[]
+): Promise<void> {
+  const { error } = await supabase.rpc('approve_cafe_with_drinks', {
+    cafe: idSchema.parse(id),
+    drink_ids: drinkIds.map((drink) => idSchema.parse(drink)),
+  });
+  if (error) throw error;
+}
+
+// Read after approval rather than taken from the queue: a rename while pending moves the slug,
+// and the link is about to be posted.
+export async function listPublishedPages(
+  supabase: Client,
+  { cafeId, drinkIds = [] }: { cafeId?: string; drinkIds?: string[] }
+): Promise<PublishedPage[]> {
+  const drinks = await selectIn(drinkIds, (ids) =>
+    supabase.from('admin_drinks').select('cafe_id, slug, name').in('id', ids)
+  );
+  if (drinks.error) throw drinks.error;
+  const cafeIds = [...new Set([...(cafeId ? [cafeId] : []), ...drinks.data.map((d) => d.cafe_id)])];
+  const cafes = await selectIn(cafeIds, (ids) =>
+    supabase.from('admin_cafes').select('id, slug, name, status').in('id', ids)
+  );
+  if (cafes.error) throw cafes.error;
+  // A café that is not listed has no page, and neither do its drinks.
+  const listed = new Map(cafes.data.filter((c) => c.status === 'approved').map((c) => [c.id, c]));
+  const cafe = cafeId ? listed.get(cafeId) : undefined;
+  return [
+    ...(cafe ? [cafePage(cafe.name, cafe.slug)] : []),
+    ...drinks.data.flatMap((d) => {
+      const at = listed.get(d.cafe_id);
+      return at ? [drinkPage(d.name, at.slug, d.slug)] : [];
+    }),
+  ];
 }
 
 // The database refuses a cross-city merge, and a merge that clashes into a non-approved drink.

@@ -8,6 +8,7 @@ export type {
   CatalogueTea,
   PendingShop,
   PendingTea,
+  PublishedPage,
   ReviewDecision,
   ReviewQueue,
 } from './types';

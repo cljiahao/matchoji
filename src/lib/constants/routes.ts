@@ -13,6 +13,7 @@ export const PAGE_ROUTES = {
   LEARN: '/learn',
   SELL: '/sell',
   ACCOUNT: '/account',
+  ADMIN: '/admin',
 } as const;
 
 export const API_ROUTES = {

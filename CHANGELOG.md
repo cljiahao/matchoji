@@ -11,6 +11,14 @@ All notable changes to this project are documented here. Format follows
 - The scheduled E2E smoke test passes against the live site again. `/regions` accepts the map and the list together, `/cafes` and `/tasters` look only inside `#main-content` (React's hidden streaming copy of a Suspense boundary matched too and tripped strict mode), the old tea-list link test allows the one expected 404 console line through a new `allowedProblems` fixture option, and the sitemap check no longer expects `/cafes`, which stays out of the sitemap until a café exists.
 - Vercel functions now run in Singapore (`sin1`, set in the new `vercel.json`) instead of the default US East, so server renders sit next to Supabase and close to readers in Singapore and Johor Bahru. No code or migration change.
 
+### Fixed
+
+- Adding cafés as admin. Needs migration `20261113000000_admin_seeding.sql`, which the owner must apply in the Supabase SQL editor **before** this version is deployed. The account menu links admins to `/admin` with the number of cafés and drinks waiting. `/admin` opens on cafés and drinks, with waiting drinks grouped under their café; seller applications are hidden while the marketplace is parked.
+- A waiting café can be approved together with its waiting drinks, all or nothing, and rejecting it rejects them too, with the reason sent to each submitter. Every submitted field is shown and editable before approval (a waiting café's city included); a waiting café or drink's address follows a rename and is fixed once approved. Approved pages have View page and Copy link.
+- The café editor fills latitude and longitude from a pasted full Google Maps link or "lat, lng".
+- A rejected café's notification no longer links to a missing page, and a rejected drink's links to its café.
+- "Iced latte" is no longer a drink style, since Served already says iced: existing ones become iced lattes, and `/top/<city>-<base>-iced-latte` redirects to the latte list.
+
 ### Security
 
 - Cleared the remaining Dependabot alerts on transitive packages, all by raising `overrides` in `pnpm-workspace.yaml`: `glob` (GHSA-qxr8-q827-836c, GHSA-c6wh-w8c3-cv3g, moderate; floor 14.0.6, lockfile now 14.0.9), `cross-spawn` (GHSA-ghv9-86vm-4v8m critical, GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f high; Windows-only, via eslint; floor 7.1.1, lockfile now 7.1.2) and `postcss-selector-parser` (GHSA-67xj-gfww-g738, moderate; floor 7.1.8, lockfile now 7.2.1, which no longer pulls in `cssesc`). No code change.

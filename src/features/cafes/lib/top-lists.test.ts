@@ -5,6 +5,7 @@ import {
   drinkListSlug,
   drinkListTitle,
   parseDrinkListSlug,
+  retiredDrinkListKey,
   topDrinksHref,
   topTeasHref,
 } from './top-lists';
@@ -14,13 +15,13 @@ describe('drink top lists', () => {
     expect(drinkListSlug({ city: 'singapore', base: 'hojicha', style: 'latte' })).toBe(
       'singapore-hojicha-latte'
     );
-    expect(drinkListSlug({ city: 'johor-bahru', base: 'matcha', style: 'iced_latte' })).toBe(
-      'johor-bahru-matcha-iced-latte'
+    expect(drinkListSlug({ city: 'johor-bahru', base: 'matcha', style: 'float' })).toBe(
+      'johor-bahru-matcha-float'
     );
   });
 
   it('offers every city × base × style but not "other"', () => {
-    expect(ALL_DRINK_LISTS).toHaveLength(16);
+    expect(ALL_DRINK_LISTS).toHaveLength(12);
     expect(ALL_DRINK_LISTS.some((k) => k.style === 'other')).toBe(false);
   });
 
@@ -32,6 +33,17 @@ describe('drink top lists', () => {
     });
     expect(parseDrinkListSlug('matcha')).toBeUndefined();
     expect(parseDrinkListSlug('singapore-matcha-other')).toBeUndefined();
+  });
+
+  it('sends a retired iced latte address to the latte list only', () => {
+    expect(retiredDrinkListKey('johor-bahru-matcha-iced-latte')).toEqual({
+      city: 'johor-bahru',
+      base: 'matcha',
+      style: 'latte',
+    });
+    expect(parseDrinkListSlug('johor-bahru-matcha-iced-latte')).toBeUndefined();
+    expect(retiredDrinkListKey('singapore-matcha-latte')).toBeUndefined();
+    expect(retiredDrinkListKey('tokyo-matcha-iced-latte')).toBeUndefined();
   });
 
   it('titles lists in plain words', () => {
