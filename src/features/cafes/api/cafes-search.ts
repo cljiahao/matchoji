@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import type { Database } from '@/integrations/supabase/database.types';
 import { isMissingTable } from '@/integrations/supabase/missing-table';
+import { mergeSpellings, spellingVariants } from '@/lib/utils/tea-spelling';
 
 import { CitySlugSchema, DEFAULT_CITY } from '../lib/city';
 import type { Cafe, CitySlug, Drink, FlowDrink } from '../types';
@@ -14,9 +15,10 @@ const LIMIT = 8;
 
 const searchTermSchema = z.string().trim().max(80);
 
-// % and _ are ilike wildcards and , ( ) are PostgREST filter syntax; none belongs in a name search.
+// % and _ are ilike wildcards, PostgREST reads * as %, and , ( ) are its filter syntax; none
+// belongs in a name search.
 function likePattern(query: string): string {
-  return `%${query.replace(/[%_\\,()]/g, ' ').trim()}%`;
+  return `%${query.replace(/[%_*\\,()]/g, ' ').trim()}%`;
 }
 
 // Approved cafés plus the searcher's own pending ones (RLS hides everyone else's), so a person
@@ -30,25 +32,32 @@ export async function searchCafes(
   const query = searchTermSchema.parse(rawQuery);
   if (!query) return [];
   const chosen = CitySlugSchema.parse(city);
-  const matching = () =>
+  const matching = (term: string) =>
     supabase
       .from('cafes')
       .select(CAFE_COLUMNS)
-      .ilike('name', likePattern(query))
+      .ilike('name', likePattern(term))
       .in('status', ['approved', 'pending'])
       .is('merged_into', null)
       .order('name')
       .limit(LIMIT);
+  const terms = spellingVariants(query);
+  const inCity = async (narrow: (term: string) => ReturnType<typeof matching>) => {
+    const lists = await Promise.all(
+      terms.map(async (term) => {
+        const { data, error } = await narrow(term);
+        if (!error) return data;
+        if (isMissingTable(error)) return [];
+        throw error;
+      })
+    );
+    return mergeSpellings(lists, (row) => row.id, LIMIT);
+  };
   const results = await Promise.all([
-    matching().eq('city_slug', chosen),
-    matching().neq('city_slug', chosen),
+    inCity((term) => matching(term).eq('city_slug', chosen)),
+    inCity((term) => matching(term).neq('city_slug', chosen)),
   ]);
-  const rows = results.flatMap(({ data, error }) => {
-    if (!error) return data;
-    if (isMissingTable(error)) return [];
-    throw error;
-  });
-  return rows.slice(0, LIMIT).map(toCafe);
+  return results.flat().slice(0, LIMIT).map(toCafe);
 }
 
 // A café's drinks, narrowed by what has been typed so far. An empty query lists the first few.
@@ -58,19 +67,22 @@ export async function searchDrinks(
   rawQuery: string
 ): Promise<Drink[]> {
   const query = searchTermSchema.parse(rawQuery);
-  let request = supabase
-    .from('drinks')
-    .select(DRINK_COLUMNS)
-    .eq('cafe_id', cafeId)
-    .in('status', ['approved', 'pending'])
-    .is('merged_into', null);
-  if (query) request = request.ilike('name', likePattern(query));
-  const { data, error } = await request.order('name').limit(LIMIT);
-  if (error) {
-    if (isMissingTable(error)) return [];
-    throw error;
-  }
-  return data.map(toDrink);
+  const lists = await Promise.all(
+    spellingVariants(query).map(async (term) => {
+      let request = supabase
+        .from('drinks')
+        .select(DRINK_COLUMNS)
+        .eq('cafe_id', cafeId)
+        .in('status', ['approved', 'pending'])
+        .is('merged_into', null);
+      if (term) request = request.ilike('name', likePattern(term));
+      const { data, error } = await request.order('name').limit(LIMIT);
+      if (!error) return data;
+      if (isMissingTable(error)) return [];
+      throw error;
+    })
+  );
+  return mergeSpellings(lists, (row) => row.id, LIMIT).map(toDrink);
 }
 
 // Whether the signed-in person holds the trusted-taster badge. It decides which fields the

@@ -9,6 +9,8 @@ Small cross-cutting helpers: the `cn()` class-name merger, request-origin resolu
 
 - `index.ts`
 - `request-origin.ts`
+- `tea-spelling.test.ts`
+- `tea-spelling.ts`: hojicha, houjicha and hōjicha are one word to every name search
 - `with-logging.ts`
 
 ## Parent

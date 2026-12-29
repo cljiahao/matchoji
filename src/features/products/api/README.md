@@ -4,7 +4,7 @@
 
 Supabase reads (server-safe, take a client instance) and the one client-side mutation for
 creating a product. `listProducts` reads the first `shown` (12 by default) of `catalogue_teas` (approved teas with region, rating,
-weighted score and scarcity rank), applying search, tea, region, grade and minimum rating as
+weighted score and scarcity rank), applying search (any spelling of hojicha finds the others), tea, region, grade and minimum rating as
 SQL filters and each sort as an ORDER BY ("Top rated" by weighted score with a 3-rating
 floor); it returns those teas and the total, plus each rated tea's two most-noticed notes.
 `listGradeOptions` lists the grades among the other matches, grouped by category (matcha first). `searchProducts` calls the
@@ -41,6 +41,7 @@ fake Supabase client (`test/support/fake-supabase.ts`).
 - `products-service.test.ts`
 - `products-service.ts`
 - `search-filter.test.ts`
+- `search-spelling.test.ts`
 - `search-filter.ts`
 
 ## Parent
