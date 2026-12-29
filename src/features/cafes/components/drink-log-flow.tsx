@@ -146,18 +146,15 @@ export default function DrinkLogFlow(props: DrinkLogFlowProps) {
     promptSignIn({ reason, nextPath: logReturnPath(window.location, intent) });
   }
 
+  // The add buttons wait for the session, so these always know which way to go.
   function addCafe() {
     if (session) setStep('add-cafe');
-    else if (!sessionLoading) {
-      signIn({ log: 'add-cafe', logName: cafeQuery.trim() }, 'Sign in to add a café.');
-    }
+    else signIn({ log: 'add-cafe', logName: cafeQuery.trim() }, 'Sign in to add a café.');
   }
 
   function addDrink() {
     if (session) setStep('add-drink');
-    else if (!sessionLoading) {
-      signIn({ log: 'drink', logCafe: cafe?.slug }, 'Sign in to add a drink.');
-    }
+    else signIn({ log: 'drink', logCafe: cafe?.slug }, 'Sign in to add a drink.');
   }
 
   function pickDrink(picked: Drink) {
@@ -214,7 +211,7 @@ export default function DrinkLogFlow(props: DrinkLogFlowProps) {
           }))}
           isSearching={cafes.isSearching}
           isError={cafes.isError}
-          searchable={cafeQuery.trim().length >= 2}
+          searchable={cafeQuery.trim().length >= 2 && !sessionLoading}
           onSelect={(id) => {
             const picked = cafes.data?.find((c) => c.id === id);
             if (picked) pickCafe(picked);
@@ -257,7 +254,7 @@ export default function DrinkLogFlow(props: DrinkLogFlowProps) {
           }))}
           isSearching={drinks.isSearching}
           isError={drinks.isError}
-          searchable
+          searchable={!sessionLoading}
           onSelect={(id) => {
             const picked = drinks.data?.find((d) => d.id === id);
             if (picked) pickDrink(picked);
@@ -332,10 +329,13 @@ export default function DrinkLogFlow(props: DrinkLogFlowProps) {
               See the drink
             </Link>
           </Button>
-          <ShareDrinkButton
-            path={drinkHref(cafe.slug, target.slug)}
-            title={`${target.name} at ${cafe.name}`}
-          />
+          {/* Only its adder can open a page still being checked, so there is no link to give. */}
+          {!note && (
+            <ShareDrinkButton
+              path={drinkHref(cafe.slug, target.slug)}
+              title={`${target.name} at ${cafe.name}`}
+            />
+          )}
           <Button
             type="button"
             variant="outline"

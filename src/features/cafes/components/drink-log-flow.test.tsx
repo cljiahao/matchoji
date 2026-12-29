@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -454,5 +454,60 @@ describe('DrinkLogFlow', () => {
 
     expect(await screen.findByText('Link copied')).toHaveAttribute('role', 'status');
     expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/cafes/kissa/hojicha-latte`);
+  });
+
+  it.each([
+    ['café', { initialCafe: { ...CAFE, status: 'pending' as const } }, 'approved'],
+    ['drink', { initialCafe: CAFE }, 'pending'],
+  ])('offers no share link while the %s is being checked', async (_kind, props, status) => {
+    setup(
+      {
+        drinks: { data: [{ ...DRINK_ROW, status }], error: null },
+        reviews: { data: null, error: null },
+      },
+      props
+    );
+
+    await userEvent.click(await screen.findByRole('option', { name: /Hojicha latte/ }));
+    await rate();
+
+    expect(await screen.findByRole('link', { name: 'See the drink' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Share' })).not.toBeInTheDocument();
+  });
+
+  it('offers a share link for an approved drink at an approved café', async () => {
+    setup(
+      {
+        drinks: { data: [{ ...DRINK_ROW, status: 'approved' }], error: null },
+        reviews: { data: null, error: null },
+      },
+      { initialCafe: CAFE }
+    );
+
+    await userEvent.click(await screen.findByRole('option', { name: /Hojicha latte/ }));
+    await rate();
+
+    expect(await screen.findByRole('button', { name: 'Share' })).toBeInTheDocument();
+  });
+
+  it.each([
+    ['AbortError', 0],
+    ['NotAllowedError', 1],
+  ])('after a share that fails with %s, copies the link %i times', async (name, copies) => {
+    const share = vi.fn().mockRejectedValue(new DOMException('no', name));
+    Object.defineProperty(navigator, 'share', { value: share, configurable: true });
+    setup({ reviews: { data: null, error: null } }, { initialDrink: DRINK });
+
+    await rate();
+    const button = await screen.findByRole('button', { name: 'Share' });
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    await act(async () => {
+      fireEvent.click(button);
+    });
+
+    expect(writeText).toHaveBeenCalledTimes(copies);
+    expect(screen.queryAllByText('Link copied')).toHaveLength(copies);
+    Reflect.deleteProperty(navigator, 'share');
   });
 });

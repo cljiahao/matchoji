@@ -11,8 +11,8 @@ interface ShareDrinkButtonProps {
   title: string;
 }
 
-// The device's share sheet where the browser has one; otherwise the link is copied, and the
-// status line, mounted from the start so screen readers hear it, says how that went.
+// The device's share sheet where the browser has one that works; otherwise the link is copied,
+// and the status line, mounted from the start so screen readers hear it, says how that went.
 export function ShareDrinkButton({ path, title }: ShareDrinkButtonProps) {
   const [message, setMessage] = useState('');
 
@@ -21,10 +21,11 @@ export function ShareDrinkButton({ path, title }: ShareDrinkButtonProps) {
     if (typeof navigator.share === 'function') {
       try {
         await navigator.share({ title, url });
-      } catch {
-        // Dismissing the sheet rejects with AbortError; there is nothing to recover.
+        return;
+      } catch (error) {
+        // Dismissing the sheet is a choice; any other failure falls back to copying.
+        if ((error as { name?: string } | null)?.name === 'AbortError') return;
       }
-      return;
     }
     try {
       await navigator.clipboard.writeText(url);

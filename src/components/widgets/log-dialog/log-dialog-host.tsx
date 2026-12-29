@@ -33,10 +33,11 @@ function LogFlow({ initial, onClose }: { initial?: LogStart; onClose: () => void
   const { session, isLoading } = useSession();
   const promptSignIn = useSignInPrompt();
 
-  // A tea tasting needs an account from its first step.
+  // A tea tasting needs an account from its first step. The link waits for the session, so a
+  // click is never dropped.
   function brewAtHome() {
     if (session) setBrewedAtHome(true);
-    else if (!isLoading) {
+    else {
       promptSignIn({
         reason: 'Sign in to rate what you try.',
         nextPath: logReturnPath(window.location, { log: 'tea' }),
@@ -55,7 +56,7 @@ function LogFlow({ initial, onClose }: { initial?: LogStart; onClose: () => void
       initialCafe={initial && 'cafe' in initial ? initial.cafe : undefined}
       startAtAddCafe={initial !== undefined && 'addCafe' in initial}
       initialCafeName={initial && 'addCafe' in initial ? initial.name : undefined}
-      onBrewedAtHome={initial ? undefined : brewAtHome}
+      onBrewedAtHome={initial || isLoading ? undefined : brewAtHome}
       onDone={onClose}
     />
   );
