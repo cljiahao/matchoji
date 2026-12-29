@@ -8,6 +8,10 @@ with the most teas come first, or the scarcest first with `?sort=scarce`; each c
 Explore filtered to that region. Rendered per request, since counts are live, from `listRegionSummaries`. The intro links down to
 `#supply` (`supply-section.tsx`): the official harvest figures behind the levels, with national tiles, a card per prefecture, a full table and the sources, from `getSupplyOverview`. The old `/regions/supply` redirects to that section (`next.config.ts`). The tea section links sit above the heading.
 
+The page is streamed, so a browser can give up on `#supply` before the section is in the
+document. `AnchoredSection` (`anchored-section.tsx`) scrolls to it once it has mounted, without
+animation, only while the page is still at the top and never on reload or back.
+
 Titled "Tea regions". Its `loading.tsx` skeleton is announced as a busy `status`.
 
 The sort pills keep a 44px minimum height on phones.
@@ -20,6 +24,8 @@ The page imports `TeaMap` from its own folder, not the widgets barrel, so Leafle
 
 ## Contents
 
+- `anchored-section.test.tsx`
+- `anchored-section.tsx`
 - `loading.tsx`
 - `page.test.tsx`
 - `page.tsx`

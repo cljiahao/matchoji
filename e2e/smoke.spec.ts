@@ -98,6 +98,36 @@ test.describe('public pages', () => {
     expect(box!.y).toBeGreaterThanOrEqual(header!.y + header!.height);
   });
 
+  // The page is streamed, so the browser can finish loading at a moment when the section is not
+  // in the document yet, and it then stops looking for the anchor. Withholding the id until after
+  // load makes that moment certain instead of a matter of timing.
+  for (const path of ['/regions/supply', '/regions#supply']) {
+    test(`${path} lands on the figures when they arrive late`, async ({ page }) => {
+      await page.addInitScript(() => {
+        const held: Element[] = [];
+        const observer = new MutationObserver(() => {
+          const section = document.getElementById('supply');
+          if (!section) return;
+          section.removeAttribute('id');
+          held.push(section);
+        });
+        observer.observe(document, { childList: true, subtree: true });
+        addEventListener('load', () =>
+          setTimeout(() => {
+            observer.disconnect();
+            for (const section of held) section.id = 'supply';
+            document.documentElement.dataset.anchorHeld = String(held.length);
+          }, 500)
+        );
+      });
+      await page.goto(path);
+      await expect(page.locator('html')).toHaveAttribute('data-anchor-held', /^[1-9]/);
+      await expect(
+        page.getByRole('heading', { level: 2, name: 'Tea supply in numbers' })
+      ).toBeInViewport();
+    });
+  }
+
   test('the tea pages share one row of section links', async ({ page }) => {
     await page.goto('/learn');
     const nav = page.getByRole('navigation', { name: 'Tea sections' });
