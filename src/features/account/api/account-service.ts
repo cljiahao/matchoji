@@ -82,6 +82,7 @@ export async function exportMyData(supabase: Client, userId: string) {
     teas,
     cafes,
     drinks,
+    savedDrinks,
   ] = await Promise.all([
     supabase
       .from('profiles')
@@ -113,6 +114,7 @@ export async function exportMyData(supabase: Client, userId: string) {
     // rows, with those fields, come from these views.
     supabase.from('my_cafes').select('*').eq('added_by', userId),
     supabase.from('my_drinks').select('*').eq('added_by', userId),
+    supabase.from('drink_wishlist').select('*').eq('user_id', userId),
   ]);
   for (const result of [
     profile,
@@ -131,8 +133,8 @@ export async function exportMyData(supabase: Client, userId: string) {
     teas,
   ])
     if (result.error) throw result.error;
-  // Until the café migration is applied there is nothing of theirs to export.
-  for (const result of [cafes, drinks])
+  // Until the café and saved-drink migrations are applied there is nothing of theirs to export.
+  for (const result of [cafes, drinks, savedDrinks])
     if (result.error && !isMissingTable(result.error)) throw result.error;
   return {
     exportedAt: new Date().toISOString(),
@@ -152,6 +154,7 @@ export async function exportMyData(supabase: Client, userId: string) {
     teasAdded: teas.data,
     cafesAdded: cafes.data ?? [],
     drinksAdded: drinks.data ?? [],
+    drinksWantToTry: savedDrinks.data ?? [],
   };
 }
 
