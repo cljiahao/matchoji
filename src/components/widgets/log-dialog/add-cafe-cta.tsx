@@ -4,6 +4,7 @@ import { Plus } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { SignInButton, useSession } from '@/features/auth';
+import { logReturnPath } from '@/features/cafes';
 
 import { LogDialog } from './log-dialog';
 
@@ -12,7 +13,14 @@ import { LogDialog } from './log-dialog';
 export function AddCafeCta() {
   const { session, isLoading } = useSession();
 
-  if (!isLoading && !session) return <SignInButton label="Sign in to add a café" />;
+  if (!isLoading && !session) {
+    return (
+      <SignInButton
+        label="Sign in to add a café"
+        nextPath={() => logReturnPath(window.location, { log: 'add-cafe' })}
+      />
+    );
+  }
 
   return (
     <LogDialog

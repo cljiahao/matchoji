@@ -50,6 +50,22 @@ const DRINK_ROW = {
   status: 'pending',
 };
 
+const DRINK = {
+  id: 'd1',
+  cafeId: CAFE_ID,
+  slug: 'hojicha-latte',
+  name: 'Hojicha latte',
+  base: 'hojicha' as const,
+  status: 'approved' as const,
+  cafe: { slug: 'kissa', name: 'Kissa', area: null, citySlug: 'singapore' },
+};
+const CAFE = { id: CAFE_ID, slug: 'kissa', name: 'Kissa', status: 'approved' as const };
+
+async function rate() {
+  await userEvent.click(await screen.findByRole('radio', { name: '5 stars' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Save rating' }));
+}
+
 function setup(
   results: NonNullable<Parameters<typeof createFakeBrowserClient>[0]>['results'],
   props: Partial<Parameters<typeof DrinkLogFlow>[0]> = {}
@@ -82,17 +98,14 @@ beforeEach(() => {
 });
 
 describe('DrinkLogFlow', () => {
-  it('lets user add a new café then a drink then rate', async () => {
-    const { calls, onDone } = setup({
+  it('lets user add a new café and carries on to its drinks', async () => {
+    const { calls } = setup({
       cafes: [
+        { data: [], error: null },
         { data: [], error: null },
         { data: CAFE_ROW, error: null },
       ],
-      drinks: [
-        { data: [], error: null },
-        { data: DRINK_ROW, error: null },
-      ],
-      reviews: { data: null, error: null },
+      drinks: { data: [], error: null },
     });
 
     await userEvent.click(await screen.findByRole('combobox', { name: 'Search cafés' }));
@@ -110,6 +123,24 @@ describe('DrinkLogFlow', () => {
         city_slug: 'singapore',
       })
     );
+
+    expect(await screen.findByRole('button', { name: 'Add a drink' })).toBeInTheDocument();
+  });
+
+  it('lets user add a new drink then rate it', async () => {
+    const { calls, onDone } = setup(
+      {
+        // The menu is read twice before the insert: once signed out, again once the session loads.
+        drinks: [
+          { data: [], error: null },
+          { data: [], error: null },
+          { data: DRINK_ROW, error: null },
+        ],
+        reviews: { data: null, error: null },
+      },
+      { initialCafe: { ...CAFE, status: 'pending' } }
+    );
+    const dialog = screen.getByRole('dialog');
 
     await userEvent.click(await screen.findByRole('button', { name: 'Add a drink' }));
     await userEvent.type(within(dialog).getByLabelText('Drink name'), 'Hojicha latte');
@@ -131,7 +162,8 @@ describe('DrinkLogFlow', () => {
     await userEvent.click(await screen.findByRole('radio', { name: '5 stars' }));
     await userEvent.click(screen.getByRole('button', { name: 'Save rating' }));
 
-    await waitFor(() => expect(onDone).toHaveBeenCalled());
+    expect(await screen.findByRole('heading', { name: 'Rating saved' })).toBeInTheDocument();
+    expect(onDone).not.toHaveBeenCalled();
     const insert = calls.find((c) => c.table === 'reviews' && c.method === 'insert');
     expect(insert?.args[0]).toMatchObject({ drink_id: 'd1', stars: 5 });
     expect(insert?.args[0]).not.toHaveProperty('product_id');
@@ -139,7 +171,10 @@ describe('DrinkLogFlow', () => {
 
   it('picks an existing café and drink, marking pending ones', async () => {
     setup({
-      cafes: { data: [CAFE_ROW], error: null },
+      cafes: [
+        { data: [CAFE_ROW], error: null },
+        { data: [], error: null },
+      ],
       drinks: { data: [DRINK_ROW], error: null },
     });
 
@@ -152,7 +187,7 @@ describe('DrinkLogFlow', () => {
   });
 
   it('starts at rating when given a drink', async () => {
-    setup({}, { initialDrink: { id: 'd1', name: 'Hojicha latte', base: 'hojicha' } });
+    setup({}, { initialDrink: DRINK });
 
     expect(await screen.findByRole('heading', { name: 'Rate Hojicha latte' })).toBeInTheDocument();
     expect(screen.queryByRole('combobox', { name: 'Search cafés' })).not.toBeInTheDocument();
@@ -165,7 +200,7 @@ describe('DrinkLogFlow', () => {
     await userEvent.paste('Kissa');
     await userEvent.click(await screen.findByRole('button', { name: 'Add this café' }));
 
-    expect(await screen.findByRole('heading', { name: 'Log a café drink' })).toHaveFocus();
+    expect(await screen.findByRole('heading', { name: 'Log a drink' })).toHaveFocus();
   });
 
   it('offers a retry instead of the community form when the taster lookup fails', async () => {
@@ -176,7 +211,7 @@ describe('DrinkLogFlow', () => {
           { data: null, error: { code: 'x' } },
         ],
       },
-      { initialDrink: { id: 'd1', name: 'Hojicha latte', base: 'hojicha' } }
+      { initialDrink: DRINK }
     );
 
     expect(await screen.findByRole('button', { name: 'Try again' })).toBeInTheDocument();
@@ -186,6 +221,7 @@ describe('DrinkLogFlow', () => {
   it('tells the person when they have too many items waiting for review', async () => {
     setup({
       cafes: [
+        { data: [], error: null },
         { data: [], error: null },
         {
           data: null,
@@ -204,5 +240,110 @@ describe('DrinkLogFlow', () => {
         "You have too many cafés waiting for review. Try again once they're approved."
       )
     );
+  });
+
+  it('starts at the drink step of a given café, and Back changes the café', async () => {
+    setup({ drinks: { data: [DRINK_ROW], error: null } }, { initialCafe: CAFE });
+
+    expect(await screen.findByRole('combobox', { name: 'Search drinks' })).toBeInTheDocument();
+    expect(screen.getByText('What did you have at Kissa?')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+
+    expect(screen.getByRole('combobox', { name: 'Search cafés' })).toBeInTheDocument();
+  });
+
+  it('goes back from rating to change the drink', async () => {
+    setup({ drinks: { data: [DRINK_ROW], error: null } }, { initialDrink: DRINK });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Back' }));
+
+    expect(screen.getByRole('combobox', { name: 'Search drinks' })).toBeInTheDocument();
+  });
+
+  it('offers the tea flow only when the caller has one, as a secondary option', async () => {
+    const onBrewedAtHome = vi.fn();
+    setup({}, { onBrewedAtHome });
+
+    await userEvent.click(await screen.findByRole('button', { name: /brewed at home/i }));
+
+    expect(onBrewedAtHome).toHaveBeenCalled();
+  });
+
+  it('confirms a saved rating with a link to the drink, then logs another at the same café', async () => {
+    const { onDone } = setup(
+      { reviews: { data: null, error: null }, drinks: { data: [], error: null } },
+      { initialDrink: DRINK }
+    );
+
+    await rate();
+
+    expect(await screen.findByRole('heading', { name: 'Rating saved' })).toHaveFocus();
+    const link = screen.getByRole('link', { name: 'View drink' });
+    expect(link).toHaveAttribute('href', '/cafes/kissa/hojicha-latte');
+    expect(screen.queryByText(/approv/i)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Log another here' }));
+    expect(screen.getByRole('combobox', { name: 'Search drinks' })).toBeInTheDocument();
+    expect(screen.getByText('What did you have at Kissa?')).toBeInTheDocument();
+    expect(onDone).not.toHaveBeenCalled();
+  });
+
+  it('closes when the drink link is followed', async () => {
+    const { onDone } = setup({ reviews: { data: null, error: null } }, { initialDrink: DRINK });
+
+    await rate();
+    await userEvent.click(await screen.findByRole('link', { name: 'View drink' }));
+
+    expect(onDone).toHaveBeenCalled();
+  });
+
+  it.each([
+    [
+      'drink',
+      { initialDrink: { ...DRINK, status: 'pending' as const } },
+      /drink is still awaiting/,
+    ],
+  ])('says the %s still awaits approval', async (_kind, props, note) => {
+    setup({ reviews: { data: null, error: null } }, props);
+
+    await rate();
+
+    expect(await screen.findByText(note)).toBeInTheDocument();
+  });
+
+  it('says the café still awaits approval', async () => {
+    setup(
+      {
+        drinks: { data: [{ ...DRINK_ROW, status: 'approved' }], error: null },
+        reviews: { data: null, error: null },
+      },
+      { initialCafe: { ...CAFE, status: 'pending' } }
+    );
+
+    await userEvent.click(await screen.findByRole('option', { name: /Hojicha latte/ }));
+    await rate();
+
+    expect(await screen.findByText(/café is still awaiting/)).toBeInTheDocument();
+  });
+
+  it('cannot go back while the rating is saving', async () => {
+    let finish: (value: { data: null; error: null }) => void = () => {};
+    const saving = new Promise<{ data: null; error: null }>((resolve) => (finish = resolve));
+    setup({ reviews: saving }, { initialDrink: DRINK });
+
+    await rate();
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Back' })).toBeDisabled());
+    finish({ data: null, error: null });
+    expect(await screen.findByRole('heading', { name: 'Rating saved' })).toBeInTheDocument();
+  });
+
+  it('mentions a pending café when rating a pending drink from its own page', async () => {
+    setup(
+      { cafes: { data: CAFE_ROW, error: null }, reviews: { data: null, error: null } },
+      { initialDrink: { ...DRINK, status: 'pending' } }
+    );
+    await rate();
+
+    expect(await screen.findByText(/café and the drink are still awaiting/)).toBeInTheDocument();
   });
 });

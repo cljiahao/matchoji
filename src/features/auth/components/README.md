@@ -6,7 +6,7 @@ Sign-in/sign-out UI for the `auth` feature. `auth-components.test.tsx` covers th
 `useSession` in jsdom.
 
 `SignInDialog` is the "Join Matchoji" moment (Continue with Google); `SignInButton` opens
-it through the sign-in prompt and takes an `outline` variant and a label. `UserMenu` holds
+it through the sign-in prompt and takes an `outline` variant, a label and an optional return path. `UserMenu` holds
 only account actions. Tests run the real hooks against a fake browser Supabase client.
 
 `UserMenu` links to Your account, Your journal, and to Sell on Matchoji only while `MARKETPLACE_ENABLED` is on, above Sign out. For admins it also links to Admin with the number of cafés and drinks waiting, read each time the menu opens; anyone else sees nothing.

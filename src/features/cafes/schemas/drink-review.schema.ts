@@ -7,6 +7,14 @@ import { blankToUndefined, optionalNumber } from './fields';
 
 export const INSTAGRAM_POST_URL = /^https:\/\/www\.instagram\.com\/(p|reel)\/[A-Za-z0-9_-]+\/?$/;
 
+// Instagram's Share button adds tracking parameters, and a copied link may drop "www.". Anything
+// that is not a post or reel link comes back unchanged, for the check above to refuse.
+function cleanPostUrl(value: string): string {
+  const match =
+    /^https:\/\/(?:www\.)?instagram\.com\/(p|reel)\/([A-Za-z0-9_-]+)\/?(?:[?#]\S*)?$/.exec(value);
+  return match ? `https://www.instagram.com/${match[1]}/${match[2]}/` : value;
+}
+
 export const DISCLOSURES = [
   'none',
   'invited',
@@ -73,8 +81,16 @@ export function drinkReviewSchemaFor(opts: {
       .string({ error: 'Add the link to your Instagram post' })
       .trim()
       .min(1, 'Add the link to your Instagram post')
-      .max(300)
-      .regex(INSTAGRAM_POST_URL, 'Use the post or reel link, like https://www.instagram.com/p/…'),
+      .transform(cleanPostUrl)
+      .pipe(
+        z
+          .string()
+          .max(300)
+          .regex(
+            INSTAGRAM_POST_URL,
+            'Use the post or reel link, like https://www.instagram.com/p/…'
+          )
+      ),
     disclosure: z.enum(DISCLOSURES, { error: 'Say whether this was gifted, paid or invited' }),
   });
 }

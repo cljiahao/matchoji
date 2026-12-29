@@ -6,12 +6,15 @@ import { cache } from 'react';
 import { TeaMap } from '@/components/widgets/tea-map';
 import {
   DrinkRow,
+  LogHere,
+  LogHereButton,
   PendingNotice,
   ScorePair,
   SlugSchema,
   cityBySlug,
   drinkHref,
   getCafePage,
+  isMyCafe,
   latestTasterReviews,
 } from '@/features/cafes';
 import { ReviewItem } from '@/features/reviews';
@@ -55,9 +58,17 @@ export default async function CafePage({ params }: CafePageProps) {
   const cityName = cityBySlug(cafe.citySlug)?.name ?? '';
   const tasterReviews = await latestTasterReviews(await createClient(), drinks);
   const listed = cafe.status === 'approved';
+  const mine = !listed && (await isMyCafe(await createClient(), cafe.id));
+  // A pending café takes drinks only from whoever added it.
+  const canLog = listed || mine;
+  const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    cafe.lat !== null && cafe.lng !== null
+      ? `${cafe.lat},${cafe.lng}`
+      : [cafe.name, cafe.address ?? cityName].filter(Boolean).join(', ')
+  )}`;
 
   return (
-    <>
+    <LogHere cafe={{ id: cafe.id, slug: cafe.slug, name: cafe.name, status: cafe.status }}>
       {listed && (
         <script
           type="application/ld+json"
@@ -101,13 +112,21 @@ export default async function CafePage({ params }: CafePageProps) {
         <p className="text-muted-foreground mt-2">
           {[cafe.area, cafe.address].filter(Boolean).join(' · ')}
         </p>
-        <p className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
+        <p className="mt-1 flex flex-wrap gap-x-5 text-sm font-medium">
+          <a
+            href={directions}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center underline underline-offset-4"
+          >
+            Directions
+          </a>
           {cafe.instagramHandle && (
             <a
               href={`https://www.instagram.com/${cafe.instagramHandle}/`}
               target="_blank"
               rel="noopener noreferrer"
-              className="underline underline-offset-4"
+              className="inline-flex min-h-11 items-center underline underline-offset-4"
             >
               @{cafe.instagramHandle}
             </a>
@@ -117,7 +136,7 @@ export default async function CafePage({ params }: CafePageProps) {
               href={cafe.websiteUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="underline underline-offset-4"
+              className="inline-flex min-h-11 items-center underline underline-offset-4"
             >
               Website
             </a>
@@ -127,7 +146,12 @@ export default async function CafePage({ params }: CafePageProps) {
           <ScorePair scores={scores} className="mt-6" />
         ) : (
           <div className="mt-6">
-            <PendingNotice kind="café" />
+            <PendingNotice kind="café" mine={mine} />
+          </div>
+        )}
+        {canLog && (
+          <div className="mt-6">
+            <LogHereButton />
           </div>
         )}
 
@@ -161,9 +185,10 @@ export default async function CafePage({ params }: CafePageProps) {
               ))}
             </ul>
           ) : (
-            <p className="bg-muted text-muted-foreground mt-4 rounded-3xl px-6 py-12 text-center">
-              No drinks listed here yet.
-            </p>
+            <div className="bg-muted mt-4 space-y-4 rounded-3xl px-6 py-12 text-center">
+              <p className="text-muted-foreground">No drinks listed here yet.</p>
+              {canLog && <LogHereButton />}
+            </div>
           )}
         </section>
 
@@ -193,6 +218,6 @@ export default async function CafePage({ params }: CafePageProps) {
           </section>
         )}
       </div>
-    </>
+    </LogHere>
   );
 }

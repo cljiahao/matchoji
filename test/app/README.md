@@ -37,6 +37,8 @@ The page, config and SEO tests cover the shop map's footprint: the footer's `/sh
 
 `seo.test.ts` also expects `/tasters` and `/about/how-we-rate` in the sitemap.
 
+The Explore and journal empty states are checked for their "Log a drink" button.
+
 ## Contents
 
 - `auth-callback.test.ts`

@@ -2,7 +2,7 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const state = vi.hoisted(() => ({ page: { kind: 'missing' } as unknown }));
+const state = vi.hoisted(() => ({ page: { kind: 'missing' } as unknown, mine: false }));
 
 vi.mock('next/navigation', () => ({
   notFound: () => {
@@ -22,6 +22,8 @@ vi.mock('@/features/cafes', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/features/cafes')>()),
   getDrinkPage: async () => state.page,
   listSimilarDrinks: async () => [],
+  isMyDrink: async () => state.mine,
+  RateThisDrink: () => <button>Rate this drink</button>,
 }));
 
 import DrinkPage, { generateMetadata } from './page';
@@ -76,6 +78,7 @@ const params = (slug: string, d: string) => ({ params: Promise.resolve({ slug, d
 
 beforeEach(() => {
   state.page = { kind: 'missing' };
+  state.mine = false;
 });
 
 describe('drink page', () => {
@@ -165,5 +168,27 @@ describe('drink page', () => {
       teaProduct: null,
     };
     expect(await generateMetadata(params('a', 'b'))).toEqual({ title: 'Hojicha Latte' });
+  });
+
+  const pending = {
+    kind: 'found',
+    drink: { ...drink, status: 'pending' },
+    tasterReviews: [],
+    communityReviews: [],
+    teaProduct: null,
+  };
+
+  it('lets whoever added a pending drink rate it', async () => {
+    state.page = pending;
+    state.mine = true;
+    render(await DrinkPage(params('kurasu-bugis', 'hojicha-latte')));
+    expect(screen.getByRole('button', { name: 'Rate this drink' })).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toMatch(/You can rate it now/);
+  });
+
+  it('shows no Rate button on a pending drink to anyone else', async () => {
+    state.page = pending;
+    render(await DrinkPage(params('kurasu-bugis', 'hojicha-latte')));
+    expect(screen.queryByRole('button', { name: 'Rate this drink' })).toBeNull();
   });
 });

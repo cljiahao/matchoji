@@ -12,7 +12,15 @@ export {
   updateDrinkReview,
   type DrinkReviewWrite,
 } from './cafes-mutations';
-export { loadIsTrustedTaster, searchCafes, searchDrinks } from './cafes-search';
+export {
+  findCafeBySlug,
+  findDrinkBySlugs,
+  isMyCafe,
+  isMyDrink,
+  loadIsTrustedTaster,
+  searchCafes,
+  searchDrinks,
+} from './cafes-search';
 export {
   TOP_PAGE_SIZE,
   getCafePage,
@@ -29,3 +37,4 @@ export {
   type TopDrinksOptions,
   type TopDrinksPage,
 } from './cafes-service';
+export { SEARCH_LIMIT, hasSearchableText, searchSite, type SiteSearchResults } from './site-search';

@@ -47,16 +47,20 @@ describe('Navbar', () => {
     expect(screen.queryByRole('button', { name: 'Log a tasting' })).not.toBeInTheDocument();
   });
 
-  // Explore leads with its own search, so the bar's would be a second one.
-  it('hides the search pill on Explore and shows it elsewhere', () => {
-    pathname.current = '/explore';
-    const explore = renderWithQuery(<Navbar />);
+  // Explore and Search lead with their own search, so the bar's would be a second one.
+  it.each(['/explore', '/search'])('hides the search pill on %s', (path) => {
+    pathname.current = path;
+    renderWithQuery(<Navbar />);
     expect(screen.queryByRole('search')).not.toBeInTheDocument();
-    explore.unmount();
+  });
 
+  it('searches cafés, drinks and teas from the pill', () => {
     pathname.current = '/cafes';
     renderWithQuery(<Navbar />);
-    expect(screen.getByRole('search')).toHaveAttribute('action', '/explore');
+    expect(screen.getByRole('search')).toHaveAttribute('action', '/search');
+    const input = screen.getByRole('searchbox', { name: 'Search cafés, drinks and teas' });
+    expect(input).toHaveAttribute('name', 'q');
+    expect(input).toHaveAttribute('placeholder', 'Cafés, drinks, teas');
   });
 
   it('marks the current section', () => {
@@ -76,9 +80,9 @@ describe('Navbar', () => {
     );
   });
 
-  it('labels the phone shortcut by what search covers: teas', () => {
+  it('points the phone shortcut at site search', () => {
     renderWithQuery(<Navbar />);
-    expect(screen.getByRole('link', { name: 'Search teas' })).toHaveAttribute('href', '/explore');
+    expect(screen.getByRole('link', { name: 'Search' })).toHaveAttribute('href', '/search');
     expect(screen.queryByRole('link', { name: 'Explore teas' })).not.toBeInTheDocument();
   });
 

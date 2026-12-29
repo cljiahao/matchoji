@@ -1,10 +1,17 @@
 import Link from 'next/link';
 
+import { cityBySlug } from '../lib/city';
 import { cafeHref } from '../lib/hrefs';
 import type { CafeListing } from '../types';
 import { ScorePair } from './score-pair';
 
-export function CafeCard({ cafe }: { cafe: CafeListing }) {
+interface CafeCardProps {
+  cafe: CafeListing;
+  // Set on lists that span cities, such as search results.
+  showCity?: boolean;
+}
+
+export function CafeCard({ cafe, showCity = false }: CafeCardProps) {
   return (
     <Link
       href={cafeHref(cafe.slug)}
@@ -12,7 +19,11 @@ export function CafeCard({ cafe }: { cafe: CafeListing }) {
     >
       <h3 className="text-lg font-bold tracking-tight">{cafe.name}</h3>
       <p className="text-muted-foreground mt-0.5 text-sm">
-        {[cafe.area, `${cafe.drinkCount} ${cafe.drinkCount === 1 ? 'drink' : 'drinks'}`]
+        {[
+          cafe.area,
+          showCity && cityBySlug(cafe.citySlug)?.name,
+          `${cafe.drinkCount} ${cafe.drinkCount === 1 ? 'drink' : 'drinks'}`,
+        ]
           .filter(Boolean)
           .join(' · ')}
       </p>

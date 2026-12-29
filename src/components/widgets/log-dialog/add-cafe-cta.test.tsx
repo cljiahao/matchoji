@@ -22,15 +22,17 @@ import { SignInPromptProvider } from '@/features/auth';
 import { AddCafeCta } from './add-cafe-cta';
 
 function setup(session: ReturnType<typeof makeSession> | null) {
-  supabase.current = createFakeBrowserClient({
+  const fake = createFakeBrowserClient({
     session,
     results: { cafes: { data: [], error: null } },
-  }).client;
+  });
+  supabase.current = fake.client;
   renderWithQuery(
     <SignInPromptProvider>
       <AddCafeCta />
     </SignInPromptProvider>
   );
+  return fake;
 }
 
 beforeAll(async () => {
@@ -43,7 +45,7 @@ describe('AddCafeCta', () => {
   it('opens the add-café form for a signed-in reader', async () => {
     setup(makeSession());
     await userEvent.click(await screen.findByRole('button', { name: 'Add a café' }));
-    expect(await screen.findByRole('heading', { name: 'Log a café drink' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Log a drink' })).toBeInTheDocument();
     expect(await screen.findByText(/Add the café\./)).toBeInTheDocument();
   });
 
@@ -53,5 +55,14 @@ describe('AddCafeCta', () => {
       await screen.findByRole('button', { name: 'Sign in to add a café' })
     ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Add a café' })).not.toBeInTheDocument();
+  });
+
+  it('brings a signed-out reader back to the add-café form', async () => {
+    const { auth } = setup(null);
+    await userEvent.click(await screen.findByRole('button', { name: 'Sign in to add a café' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Continue with Google' }));
+
+    const callback = new URL(auth.signInWithOAuth.mock.calls[0]![0].options.redirectTo);
+    expect(callback.searchParams.get('next')).toBe('/?log=add-cafe');
   });
 });
