@@ -6,6 +6,7 @@ import { connection } from 'next/server';
 import {
   CITY_COOKIE,
   CitySwitch,
+  RateFromList,
   VerdictCard,
   cityBySlug,
   cityHref,
@@ -13,8 +14,7 @@ import {
   listHomeLattes,
   listLatestTasterDrinkReviews,
   resolveCity,
-  type CitySlug,
-  type DrinkListing,
+  type LocatedDrinkListing,
 } from '@/features/cafes';
 import { listSavedDrinks } from '@/features/journal';
 import { listProducts } from '@/features/products';
@@ -22,6 +22,7 @@ import { TastingFeed, loadFeed } from '@/features/social';
 import { createClient } from '@/integrations/supabase/server';
 import { PAGE_ROUTES } from '@/lib/constants/routes';
 import { SITE_DESCRIPTION, SITE_TAGLINE } from '@/lib/constants/site';
+import { logError } from '@/lib/errors/error-log-handler';
 
 import { BaseTiles } from './base-tiles';
 import { LatteList } from './latte-list';
@@ -29,8 +30,6 @@ import { LogDrinkButton } from './log-drink-button';
 import { SavedToTry } from './saved-to-try';
 
 const SAVED_SIZE = 4;
-
-type Client = Awaited<ReturnType<typeof createClient>>;
 
 interface HomeProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -53,25 +52,13 @@ export async function generateMetadata({ searchParams }: HomeProps): Promise<Met
   };
 }
 
-// A shortcut to the reader's own list, so a failed read hides it rather than the whole page.
-async function savedInCity(
-  supabase: Client,
-  userId: string,
-  city: CitySlug
-): Promise<DrinkListing[]> {
+// For the sections the page can do without: a failed read hides that one and is logged.
+async function optional<T>(label: string, read: Promise<T>, fallback: T): Promise<T> {
   try {
-    return (await listSavedDrinks(supabase, userId, { city })).slice(0, SAVED_SIZE);
-  } catch {
-    return [];
-  }
-}
-
-// Null when unknown: the strip then links to Teas without a figure.
-async function teaCount(supabase: Client): Promise<number | null> {
-  try {
-    return (await listProducts(supabase, { sort: 'newest' }, { limit: 1 })).total;
-  } catch {
-    return null;
+    return await read;
+  } catch (error) {
+    logError(label, error);
+    return fallback;
   }
 }
 
@@ -93,12 +80,23 @@ export default async function Home({ searchParams }: HomeProps) {
     await Promise.all([
       countDrinks(supabase, { city, base: 'hojicha' }),
       countDrinks(supabase, { city, base: 'matcha' }),
-      user ? savedInCity(supabase, user.id, city) : [],
-      listLatestTasterDrinkReviews(supabase, { city, limit: 1 }),
+      user
+        ? optional<LocatedDrinkListing[]>(
+            'home.saved-drinks',
+            listSavedDrinks(supabase, user.id, { city }),
+            []
+          )
+        : [],
+      optional('home.verdict', listLatestTasterDrinkReviews(supabase, { city, limit: 1 }), []),
       listHomeLattes(supabase, { city, base: 'hojicha' }),
       listHomeLattes(supabase, { city, base: 'matcha' }),
-      user ? loadFeed(supabase) : [],
-      teaCount(supabase),
+      user ? optional('home.feed', loadFeed(supabase), []) : [],
+      // Null when unknown: the strip then links to Teas without a figure.
+      optional<number | null>(
+        'home.tea-count',
+        listProducts(supabase, { sort: 'newest' }, { limit: 1 }).then((page) => page.total),
+        null
+      ),
     ]);
   const verdict = verdicts.at(0);
   const hasDrinks = hojichaCount + matchaCount > 0;
@@ -130,7 +128,12 @@ export default async function Home({ searchParams }: HomeProps) {
           </div>
         )}
 
-        {saved.length > 0 && <SavedToTry drinks={saved} />}
+        {/* Mounted however many are saved, so rating the last one keeps its confirmation. */}
+        {user && (
+          <RateFromList>
+            <SavedToTry drinks={saved.slice(0, SAVED_SIZE)} />
+          </RateFromList>
+        )}
 
         {verdict && (
           <section aria-labelledby="latest-verdict" className="max-w-2xl space-y-4">

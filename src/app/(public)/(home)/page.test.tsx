@@ -11,6 +11,11 @@ const state = vi.hoisted(() => ({
   saved: vi.fn(),
   teas: vi.fn(),
   feed: vi.fn(),
+  log: vi.fn(),
+}));
+
+vi.mock('@/lib/errors/error-log-handler', () => ({
+  logError: (...args: unknown[]) => state.log(...args),
 }));
 
 vi.mock('next/headers', () => ({
@@ -40,7 +45,10 @@ vi.mock('@/features/products', async (importOriginal) => ({
 }));
 vi.mock('@/features/cafes', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/features/cafes')>()),
-  RateThisDrink: () => <button>Rate it</button>,
+  RateFromList: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  RateFromListButton: ({ drink }: { drink: { name: string } }) => (
+    <button aria-label={`Rate it: ${drink.name}`}>Rate it</button>
+  ),
   listLatestTasterDrinkReviews: (...args: unknown[]) => state.latest(...args),
   listHomeLattes: (...args: unknown[]) => state.lattes(...args),
   countDrinks: (...args: unknown[]) => state.count(...args),
@@ -72,6 +80,7 @@ const drink = (id: string, over: Record<string, unknown> = {}) => ({
   status: 'approved',
   qualifies: false,
   scores,
+  cafeLocation: { address: null, lat: null, lng: null },
   cafe: { slug: 'kurasu-bugis', name: 'Kurasu', area: 'Bugis', citySlug: 'singapore' },
   ...over,
 });
@@ -117,6 +126,7 @@ beforeEach(() => {
   state.saved.mockReset().mockResolvedValue([]);
   state.teas.mockReset().mockResolvedValue({ products: [], total: 34 });
   state.feed.mockReset().mockResolvedValue([]);
+  state.log.mockReset();
 });
 
 describe('Home, signed out', () => {
@@ -177,6 +187,14 @@ describe('Home, signed out', () => {
     expect(within(verdict).getByText(/gifted/i)).toBeInTheDocument();
     expect(within(verdict).getByRole('link', { name: /see the post/i })).toBeInTheDocument();
     expect(within(verdict).getByRole('link', { name: 'Mei' })).toBeInTheDocument();
+  });
+
+  it('keeps the page when the verdict cannot be read', async () => {
+    state.latest.mockRejectedValue(new Error('verdict down'));
+    await show();
+    noRegion('Latest verdict');
+    expect(region('Hojicha lattes')).toBeInTheDocument();
+    expect(state.log).toHaveBeenCalledWith('home.verdict', expect.any(Error));
   });
 
   it('never borrows the other city’s verdict', async () => {
@@ -255,15 +273,36 @@ describe('Home, signed in', () => {
     await show();
     const saved = region('You want to try');
     expect(state.saved.mock.calls[0].slice(1)).toEqual(['u1', { city: 'singapore' }]);
-    expect(within(saved).getAllByRole('button', { name: 'Rate it' })).toHaveLength(4);
+    expect(within(saved).getAllByRole('button', { name: /^Rate it: Drink s/ })).toHaveLength(4);
     expect(within(saved).queryByText('Drink jb')).not.toBeInTheDocument();
-    expect(within(saved).getAllByRole('link', { name: 'Directions' })[0]).toHaveAttribute(
+    expect(
+      within(saved).getAllByRole('link', { name: /^Directions to Kurasu for Drink s/ })[0]
+    ).toHaveAttribute(
       'href',
       'https://www.google.com/maps/search/?api=1&query=Kurasu%2C%20Bugis%2C%20Singapore'
     );
     // Between the tiles and the lists, so it is the first thing after choosing a tea.
     const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
     expect(headings[0]).toBe('You want to try');
+  });
+
+  it('sends directions to the café’s own coordinates', async () => {
+    state.saved.mockResolvedValue([
+      drink('s1', { cafeLocation: { address: '1 Bugis St', lat: 1.3, lng: 103.85 } }),
+    ]);
+    await show();
+    expect(screen.getByRole('link', { name: 'Directions to Kurasu for Drink s1' })).toHaveAttribute(
+      'href',
+      'https://www.google.com/maps/search/?api=1&query=1.3%2C103.85'
+    );
+  });
+
+  it('keeps the page when the followed feed cannot be read', async () => {
+    state.feed.mockRejectedValue(new Error('feed down'));
+    await show();
+    noRegion('From people you follow');
+    expect(region('Hojicha lattes')).toBeInTheDocument();
+    expect(state.log).toHaveBeenCalledWith('home.feed', expect.any(Error));
   });
 
   it('keeps the page when the saved list cannot be read', async () => {

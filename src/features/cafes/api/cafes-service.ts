@@ -19,6 +19,7 @@ import type {
   Drink,
   DrinkListing,
   DrinkPageResult,
+  LocatedDrinkListing,
   PageMissing,
   PageRedirect,
   ScorePair,
@@ -473,7 +474,10 @@ interface RankedDrinks {
 const NONE: RankedDrinks = { drinks: [], total: 0 };
 
 // Drinks by id with their café and scores, in the order given.
-export async function hydrateDrinks(supabase: Client, ids: string[]): Promise<DrinkListing[]> {
+export async function hydrateDrinks(
+  supabase: Client,
+  ids: string[]
+): Promise<LocatedDrinkListing[]> {
   if (ids.length === 0) return [];
   const { data: rows, error } = await selectIn(ids, (batch) =>
     supabase.from('drinks').select(DRINK_COLUMNS).in('id', batch)
@@ -481,7 +485,11 @@ export async function hydrateDrinks(supabase: Client, ids: string[]): Promise<Dr
   if (error) return emptyOrThrow(error, []);
   const { data: cafes, error: cafesError } = await selectIn(
     [...new Set(rows.map((r) => r.cafe_id))],
-    (batch) => supabase.from('cafes').select('id, slug, name, area, city_slug').in('id', batch)
+    (batch) =>
+      supabase
+        .from('cafes')
+        .select('id, slug, name, area, city_slug, address, lat, lng')
+        .in('id', batch)
   );
   if (cafesError) return emptyOrThrow(cafesError, []);
   const scores = await ratingsByDrink(supabase, ids);
@@ -496,6 +504,11 @@ export async function hydrateDrinks(supabase: Client, ids: string[]): Promise<Dr
             ...toDrink(row),
             scores: scores.get(id) ?? NO_SCORES,
             cafe: { slug: cafe.slug, name: cafe.name, area: cafe.area, citySlug: cafe.city_slug },
+            cafeLocation: {
+              address: cafe.address,
+              lat: cafe.lat === null ? null : Number(cafe.lat),
+              lng: cafe.lng === null ? null : Number(cafe.lng),
+            },
           },
         ]
       : [];
