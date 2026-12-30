@@ -65,6 +65,11 @@ describe('cafés page', () => {
     expect(screen.getByRole('option', { name: 'Bugis' })).toBeTruthy();
   });
 
+  it('does not repeat "Not yet rated" down the list', async () => {
+    render(await CafesPage(search()));
+    expect(screen.queryByText('Not yet rated')).toBeNull();
+  });
+
   it('?city= beats the cookie', async () => {
     state.cookie = 'singapore';
     render(await CafesPage(search({ city: 'johor-bahru' })));

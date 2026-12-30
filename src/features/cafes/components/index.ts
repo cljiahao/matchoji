@@ -9,3 +9,4 @@ export { LogHere, LogHereButton } from './log-here';
 export { PendingNotice } from './pending-notice';
 export { RateThisDrink } from './rate-this-drink';
 export { ScorePair } from './score-pair';
+export { VerdictCard } from './verdict-card';

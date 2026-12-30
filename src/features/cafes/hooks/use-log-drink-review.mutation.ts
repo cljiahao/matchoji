@@ -1,6 +1,6 @@
 'use client';
 
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { removeReviewPhoto, uploadReviewPhoto } from '@/features/reviews';
 import { createClient } from '@/integrations/supabase/client';
@@ -15,7 +15,11 @@ interface LogDrinkReviewInput extends DrinkReviewOutput {
 }
 
 export function useLogDrinkReview() {
+  const queryClient = useQueryClient();
   return useMutation({
+    // The database takes a rated drink off the saved list, so a save button would look saved
+    // until its cache expired. The key is journal's, which cafes must not import.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['drink-wishlist'] }),
     mutationFn: async ({ drinkId, photo, ...review }: LogDrinkReviewInput) => {
       const supabase = createClient();
       const uploaded = photo ? await uploadReviewPhoto(supabase, review.userId, photo) : undefined;

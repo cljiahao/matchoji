@@ -20,7 +20,7 @@ export {
   type DrinksView,
 } from './drink-lists';
 export { formatPrice } from './format';
-export { cafeHref, cityHref, drinkHref } from './hrefs';
+export { cafeHref, cityHref, directionsHref, drinkHref } from './hrefs';
 export { BASE_LABELS, SERVING_LABELS, STYLE_LABELS } from './labels';
 export { logReturnPath, readLogIntent, withoutLogIntent, type LogIntent } from './log-intent';
 export { cafePins } from './pins';

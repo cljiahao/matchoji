@@ -11,13 +11,13 @@ import {
   PendingNotice,
   ScorePair,
   SlugSchema,
+  VerdictCard,
   cityBySlug,
-  drinkHref,
+  directionsHref,
   getCafePage,
   isMyCafe,
   latestTasterReviews,
 } from '@/features/cafes';
-import { ReviewItem } from '@/features/reviews';
 import { cafeJsonLd, cafeMetadata, serializeJsonLd } from '@/features/share';
 import { createClient } from '@/integrations/supabase/server';
 
@@ -61,11 +61,15 @@ export default async function CafePage({ params }: CafePageProps) {
   const mine = !listed && (await isMyCafe(await createClient(), cafe.id));
   // A pending café takes drinks only from whoever added it.
   const canLog = listed || mine;
-  const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    cafe.lat !== null && cafe.lng !== null
-      ? `${cafe.lat},${cafe.lng}`
-      : [cafe.name, cafe.address ?? cityName].filter(Boolean).join(', ')
-  )}`;
+  const directions = directionsHref({ ...cafe, cityName });
+  const [verdict, ...moreVerdicts] = tasterReviews;
+  const isScored = ({ scores: s }: (typeof drinks)[number]) => s.tasterCount + s.communityCount > 0;
+  // A stable sort keeps the name order inside each group.
+  const otherDrinks = drinks
+    .filter((drink) => drink.id !== verdict?.drink.id)
+    .sort((a, b) => Number(isScored(b)) - Number(isScored(a)));
+  // A review counts as a rating even before the score views catch up.
+  const scored = scores.tasterCount > 0 || scores.communityCount > 0;
 
   return (
     <LogHere cafe={{ id: cafe.id, slug: cafe.slug, name: cafe.name, status: cafe.status }}>
@@ -106,7 +110,7 @@ export default async function CafePage({ params }: CafePageProps) {
           </Link>
           {cityName && ` · ${cityName}`}
         </p>
-        <h1 className="mt-1 text-4xl font-bold tracking-tight text-balance sm:text-5xl">
+        <h1 className="mt-1 text-4xl font-bold tracking-tight text-balance wrap-anywhere sm:text-5xl">
           {cafe.name}
         </h1>
         <p className="text-muted-foreground mt-2">
@@ -142,17 +146,67 @@ export default async function CafePage({ params }: CafePageProps) {
             </a>
           )}
         </p>
-        {listed ? (
-          <ScorePair scores={scores} className="mt-6" />
-        ) : (
+        {!listed && (
           <div className="mt-6">
             <PendingNotice kind="café" mine={mine} />
           </div>
+        )}
+        {listed && scored && <ScorePair scores={scores} className="mt-6" />}
+        {listed && !scored && !verdict && (
+          <p className="text-muted-foreground mt-6 text-sm">No ratings here yet.</p>
+        )}
+
+        {verdict && (
+          <section aria-labelledby="cafe-verdict" className="mt-8 max-w-xl">
+            <h2 id="cafe-verdict" className="text-2xl font-bold tracking-tight">
+              Latest verdict
+            </h2>
+            <div className="mt-4">
+              <VerdictCard entry={verdict} showCafe={false} />
+            </div>
+          </section>
         )}
         {canLog && (
           <div className="mt-6">
             <LogHereButton />
           </div>
+        )}
+
+        {(drinks.length === 0 || otherDrinks.length > 0) && (
+          <section aria-labelledby="cafe-drinks" className="mt-10">
+            <h2 id="cafe-drinks" className="text-2xl font-bold tracking-tight">
+              {verdict ? 'More drinks here' : 'Drinks'}
+            </h2>
+            {drinks.length > 0 ? (
+              <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+                {otherDrinks.map((drink) => (
+                  <li key={drink.id} className="min-w-0 wrap-anywhere">
+                    <DrinkRow drink={drink} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="bg-muted mt-4 space-y-4 rounded-3xl px-6 py-12 text-center">
+                <p className="text-muted-foreground">No drinks listed here yet.</p>
+                {canLog && <LogHereButton />}
+              </div>
+            )}
+          </section>
+        )}
+
+        {moreVerdicts.length > 0 && (
+          <section aria-labelledby="cafe-verdicts" className="mt-10">
+            <h2 id="cafe-verdicts" className="text-2xl font-bold tracking-tight">
+              More verdicts
+            </h2>
+            <ul className="mt-4 grid items-start gap-4 sm:grid-cols-2">
+              {moreVerdicts.map((entry) => (
+                <li key={entry.review.id} className="min-w-0">
+                  <VerdictCard entry={entry} showCafe={false} />
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
 
         {cafe.lat !== null && cafe.lng !== null && (
@@ -168,54 +222,8 @@ export default async function CafePage({ params }: CafePageProps) {
                 description: cafe.address ?? undefined,
               },
             ]}
-            className="mt-8 h-56 sm:h-72"
+            className="mt-10 h-56 sm:h-72"
           />
-        )}
-
-        <section aria-labelledby="cafe-drinks" className="mt-10">
-          <h2 id="cafe-drinks" className="text-2xl font-bold tracking-tight">
-            Drinks
-          </h2>
-          {drinks.length > 0 ? (
-            <ul className="mt-4 grid gap-4 sm:grid-cols-2">
-              {drinks.map((drink) => (
-                <li key={drink.id}>
-                  <DrinkRow drink={drink} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="bg-muted mt-4 space-y-4 rounded-3xl px-6 py-12 text-center">
-              <p className="text-muted-foreground">No drinks listed here yet.</p>
-              {canLog && <LogHereButton />}
-            </div>
-          )}
-        </section>
-
-        {tasterReviews.length > 0 && (
-          <section aria-labelledby="cafe-tasters" className="mt-10">
-            <h2 id="cafe-tasters" className="text-2xl font-bold tracking-tight">
-              Latest from trusted tasters
-            </h2>
-            <ul className="mt-4 space-y-4">
-              {tasterReviews.map(({ review, drink }) => (
-                <li key={review.id}>
-                  <ReviewItem
-                    review={review}
-                    category={drink.base}
-                    footer={
-                      <Link
-                        href={drinkHref(drink.cafe.slug, drink.slug)}
-                        className="text-sm font-semibold underline underline-offset-4"
-                      >
-                        {drink.name}
-                      </Link>
-                    }
-                  />
-                </li>
-              ))}
-            </ul>
-          </section>
         )}
       </div>
     </LogHere>
