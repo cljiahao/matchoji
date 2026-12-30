@@ -139,8 +139,17 @@ test.describe('public pages', () => {
     });
   }
 
+  // A first load that gets as far as the section scrolls to it, and the reload then restores that
+  // place. Answering it with an empty page makes the reload come first every time.
   test('a reload before the figures arrived still lands on them', async ({ page }) => {
-    await page.goto('/regions#supply', { waitUntil: 'commit' });
+    await page.route('**/regions', (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body: '<!doctype html><link rel="icon" href="data:,"><title>Waiting</title>',
+      })
+    );
+    await page.goto('/regions#supply');
+    await page.unroute('**/regions');
     await page.reload();
     await expectClearOfHeader(
       page,

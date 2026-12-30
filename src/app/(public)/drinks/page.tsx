@@ -64,8 +64,8 @@ export async function generateMetadata({ searchParams }: DrinksPageProps): Promi
     title: view.page > 1 ? `${title}, page ${view.page}` : title,
     description: `${title}: which café serves each one, with prices and scores where known.`,
     alternates: { canonical: drinksHref({ city: view.city, base: view.base }) },
-    // A combination with no drinks is a thin page.
-    ...(list.total === 0 && { robots: { index: false } }),
+    // A combination with no drinks, or a page past the last, is a thin page.
+    ...((list.total === 0 || view.page > list.pageCount) && { robots: { index: false } }),
   };
 }
 
@@ -122,6 +122,7 @@ function Results({ view, list }: Loaded) {
   const anyRanked = drinks.some((d) => d.qualifies);
   return (
     <>
+      <h2 className="sr-only">Results</h2>
       <ul aria-label="Drinks" className="mt-6 space-y-3">
         {drinks.map((drink, i) => (
           <li key={drink.id} className="flex items-start gap-2 sm:gap-4">
@@ -159,7 +160,7 @@ function Results({ view, list }: Loaded) {
               <Link
                 href={drinksHref({ ...view, page: page - 1 })}
                 rel="prev"
-                className="text-brand inline-flex min-h-11 items-center hover:underline"
+                className="text-brand inline-flex min-h-11 min-w-11 items-center justify-center hover:underline"
               >
                 Previous
               </Link>
@@ -173,7 +174,7 @@ function Results({ view, list }: Loaded) {
               <Link
                 href={drinksHref({ ...view, page: page + 1 })}
                 rel="next"
-                className="text-brand inline-flex min-h-11 items-center hover:underline"
+                className="text-brand inline-flex min-h-11 min-w-11 items-center justify-center hover:underline"
               >
                 Next
               </Link>
