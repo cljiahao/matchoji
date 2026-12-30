@@ -2,16 +2,16 @@
 
 ## Purpose
 
-Journal UI: the stats strip (teas rated, average, category split, top notes, and, once there are 3 ratings, top maker, top region, usual preparation and this month's days rated with the longest run), the month-grouped timeline (each tasting as a card with its
+Journal UI: the stats strip (teas rated, average, category split, top notes, and, once there are 3 ratings, top maker, top region, usual preparation and this month's days rated with the longest run), the month-grouped timeline (each rating as a card with its
 tea tile), the want-to-try list with remove, and the `WantToTryButton` used on product
 pages, shelves and Explore rows. Timeline cards and want-to-try rows show
 `CatalogueStatusNote` ("Awaiting review", "Not in the catalogue") next to such teas.
 
-`PublicStatsStrip` is the counts-only strip on `/u/[id]`. `YearLinks` links the years with 3 or more tastings, `YearInTeaView` is the owner's recap and `YearShareButton` shares the public recap link through the Web Share API, copying it where there is no share sheet.
+`PublicStatsStrip` is the counts-only strip on `/u/[id]`. `YearLinks` links the years with 3 or more ratings, `YearInTeaView` is the owner's recap and `YearShareButton` shares the public recap link through the Web Share API, copying it where there is no share sheet.
 
 `StashEditor` opens a small panel (how many, opened on) with Save and Cancel; Cancel drops unsaved edits.
 
-Each timeline card has `TastingActions`: Edit (the tea or drink tasting form, prefilled) and Delete (after a
+Each timeline card has `TastingActions`: Edit (the tea or drink rating form, prefilled) and Delete (after a
 confirmation; the photo goes too).
 
 Component tests build `Review` objects with every field, including `authorId`.
@@ -28,7 +28,7 @@ The compact want-to-try button extends its hit area to 44px without growing visu
 
 `StashEditor` fields and buttons are 44px tall.
 
-`JournalTimeline` renders a drink tasting as a row with the drink, its café, the stars, the disclosure badge, notes and the Instagram link; drink rows carry `TastingActions` too, whose Edit opens the café drink form (`DrinkReviewForm`, prefilled) and whose Delete removes the review and its photo after a confirmation.
+`JournalTimeline` renders a drink rating as a row with the drink, its café, the stars, the disclosure badge, notes and the Instagram link; drink rows carry `TastingActions` too, whose Edit opens the café drink form (`DrinkReviewForm`, prefilled) and whose Delete removes the review and its photo after a confirmation.
 
 `TastingActions` reports a failed delete (including a rating that was already gone, which now throws instead of passing silently) with its "Could not delete that rating" toast.
 
@@ -36,7 +36,7 @@ The compact want-to-try button extends its hit area to 44px without growing visu
 
 `MyDrinksTabs` is the link row for `/journal?tab=`: links rather than client-side tabs, so each tab has an address and the server reads only the open one. `SavedDrinkList` shows saved drinks with café and city, each as saved without waiting for the fetched ids (`SaveDrinkToggle` is the button without its data); a drink taken off stays in its row, with a note, until the page is left, so it can be put back.
 
-The tasting Edit and Delete buttons, their confirmation buttons and the want-to-try remove button are at least 44px tall.
+The rating Edit and Delete buttons, their confirmation buttons and the want-to-try remove button are at least 44px tall.
 
 ## Contents
 
