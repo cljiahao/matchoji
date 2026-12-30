@@ -23,7 +23,13 @@ vi.mock('@/features/cafes', async (importOriginal) => ({
   getDrinkPage: async () => state.page,
   listSimilarDrinks: async () => [],
   isMyDrink: async () => state.mine,
-  RateThisDrink: () => <button>Rate this drink</button>,
+  RateThisDrink: () => <button>Rate it</button>,
+}));
+
+vi.mock('@/features/journal', () => ({
+  SaveDrinkButton: ({ drinkId }: { drinkId: string }) => (
+    <button data-drink={drinkId}>Want to try</button>
+  ),
 }));
 
 import DrinkPage, { generateMetadata } from './page';
@@ -131,16 +137,58 @@ describe('drink page', () => {
     expect(screen.getByText('Photo: @mei')).toBeTruthy();
   });
 
-  it('says so when there are no reviews yet', async () => {
-    state.page = {
-      kind: 'found',
-      drink: { ...drink, teaProductId: null },
-      tasterReviews: [],
-      communityReviews: [],
-      teaProduct: null,
-    };
+  const unrated = {
+    tasterAvg: null,
+    tasterCount: 0,
+    tasterDisclosedCount: 0,
+    communityAvg: null,
+    communityCount: 0,
+  };
+  const found = (over: Record<string, unknown>) => ({
+    kind: 'found',
+    drink: { ...drink, teaProductId: null, ...over },
+    cafeLocation: { lat: null, lng: null, address: null },
+    tasterReviews: [],
+    communityReviews: [],
+    teaProduct: null,
+  });
+  const inOrder = (...parts: string[]) => {
+    const text = document.body.textContent ?? '';
+    const positions = parts.map((part) => text.indexOf(part));
+    expect(positions[0]).toBeGreaterThan(-1);
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
+  };
+
+  it('puts the scores, then save, directions and rate, under the band', async () => {
+    state.page = found({});
     render(await DrinkPage(params('kurasu-bugis', 'hojicha-latte')));
-    expect(screen.getByText(/No reviews yet/)).toBeTruthy();
+    inOrder('Taster score', 'Community score', 'Want to try', 'Directions', 'Rate it');
+    expect(screen.getByRole('button', { name: 'Want to try' }).dataset.drink).toBe('d1');
+    expect(screen.queryByText('Not yet rated')).toBeNull();
+  });
+
+  it('says once that an unrated drink is not yet rated', async () => {
+    state.page = found({ scores: unrated });
+    render(await DrinkPage(params('kurasu-bugis', 'hojicha-latte')));
+    expect(screen.getAllByText('Not yet rated')).toHaveLength(1);
+    expect(screen.queryByText(/No reviews yet/)).toBeNull();
+    inOrder('Not yet rated', 'Want to try', 'Directions', 'Rate it');
+  });
+
+  it('links directions to the café by name, area and city', async () => {
+    state.page = found({});
+    render(await DrinkPage(params('kurasu-bugis', 'hojicha-latte')));
+    expect(screen.getByRole('link', { name: 'Directions' }).getAttribute('href')).toBe(
+      'https://www.google.com/maps/search/?api=1&query=Kurasu%2C%20Bugis%2C%20Singapore'
+    );
+  });
+
+  it('offers no save button on a pending drink, even to whoever added it', async () => {
+    state.page = found({ status: 'pending' });
+    state.mine = true;
+    render(await DrinkPage(params('kurasu-bugis', 'hojicha-latte')));
+    expect(screen.queryByRole('button', { name: 'Want to try' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Directions' })).toBeTruthy();
   });
 
   it('shows an Awaiting review banner and hides rating for a pending drink', async () => {
@@ -153,7 +201,7 @@ describe('drink page', () => {
     };
     render(await DrinkPage(params('kurasu-bugis', 'hojicha-latte')));
     expect(screen.getByRole('status').textContent).toMatch(/Awaiting review/);
-    expect(screen.queryByText(/No reviews yet/)).toBeNull();
+    expect(screen.queryByText('Not yet rated')).toBeNull();
     expect(screen.queryByRole('button', { name: /rate/i })).toBeNull();
     expect(screen.queryByRole('link', { name: /rate/i })).toBeNull();
   });
@@ -182,13 +230,13 @@ describe('drink page', () => {
     state.page = pending;
     state.mine = true;
     render(await DrinkPage(params('kurasu-bugis', 'hojicha-latte')));
-    expect(screen.getByRole('button', { name: 'Rate this drink' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Rate it' })).toBeTruthy();
     expect(screen.getByRole('status').textContent).toMatch(/You can rate it now/);
   });
 
   it('shows no Rate button on a pending drink to anyone else', async () => {
     state.page = pending;
     render(await DrinkPage(params('kurasu-bugis', 'hojicha-latte')));
-    expect(screen.queryByRole('button', { name: 'Rate this drink' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Rate it' })).toBeNull();
   });
 });

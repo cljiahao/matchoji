@@ -448,9 +448,11 @@ export async function getDrinkPage(
   ]);
   const drinkRating = ratingError ? emptyOrThrow(ratingError, null) : rating;
 
+  const cafe = toCafe(cafeRow);
   return {
     kind: 'found',
-    drink: { ...toDrink(row), scores: toScores(drinkRating), cafe: cafeSummary(toCafe(cafeRow)) },
+    drink: { ...toDrink(row), scores: toScores(drinkRating), cafe: cafeSummary(cafe) },
+    cafeLocation: { lat: cafe.lat, lng: cafe.lng, address: cafe.address },
     tasterReviews: reviews.filter((r) => r.byTrustedTaster),
     communityReviews: reviews.filter((r) => !r.byTrustedTaster),
     teaProduct,
@@ -767,7 +769,7 @@ export async function listDrinkFilterOptions(
   };
 }
 
-// Newest trusted-taster review per person and drink, so a re-log cannot pad the rail.
+// Latest means latest tasted: an old post entered today is not news. The later entry wins a tie.
 export async function latestTasterReviews(
   supabase: Client,
   drinks: DrinkListing[],
@@ -775,13 +777,14 @@ export async function latestTasterReviews(
 ): Promise<TasterDrinkReview[]> {
   const drinkById = new Map(drinks.map((d) => [d.id, d]));
   // latest_reviews is already one row per person and drink, so a re-log cannot pad the rail. Each
-  // batch needs only its own newest `limit` rows to make the overall newest `limit`.
+  // batch needs only its own first `limit` rows, in the final order, to make the overall `limit`.
   const { data, error } = await selectIn([...drinkById.keys()], (batch) =>
     supabase
       .from('latest_reviews')
       .select(REVIEW_COLUMNS)
       .in('drink_id', batch)
       .eq('by_trusted_taster', true)
+      .order('tasted_on', { ascending: false })
       .order('created_at', { ascending: false })
       .limit(limit)
   );
@@ -789,7 +792,9 @@ export async function latestTasterReviews(
 
   const newest = data
     .filter((r) => r.drink_id !== null && drinkById.has(r.drink_id))
-    .sort((a, b) => b.created_at.localeCompare(a.created_at))
+    .sort(
+      (a, b) => b.tasted_on.localeCompare(a.tasted_on) || b.created_at.localeCompare(a.created_at)
+    )
     .slice(0, limit);
 
   const names = await reviewerNames(

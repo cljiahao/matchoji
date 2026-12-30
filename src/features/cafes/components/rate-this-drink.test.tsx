@@ -50,7 +50,7 @@ describe('RateThisDrink', () => {
   it('opens the rating form for a signed-in visitor', async () => {
     setup(makeSession());
 
-    await userEvent.click(screen.getByRole('button', { name: 'Rate this drink' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Rate it' }));
 
     expect(await screen.findByRole('heading', { name: 'Rate Hojicha latte' })).toBeInTheDocument();
   });
@@ -58,7 +58,7 @@ describe('RateThisDrink', () => {
   it('asks a signed-out visitor to sign in first', async () => {
     setup(null);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Rate this drink' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Rate it' }));
 
     const prompt = await screen.findByRole('dialog', { name: 'Join Matchoji' });
     expect(within(prompt).getByText('Sign in to rate café drinks.')).toBeInTheDocument();
@@ -68,7 +68,7 @@ describe('RateThisDrink', () => {
     window.history.replaceState(null, '', '/cafes/kissa/hojicha-latte?ref=ig');
     const { auth } = setup(null);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Rate this drink' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Rate it' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Continue with Google' }));
 
     const callback = new URL(auth.signInWithOAuth.mock.calls[0]![0].options.redirectTo);

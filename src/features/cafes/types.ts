@@ -94,6 +94,8 @@ export type DrinkPageResult =
   | {
       kind: 'found';
       drink: DrinkListing;
+      // For directions; only this page needs them, so listings stay without.
+      cafeLocation: Pick<Cafe, 'lat' | 'lng' | 'address'>;
       tasterReviews: Review[];
       communityReviews: Review[];
       teaProduct: { id: string; name: string } | null;
