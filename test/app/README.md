@@ -13,9 +13,9 @@ private, unknown, and their stats strip: shown to visitors of a public profile a
 facts, photos, community reviews, stock report and shop link, where to buy, awaiting-review and rejected notes, who may rate a pending tea, malformed ids, merged duplicates forwarding, the match summary, review reactions, a priced tea's price row, the freshness hint for an opened tea), that `/journal` waits for the request before reading the user,
 loading routes, the public error boundary, and the OAuth callback's redirect handling.
 
-`seo.test.ts` queues a `drink_ranks` result per top list for the sitemap, which includes a drink list only once it has a qualifying drink.
+`redirects.test.ts` holds the redirects in `next.config.ts`.
 
-`seo.test.ts` covers the sitemap (browse, `/top`, `/cafes`, approved café and drink pages, Learn, course and tea pages, no retired tea-list or supply page, and a drink list only once a drink qualifies) and robots rules. `learn.test.tsx`
+`seo.test.ts` covers the sitemap (browse, `/drinks` by city and tea with `&` escaped, no `/top` address, `/cafes`, approved café and drink pages, Learn, course and tea pages, no retired tea-list or supply page) and robots rules. `learn.test.tsx`
 covers the Learn index (courses, recipes, guides), course and lesson pages (outline, practice,
 previous/next, the done button, 404s), recipe pages (brew numbers, steps, tips, the pre-filled log button's
 sign-in prompt, 404s) and guide pages. `config.test.ts` checks the proxy skips

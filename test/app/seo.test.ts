@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ALL_DRINK_LISTS } from '@/features/cafes/lib';
 import { COURSES, GUIDES, RECIPES } from '@/features/learn';
 
 import { createFakeSupabase, type QueryResult } from '../support/fake-supabase';
@@ -87,13 +86,13 @@ describe('sitemap', () => {
     ]);
   });
 
-  it('leaves the empty café, taster and top indexes out, matching their noindex', async () => {
+  it('leaves the empty café, taster and drinks pages out, matching their noindex', async () => {
     useServer({ catalogue_teas: NO_ROWS });
     const urls = (await sitemap()).map((entry) => entry.url);
     expect(urls).toContain('http://localhost:3000/?city=singapore');
     expect(urls).not.toContain('http://localhost:3000/cafes?city=singapore');
     expect(urls).not.toContain('http://localhost:3000/tasters');
-    expect(urls).not.toContain('http://localhost:3000/top');
+    expect(urls.filter((url) => url.includes('/drinks'))).toEqual([]);
   });
 
   it('never lists the redirected tea and supply pages, however many teas are rated', async () => {
@@ -106,62 +105,15 @@ describe('sitemap', () => {
     expect(urls).not.toContain('http://localhost:3000/top/matcha');
   });
 
-  it('adds a drink top list only once a drink qualifies', async () => {
+  it('lists /drinks with a tea, escaped so the XML stays well formed', async () => {
     useServer({
       catalogue_teas: NO_ROWS,
-      cafes: {
-        data: [
-          {
-            id: 'c1',
-            slug: 'kurasu-bugis',
-            name: 'Kurasu',
-            city_slug: 'singapore',
-            area: 'Bugis',
-            updated_at: '2026-11-01T00:00:00Z',
-          },
-        ],
-        error: null,
-      },
-      drinks: {
-        data: [
-          {
-            id: 'd1',
-            cafe_id: 'c1',
-            slug: 'hojicha-latte',
-            name: 'Hojicha Latte',
-            base: 'hojicha',
-            style: 'latte',
-            serving: 'both',
-            price: null,
-            currency: 'SGD',
-            status: 'approved',
-            updated_at: '2026-11-02T00:00:00Z',
-          },
-        ],
-        error: null,
-      },
-      drink_ranks: ALL_DRINK_LISTS.map((list): QueryResult =>
-        list.city === 'singapore' && list.base === 'hojicha' && list.style === 'latte'
-          ? { data: [{ drink_id: 'd1' }], error: null, count: 1 }
-          : NO_ROWS
-      ),
-      drink_ratings: {
-        data: [
-          {
-            drink_id: 'd1',
-            taster_count: 1,
-            taster_avg: 4,
-            taster_disclosed_count: 0,
-            community_count: 0,
-            community_avg: null,
-          },
-        ],
-        error: null,
-      },
+      drink_ranks: { data: null, error: null, count: 1 },
     });
     const urls = (await sitemap()).map((entry) => entry.url);
-    expect(urls).toContain('http://localhost:3000/top/singapore-hojicha-latte');
-    expect(urls).not.toContain('http://localhost:3000/top/singapore-matcha-latte');
+    expect(urls).toContain('http://localhost:3000/drinks?city=singapore');
+    expect(urls).toContain('http://localhost:3000/drinks?city=singapore&amp;base=matcha');
+    expect(urls.filter((url) => url.includes('/top'))).toEqual([]);
   });
 
   it('throws the Supabase error', async () => {

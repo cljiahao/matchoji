@@ -26,11 +26,20 @@ describe('CitySwitch', () => {
   });
 
   it('follows the page it is placed on', () => {
-    nav.pathname = '/top';
+    nav.pathname = '/drinks';
     render(<CitySwitch current="singapore" />);
     expect(screen.getByRole('link', { name: 'Johor Bahru' })).toHaveAttribute(
       'href',
-      '/top?city=johor-bahru'
+      '/drinks?city=johor-bahru'
+    );
+  });
+
+  it('keeps the filters it is told to, leaving out unset ones', () => {
+    nav.pathname = '/drinks';
+    render(<CitySwitch current="singapore" keep={{ base: 'matcha', style: undefined }} />);
+    expect(screen.getByRole('link', { name: 'Johor Bahru' })).toHaveAttribute(
+      'href',
+      '/drinks?city=johor-bahru&base=matcha'
     );
   });
 

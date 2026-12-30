@@ -17,7 +17,7 @@ Sharing and install: `opengraph-image.tsx` is the site-wide link preview (the te
 
 `sitemap.ts` also lists `/tasters` and `/about/how-we-rate`.
 
-The root layout, web manifest and share image take their description and alt text from `SITE_DESCRIPTION` / `SITE_TAGLINE` (`lib/constants/site.ts`), so they state the café-drink positioning. `sitemap.ts` lists each city's home (`/?city=`) and, only when the city has a café, its list (`/cafes?city=`), lists `/top?city=` only when the city has a ranked drink, and leaves out `/tasters` while it is empty, matching their `noindex`. The root not-found page links to cafés first.
+The root layout, web manifest and share image take their description and alt text from `SITE_DESCRIPTION` / `SITE_TAGLINE` (`lib/constants/site.ts`), so they state the café-drink positioning. `sitemap.ts` lists each city's home (`/?city=`) and, only when the city has a café, its list (`/cafes?city=`), lists `/drinks` for each city, and each city and tea, that has drinks (counted by `sitemap-counts.ts`, with `&` escaped because Next writes URLs into the XML as they are), and leaves out `/tasters` while it is empty, matching their `noindex`. The root not-found page links to cafés first.
 
 ## Contents
 

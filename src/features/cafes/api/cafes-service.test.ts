@@ -11,9 +11,7 @@ import {
   listDrinksPage,
   listLatestTasterDrinkReviews,
   listSimilarDrinks,
-  listTopDrinkLists,
   listTopDrinks,
-  listTopDrinksPage,
 } from './cafes-service';
 
 const ok = (data: unknown) => ({ data, error: null });
@@ -543,55 +541,6 @@ describe('listTopDrinks', () => {
   });
 });
 
-describe('listTopDrinksPage', () => {
-  it('reports the exact total, not the rows read, and the page count from it', async () => {
-    const ids = Array.from({ length: 20 }, (_, i) => `d${i}`);
-    const { client, calls } = createFakeSupabase({
-      // 1200 qualify, far above any read cap; only 20 come back for the page.
-      drink_ranks: ranks(ids, 1200),
-      ...hydration(ids),
-    });
-    const page = await listTopDrinksPage(client, { city: 'singapore' }, 3, 20);
-    expect([page.total, page.pageCount, page.drinks.length]).toEqual([1200, 60, 20]);
-    expect(calls).toContainEqual(
-      expect.objectContaining({ table: 'drink_ranks', method: 'range', args: [40, 59] })
-    );
-    expect(calls).toContainEqual(
-      expect.objectContaining({
-        table: 'drink_ranks',
-        method: 'select',
-        args: ['drink_id', { count: 'exact' }],
-      })
-    );
-  });
-
-  it('returns no rows past the last page but still the total', async () => {
-    const { client } = createFakeSupabase({ drink_ranks: ranks([], 25) });
-    const page = await listTopDrinksPage(client, { city: 'singapore' }, 9, 20);
-    expect(page.drinks).toEqual([]);
-    expect(page.total).toBe(25);
-  });
-});
-
-describe('listTopDrinkLists', () => {
-  it('counts each list exactly and leaves out empty ones', async () => {
-    const { client } = createFakeSupabase({
-      // One read per list, in ALL_DRINK_LISTS order: the first has 40 drinks, the rest none.
-      drink_ranks: [ranks(['d1', 'd2', 'd3'], 40), ranks([])],
-      ...hydration(['d1', 'd2', 'd3']),
-    });
-    const lists = await listTopDrinkLists(client);
-    expect(lists).toHaveLength(1);
-    expect(lists[0]).toMatchObject({ count: 40 });
-    expect(lists[0]?.drinks.map((d) => d.id)).toEqual(['d1', 'd2', 'd3']);
-  });
-
-  it('returns [] before the view exists', async () => {
-    const { client } = createFakeSupabase({ drink_ranks: missing });
-    expect(await listTopDrinkLists(client)).toEqual([]);
-  });
-});
-
 describe('listSimilarDrinks', () => {
   const drink = {
     id: 'd1',
@@ -672,16 +621,17 @@ describe('listDrinksPage', () => {
       ['style', 'latte'],
       ['area', 'Tiong Bahru'],
     ]);
+    // No second argument means ascending.
     expect(
-      calls.filter((c) => c.table === 'drink_ranks' && c.method === 'order').map((c) => c.args[0])
+      calls.filter((c) => c.table === 'drink_ranks' && c.method === 'order').map((c) => c.args)
     ).toEqual([
-      'qualifies',
-      'has_taster',
-      'list_score',
-      'list_count',
-      'list_priced',
-      'name',
-      'drink_id',
+      ['qualifies', { ascending: false }],
+      ['has_taster', { ascending: false }],
+      ['list_score', { ascending: false }],
+      ['list_count', { ascending: false }],
+      ['list_priced', { ascending: false }],
+      ['name'],
+      ['drink_id'],
     ]);
     expect(calls).toContainEqual(
       expect.objectContaining({ table: 'drink_ranks', method: 'range', args: [20, 39] })

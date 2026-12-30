@@ -7,21 +7,21 @@ vi.mock('@/features/products', () => ({ listCatalogue: async () => [] }));
 const state = vi.hoisted(() => ({
   cafesByCity: { singapore: [{ id: 'c1' }], 'johor-bahru': [] as unknown[] },
   tasters: [{ id: 't1' }] as unknown[],
-  drinkLists: [{ slug: 'singapore-hojicha-latte' }] as unknown[],
-  ranked: { singapore: [{ id: 'd1' }], 'johor-bahru': [] as unknown[] },
+  drinks: ['singapore', 'singapore hojicha'] as string[],
 }));
 
 vi.mock('./sitemap-counts', () => ({
   cityHasCafes: async (_: unknown, city: 'singapore' | 'johor-bahru') =>
     state.cafesByCity[city].length > 0,
+  cityHasDrinks: async (_: unknown, city: string, base?: string) =>
+    state.drinks.includes(base ? `${city} ${base}` : city),
   hasTrustedTasters: async () => state.tasters.length > 0,
 }));
 vi.mock('@/features/cafes', () => ({
   CITIES: [{ slug: 'singapore' }, { slug: 'johor-bahru' }],
   cityHref: (path: string, city: string) => `${path}?city=${city}`,
-  listTopDrinkLists: async () => state.drinkLists,
-  listTopDrinks: async (_: unknown, { city }: { city: 'singapore' | 'johor-bahru' }) =>
-    state.ranked[city],
+  drinksHref: ({ city, base }: { city: string; base?: string }) =>
+    ['/drinks?city=' + city, ...(base ? ['base=' + base] : [])].join('&'),
   listCafeSitemapEntries: async () => [
     { path: '/cafes/kurasu-bugis', lastModified: '2026-11-01T00:00:00Z' },
     { path: '/cafes/kurasu-bugis/hojicha-latte', lastModified: undefined },
@@ -48,26 +48,16 @@ describe('sitemap', () => {
     expect(urls).not.toContain('/cafes');
   });
 
-  it('leaves out the empty /top and /tasters indexes, matching their noindex', async () => {
+  it('leaves out the empty /tasters index, matching its noindex', async () => {
     state.tasters = [];
-    state.ranked.singapore = [];
-    const urls = await full();
-    expect(urls).not.toContain('/tasters');
-    expect(urls.filter((url) => url === '/top' || url.startsWith('/top?'))).toEqual([]);
+    expect(await full()).not.toContain('/tasters');
     state.tasters = [{ id: 't1' }];
-    state.ranked.singapore = [{ id: 'd1' }];
   });
 
-  it('lists /top only for the cities that have a ranked drink', async () => {
-    expect(await full()).toContain('/top?city=singapore');
-    expect(await full()).not.toContain('/top?city=johor-bahru');
-
-    state.ranked = { singapore: [], 'johor-bahru': [{ id: 'd2' }] };
-    const urls = await full();
-    expect(urls).toContain('/top?city=johor-bahru');
-    expect(urls).not.toContain('/top?city=singapore');
-    expect(urls).not.toContain('/top');
-    state.ranked = { singapore: [{ id: 'd1' }], 'johor-bahru': [] };
+  it('lists /drinks only for the city and tea combinations that have drinks', async () => {
+    const drinks = (await full()).filter((url) => url.startsWith('/drinks'));
+    // Johor Bahru has none here, and Singapore no matcha.
+    expect(drinks).toEqual(['/drinks?city=singapore', '/drinks?city=singapore&amp;base=hojicha']);
   });
 
   it('lists approved cafés and drinks', async () => {
@@ -86,10 +76,9 @@ describe('sitemap', () => {
     expect(urls).toContain('/about/how-we-rate');
   });
 
-  it('lists the drink top lists and no redirected page', async () => {
+  it('lists no redirected page', async () => {
     const urls = (await sitemap()).map((entry) => new URL(entry.url).pathname);
-    expect(urls).toContain('/top/singapore-hojicha-latte');
-    expect(urls).not.toContain('/top/teas');
+    expect(urls.filter((url) => url.startsWith('/top'))).toEqual([]);
     expect(urls).not.toContain('/regions/supply');
   });
 

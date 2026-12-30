@@ -20,9 +20,11 @@ const nextConfig: NextConfig = {
   // },
 
   async redirects() {
-    // Retired pages whose links are already out there. /top/teas/<slug> is redirected by its own
-    // page, which knows which Explore filter matches the list.
+    // Retired pages whose links are already out there. /top/<slug> and /top/teas/<slug> are
+    // redirected by their own pages, which know which list each slug named. The query, such as
+    // ?city=, carries over.
     return [
+      { source: '/top', destination: '/drinks', permanent: true },
       { source: '/top/teas', destination: '/explore', permanent: true },
       { source: '/regions/supply', destination: '/regions#supply', permanent: true },
     ];

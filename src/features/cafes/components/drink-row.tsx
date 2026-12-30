@@ -15,6 +15,8 @@ interface DrinkRowProps {
   drink: DrinkListing;
   // Set on lists that span cafés, such as similar drinks.
   showCafe?: boolean;
+  // The café's area after its name, where a list is browsed by place.
+  showArea?: boolean;
   // Set on lists that span cities, such as search results.
   showCity?: boolean;
   // A control such as a save button. It sits beside the link, never inside it.
@@ -25,7 +27,13 @@ const CARD = 'border-border hover:bg-muted/60 rounded-2xl border transition-colo
 const LINK =
   'focus-visible:ring-ring rounded-2xl p-5 focus-visible:ring-2 focus-visible:outline-none';
 
-export function DrinkRow({ drink, showCafe = false, showCity = false, action }: DrinkRowProps) {
+export function DrinkRow({
+  drink,
+  showCafe = false,
+  showArea = false,
+  showCity = false,
+  action,
+}: DrinkRowProps) {
   const facts = [
     STYLE_LABELS[drink.style],
     SERVING_LABELS[drink.serving],
@@ -38,11 +46,12 @@ export function DrinkRow({ drink, showCafe = false, showCity = false, action }: 
       className={action ? cn(LINK, 'block min-w-0 flex-1') : cn(CARD, LINK, 'block')}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="text-lg font-bold tracking-tight">{drink.name}</h3>
+        <h3 className="min-w-0 text-lg font-bold tracking-tight break-words">{drink.name}</h3>
         <CategoryBadge category={drink.base} />
       </div>
       <p className="text-muted-foreground mt-0.5 text-sm">
         {showCafe && `${drink.cafe.name} · `}
+        {showArea && drink.cafe.area && `${drink.cafe.area} · `}
         {showCity && `${cityBySlug(drink.cafe.citySlug)?.name} · `}
         {facts.join(' · ')}
       </p>

@@ -178,9 +178,39 @@ test.describe('public pages', () => {
     await expect(page.getByRole('link', { name: 'Directions' }).first()).toBeVisible();
   });
 
-  test('top lists renders', async ({ page }) => {
-    await page.goto('/top');
-    await expect(page.getByRole('heading', { level: 1, name: 'Top drinks' })).toBeVisible();
+  test('drinks lists drinks, or says there are none', async ({ page }) => {
+    await page.goto('/drinks');
+    await expect(page.getByRole('heading', { level: 1, name: 'Drinks' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Johor Bahru' })).toHaveAttribute(
+      'href',
+      '/drinks?city=johor-bahru'
+    );
+    const main = page.locator('#main-content');
+    await expect(
+      main
+        .locator('ul a[href^="/cafes/"]')
+        .first()
+        .or(main.getByText(/^No drinks (listed|match)/))
+    ).toBeVisible();
+  });
+
+  test('old drink list links redirect straight to the filtered list', async ({ request }) => {
+    const moved = async (path: string) => {
+      const response = await request.get(path, { maxRedirects: 0 });
+      return [response.status(), response.headers()['location']?.replace(/^https?:\/\/[^/]+/, '')];
+    };
+    expect(await moved('/top')).toEqual([308, '/drinks']);
+    expect(await moved('/top?city=johor-bahru')).toEqual([308, '/drinks?city=johor-bahru']);
+    expect(await moved('/top/singapore-hojicha-latte')).toEqual([
+      308,
+      '/drinks?city=singapore&base=hojicha&style=latte',
+    ]);
+    expect(await moved('/top/johor-bahru-matcha-iced-latte')).toEqual([
+      308,
+      '/drinks?city=johor-bahru&base=matcha&style=latte',
+    ]);
+    expect(await moved('/top/matcha')).toEqual([308, '/explore?category=matcha']);
+    expect((await request.get('/top/no-such-list-zzz')).status()).toBe(404);
   });
 
   test('retired tea and supply pages redirect permanently', async ({ request }) => {
@@ -196,27 +226,6 @@ test.describe('public pages', () => {
       '/explore?category=hojicha&sort=bestvalue',
     ]);
     expect((await request.get('/top/teas/no-such-list-zzz')).status()).toBe(404);
-  });
-
-  test.describe('old tea list links', () => {
-    // /top/matcha ends in not-found while too few teas are rated, and the browser logs that 404.
-    test.use({
-      allowedProblems: [
-        /^console: Failed to load resource: .*status of 404.* \(https?:\/\/[^/]+\/top\/matcha\)$/,
-      ],
-    });
-
-    test('an old /top tea list link never stays on a tea list', async ({ page }) => {
-      // /top/matcha forwards to /top/teas/matcha only once enough teas are rated, so it ends on
-      // the filtered Teas page or in not-found, never on a page of its own.
-      await page.goto('/top/matcha');
-      await page.waitForLoadState('networkidle');
-      if (page.url().includes('/explore')) {
-        await expect(page).toHaveURL(/\/explore\?category=matcha$/);
-      } else {
-        await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('Top drinks');
-      }
-    });
   });
 });
 
@@ -294,7 +303,7 @@ test.describe('search engine files', () => {
     // only the always-listed pages are checked.
     expect(sitemap).toContain('/explore</loc>');
     expect(sitemap).toContain('/regions</loc>');
-    expect(sitemap).not.toContain('/top/teas');
+    expect(sitemap).not.toContain('/top');
     expect(sitemap).not.toContain('/regions/supply');
   });
 });

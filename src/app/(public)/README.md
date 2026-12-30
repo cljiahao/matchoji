@@ -17,13 +17,17 @@ The "Log a drink" buttons on the home page, Explore and the journal open `LogDia
 
 `cafes/` holds the café list, café pages and drink pages (see its README).
 
-`top/` holds the drink top-lists index (per city, base and style) and `top/[slug]/` one drink list (`singapore-hojicha-latte`); `top/teas/` redirects the retired tea lists, and an old `/top/<tea-slug>` is a 308 to `/top/teas/<slug>`. The "No drinks rated yet" panel shows only when there are no taster reviews, ranked drinks, listed cafés or feed. Home reads `?city=` through `resolveCity`, else the city cookie, else Singapore.
+`drinks/` is the Drinks page: every café drink by city, tea, style and area (see its README).
+
+`top/` only redirects retired list addresses to `drinks/` and Explore.
+
+The "No drinks rated yet" panel shows only when there are no taster reviews, ranked drinks, listed cafés or feed. Home reads `?city=` through `resolveCity`, else the city cookie, else Singapore.
 
 `search/` finds cafés, drinks and teas by name (`noindex`).
 
 `tasters/` lists the trusted tasters (one quiet line when there are none) and `about/how-we-rate/` explains the taster and community scores and the disclosure labels in plain words.
 
-`error.tsx` takes `retry`, which re-fetches and re-renders the route (like `src/app/error.tsx` and `global-error.tsx`), and, with `not-found.tsx`, points to cafés, top drinks and Explore before teas.
+`error.tsx` takes `retry`, which re-fetches and re-renders the route (like `src/app/error.tsx` and `global-error.tsx`), and, with `not-found.tsx`, points to cafés, top drinks (which lands on `/drinks`) and Explore before teas.
 
 ## Contents
 
@@ -31,6 +35,7 @@ The "Log a drink" buttons on the home page, Explore and the journal open `LogDia
 - `account/`
 - `admin/`
 - `cafes/`
+- `drinks/`
 - `error.tsx`
 - `explore/`
 - `(home)/`
@@ -48,7 +53,7 @@ The "Log a drink" buttons on the home page, Explore and the journal open `LogDia
 
 ## Connectivity
 
-Home links into `cafes/`, `top/` and `explore/`; every page shares
+Home links into `cafes/`, `drinks/` (through `/top`) and `explore/`; every page shares
 `layout.tsx`'s navbar/footer shell, whose providers include the sign-in prompt that any
 write opens for signed-out visitors.
 
