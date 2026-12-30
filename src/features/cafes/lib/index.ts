@@ -15,7 +15,6 @@ export {
   drinksTitle,
   parseDrinkListSlug,
   retiredDrinkListKey,
-  topTeasHref,
   type DrinkListKey,
   type DrinksView,
 } from './drink-lists';
