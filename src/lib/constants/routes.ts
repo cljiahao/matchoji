@@ -4,7 +4,8 @@ export const PAGE_ROUTES = {
   EXPLORE: '/explore',
   TOP: '/top',
   REGIONS: '/regions',
-  SUPPLY: '/regions/supply',
+  // Link with a plain <a>: an in-app navigation scrolls before the section has streamed in.
+  SUPPLY: '/regions#supply',
   SHOPS: '/shops',
   CAFES: '/cafes',
   TASTERS: '/tasters',

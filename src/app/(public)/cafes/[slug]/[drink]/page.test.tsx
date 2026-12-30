@@ -147,6 +147,7 @@ describe('drink page', () => {
   const found = (over: Record<string, unknown>) => ({
     kind: 'found',
     drink: { ...drink, teaProductId: null, ...over },
+    cafeLocation: { lat: null, lng: null, address: null },
     tasterReviews: [],
     communityReviews: [],
     teaProduct: null,

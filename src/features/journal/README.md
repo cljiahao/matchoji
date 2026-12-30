@@ -17,7 +17,7 @@ The journal also holds café drink tastings: `JournalItem` is a tea `JournalEntr
 
 ## Connectivity
 
-`api/` reads the user's reviews (reusing the reviews feature's row mapping) and the `wishlist` and `drink_wishlist` tables; `lib/` turns entries into stats, month groups and the yearly recap; `components/` renders them for `/journal`, plus the want-to-try toggle that `products/[id]` mounts via `hooks/`.
+`api/` reads the user's reviews (reusing the reviews feature's row mapping) and the `wishlist` and `drink_wishlist` tables; `lib/` turns entries into stats, month groups and the yearly recap; `components/` renders them for `/journal` ("My drinks": Want to try, Rated, Teas), plus the want-to-try toggle that `products/[id]` mounts via `hooks/`.
 
 ## Parent
 

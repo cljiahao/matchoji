@@ -144,10 +144,10 @@ export function YearInTeaView({ recap }: { recap: YearInTea }) {
         )}
         <p>
           <Link
-            href="/journal"
+            href="/journal?tab=teas"
             className="text-brand inline-flex min-h-11 items-center font-semibold hover:underline"
           >
-            Back to your journal
+            Back to My drinks
           </Link>
         </p>
       </section>

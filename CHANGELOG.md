@@ -5,6 +5,10 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Changed
+
+- `/journal` is now "My drinks", with three tabs kept in the URL: Want to try (saved café drinks from both cities, where a drink taken off can be put back before leaving the page), Rated (your café drink ratings, with edit and delete) and Teas (tea stats, year links, taste profile, tea tastings and saved teas). It opens on Want to try, reads only what the open tab shows, and the year pages link back to the Teas tab. No migration.
+
 ### Added
 
 - Groundwork for the café guide redesign (design in `docs/superpowers/specs/2026-12-30-cafe-guide-redesign-design.md`): saved drinks with a "Want to try" button, the query behind the coming Drinks page, and saved drinks in the data export. Needs migration `20261230000000_drink_wishlist.sql`, which the owner applies in the Supabase SQL editor **before** the slices that read it are merged. No page shows the button or the query yet. In lists, an unrated drink or café no longer says "Not yet rated".
@@ -21,6 +25,7 @@ All notable changes to this project are documented here. Format follows
 
 ### Fixed
 
+- Opening `/regions/supply` or `/regions#supply` now lands on "Tea supply in numbers". The page is streamed, and a browser that finished loading before the section was in the document stayed at the top. A reload made before the section arrived now lands there too, unless the same tab had already shown the section: that reload still stays at the top. The footer's "Tea supply" link and the Learn guide's harvest link now keep their place on that section too. No migration.
 - Adding cafés as admin. Needs migration `20261113000000_admin_seeding.sql`, which the owner must apply in the Supabase SQL editor **before** this version is deployed. The account menu links admins to `/admin` with the number of cafés and drinks waiting. `/admin` opens on cafés and drinks, with waiting drinks grouped under their café; seller applications are hidden while the marketplace is parked.
 - A waiting café can be approved together with its waiting drinks, all or nothing, and rejecting it rejects them too, with the reason sent to each submitter. Every submitted field is shown and editable before approval (a waiting café's city included); a waiting café or drink's address follows a rename and is fixed once approved. Approved pages have View page and Copy link.
 - The café editor fills latitude and longitude from a pasted full Google Maps link or "lat, lng".

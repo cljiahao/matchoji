@@ -10,6 +10,8 @@ import {
   type YearValue,
 } from '@/features/supply';
 
+import { AnchoredSection } from './anchored-section';
+
 const number = (value: number) => value.toLocaleString('en-US');
 
 function Change({ points }: { points: YearValue[] }) {
@@ -188,7 +190,7 @@ function FiguresTable({ prefectures }: { prefectures: PrefectureSupply[] }) {
 export function SupplySection({ national, prefectures }: SupplyOverview) {
   return (
     // The margin keeps the heading clear of the sticky header when linked to.
-    <section id="supply" aria-labelledby="supply-heading" className="mt-14 scroll-mt-24">
+    <AnchoredSection id="supply" aria-labelledby="supply-heading" className="mt-14 scroll-mt-24">
       <h2 id="supply-heading" className="text-2xl font-bold tracking-tight">
         Tea supply in numbers
       </h2>
@@ -243,6 +245,6 @@ export function SupplySection({ national, prefectures }: SupplyOverview) {
           part of these statistics.
         </p>
       </div>
-    </section>
+    </AnchoredSection>
   );
 }
