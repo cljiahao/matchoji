@@ -133,7 +133,7 @@ export function ExploreFilters({ filters, regions, grades }: ExploreFiltersProps
               {titled && (
                 <p
                   id={`filter-grade-${group.category}`}
-                  className="text-muted-foreground mt-1 text-xs font-semibold tracking-wide uppercase lg:mt-2"
+                  className="text-muted-foreground mt-1 text-xs font-semibold lg:mt-2"
                 >
                   {GRADE_GROUP_TITLES[group.category]}
                 </p>

@@ -89,6 +89,8 @@ describe('SignInButton', () => {
   it('uses the given label', () => {
     useFake();
     render(<SignInButton label="Sign in to start your list" />);
+    expect(screen.getByRole('button')).toHaveClass('min-h-11');
+    expect(screen.getByRole('button')).not.toHaveClass('md:min-h-0');
     expect(screen.getByRole('button', { name: 'Sign in to start your list' })).toBeInTheDocument();
   });
 

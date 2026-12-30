@@ -43,7 +43,7 @@ export function SaveDrinkToggle({
       onClick={onToggle}
       className={cn(
         'bg-card',
-        !compact && 'min-h-11 md:min-h-0',
+        !compact && 'min-h-11',
         // The overlay is measured from inside the 1px border: 30px plus 7px a side is 44px.
         compact && 'relative h-8 w-8 rounded-full after:absolute after:-inset-[7px]',
         className

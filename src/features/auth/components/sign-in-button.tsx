@@ -24,7 +24,7 @@ export function SignInButton({
       type="button"
       variant={variant}
       onClick={() => prompt({ nextPath: nextPath?.() })}
-      className="min-h-11 md:min-h-0"
+      className="min-h-11"
     >
       {label}
     </Button>

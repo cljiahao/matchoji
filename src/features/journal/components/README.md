@@ -24,7 +24,7 @@ open, the maker's own guidance where published, else general advice, and a link 
 
 The compact want-to-try button extends its hit area to 44px without growing visually.
 
-`WantToTryButton` keeps a 44px minimum height on phones in its labelled form.
+`WantToTryButton` and `SaveDrinkButton` keep a 44px minimum height at every width in their labelled form.
 
 `StashEditor` fields and buttons are 44px tall.
 

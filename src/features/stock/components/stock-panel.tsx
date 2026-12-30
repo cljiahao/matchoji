@@ -79,7 +79,7 @@ export function StockPanel({
             size="sm"
             disabled={pending}
             onClick={() => report(value)}
-            className="bg-background min-h-11 rounded-full md:min-h-0"
+            className="bg-background min-h-11 rounded-full"
           >
             {STATUS[value].label}
           </Button>

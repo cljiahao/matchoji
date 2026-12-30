@@ -27,6 +27,8 @@ On phones `ProductRow` drops the empty score dash for an unrated tea and keeps "
 
 `ExploreFilters` takes the grades as groups and lists matcha grades apart from hojicha grades (sub-headings appear when both are present).
 
+`RatingInline` puts the numeral, heavier and larger, before its one star. The grade sub-headings in `ExploreFilters` are muted sentence case, not uppercase.
+
 ## Contents
 
 - `category-badge.tsx`

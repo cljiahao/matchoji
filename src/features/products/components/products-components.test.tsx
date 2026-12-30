@@ -97,6 +97,14 @@ describe('RatingInline', () => {
     expect(container.querySelector('svg')).toHaveClass('fill-hojicha');
   });
 
+  it('puts the numeral before the star', () => {
+    const { container } = render(<RatingInline avgStars={4.5} reviewCount={2} category="matcha" />);
+    const star = container.querySelector('svg')!;
+    expect(screen.getByText('4.5').compareDocumentPosition(star)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING
+    );
+  });
+
   it('says when a product is not yet rated', () => {
     render(<RatingInline avgStars={null} reviewCount={0} category="matcha" />);
     expect(screen.getByText('Not yet rated')).toBeInTheDocument();
