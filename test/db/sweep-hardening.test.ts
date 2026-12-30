@@ -4,7 +4,7 @@ import path from 'node:path';
 import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { SUPABASE_DIR, createMigratedDb } from '../support/supabase-db';
+import { SUPABASE_DIR, createMigratedDb, readSupabaseFile } from '../support/supabase-db';
 
 const ADMIN = '11111111-1111-4111-8111-111111111111';
 const ALICE = '22222222-2222-4222-8222-222222222222';
@@ -642,7 +642,11 @@ describe('20261112000000: drink_ranks, taster_stats and the latest-review index'
       path.join(SUPABASE_DIR, 'migrations/20261112000000_cafe_read_perf.sql'),
       'utf8'
     );
+    // Later migrations append columns to drink_ranks, which create or replace cannot take away,
+    // so the view is dropped for the rerun and the later shape restored after it.
+    await db.exec('drop view public.drink_ranks');
     await db.exec(sql);
+    await db.exec(readSupabaseFile('migrations/20261230000000_drink_wishlist.sql'));
     const idx = await rows<{ indexname: string }>(
       `select indexname from pg_indexes where indexname = 'reviews_latest_key_idx'`
     );

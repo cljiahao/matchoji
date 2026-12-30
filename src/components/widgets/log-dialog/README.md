@@ -2,7 +2,7 @@
 
 ## Purpose
 
-`LogDialog`, the app-wide way to log (navbar, mobile tab bar, home, Explore and the journal), titled "Log a drink" like its button. It opens straight on the café drink steps (`DrinkLogFlow`, `cafes`), with a secondary option for a tea brewed at home (`LogTastingFlow`, `reviews`), both loaded with `next/dynamic` on first use. `initial` starts elsewhere: `{ kind: 'drink', drink }` rates that drink, `{ kind: 'drink', cafe }` lists that café's drinks, `{ kind: 'tea', prep }` opens the tea flow with a recipe's brew settings. Logging needs an account, so a signed-out visitor gets the sign-in dialog instead, and the return path carries what they were logging.
+`LogDialog`, the app-wide way to rate (navbar, mobile tab bar, home, Explore and the journal), titled "Rate a drink". It opens straight on the café drink steps (`DrinkLogFlow`, `cafes`), with a secondary option for a tea brewed at home (`LogTastingFlow`, `reviews`), both loaded with `next/dynamic` on first use. `initial` starts elsewhere: `{ kind: 'drink', drink }` rates that drink, `{ kind: 'drink', cafe }` lists that café's drinks, `{ kind: 'tea', prep }` opens the tea flow with a recipe's brew settings. A signed-out visitor can pick a café and drink, and is asked to sign in before rating or adding, or before a home tea; where nothing is left to pick (a drink, a tea or a new café) the sign-in dialog comes at once. The return path carries what they chose.
 
 `LogDialogHost`, mounted around the app shell, owns the one dialog that every `LogDialog` button opens, so a page refresh after saving cannot remove it along with the button; focus returns to the button, or to `main` when it is gone. A `LogDialog` or `ResumeLog` rendered outside the shell brings a host of its own.
 

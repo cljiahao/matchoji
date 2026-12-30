@@ -53,6 +53,7 @@ function exportResults(overrides: Record<string, { data: unknown; error: unknown
     products: OK,
     my_cafes: OK,
     my_drinks: OK,
+    drink_wishlist: OK,
     ...overrides,
   };
 }
@@ -149,6 +150,23 @@ describe('exportMyData', () => {
     const missing = { data: null, error: { code: 'PGRST205', message: 'missing' } };
     const { client } = createFakeSupabase(exportResults({ my_cafes: missing, my_drinks: missing }));
     expect(await exportMyData(client, 'u1')).toMatchObject({ cafesAdded: [], drinksAdded: [] });
+  });
+
+  it('includes saved drinks, and none before their table exists', async () => {
+    const { client, calls } = createFakeSupabase(
+      exportResults({ drink_wishlist: { data: [{ drink_id: 'd1' }], error: null } })
+    );
+    expect(await exportMyData(client, 'u1')).toMatchObject({
+      drinksWantToTry: [{ drink_id: 'd1' }],
+    });
+    expect(calls.find((c) => c.table === 'drink_wishlist' && c.method === 'eq')?.args).toEqual([
+      'user_id',
+      'u1',
+    ]);
+
+    const missing = { data: null, error: { code: '42P01', message: 'missing' } };
+    const before = createFakeSupabase(exportResults({ drink_wishlist: missing }));
+    expect(await exportMyData(before.client, 'u1')).toMatchObject({ drinksWantToTry: [] });
   });
 
   it('throws other café read errors', async () => {

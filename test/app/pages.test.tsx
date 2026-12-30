@@ -3,7 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { createFakeBrowserClient, makeSession } from '../support/fake-browser-client';
+import { createFakeBrowserClient } from '../support/fake-browser-client';
 import { createFakeSupabase, type QueryResult } from '../support/fake-supabase';
 import { renderWithQuery } from '../support/render';
 
@@ -245,7 +245,7 @@ describe('Explore page', () => {
     expect(
       screen.getByText('No teas rated yet. Be the first to rate a matcha or hojicha.')
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Log a drink' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Rate a drink' })).toBeInTheDocument();
     expect(calls.some((c) => c.method === 'eq')).toBe(false);
   });
 
@@ -270,7 +270,7 @@ describe('Explore page', () => {
 
     expect(screen.getByText('No teas match “gyokuro”.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Clear filters' })).toHaveAttribute('href', '/explore');
-    expect(screen.queryByRole('button', { name: 'Log a drink' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Rate a drink' })).not.toBeInTheDocument();
   });
 
   it('treats an empty region as no match rather than an empty catalogue', async () => {
@@ -1320,73 +1320,9 @@ describe('Journal page', () => {
       },
     };
 
-    await JournalPage();
+    await JournalPage({ searchParams: Promise.resolve({}) });
 
     expect(order).toEqual(['connection', 'getUser']);
-  });
-
-  it('journal signed out shows sign-in', async () => {
-    useServer({});
-    renderWithQuery(await JournalPage());
-
-    expect(screen.getByRole('heading', { name: 'Your journal' })).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Sign in to start your journal' })
-    ).toBeInTheDocument();
-  });
-
-  it('invites a first tasting when the journal is empty', async () => {
-    useServer(
-      { reviews: { data: [], error: null }, wishlist: { data: [], error: null } },
-      { id: 'u1' }
-    );
-    renderWithQuery(await JournalPage());
-
-    expect(screen.getByText(/No tastings yet/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Log a drink' })).toBeInTheDocument();
-  });
-
-  it('journal lists tastings by month and the want-to-try list', async () => {
-    browser.current = createFakeBrowserClient({
-      session: makeSession({ id: 'u1' }),
-      results: { wishlist: { data: [{ product_id: 'p9' }], error: null } },
-    }).client;
-    useServer(
-      {
-        reviews: {
-          data: [reviewRow('r2', 'p1', '2026-10-05', 5), reviewRow('r1', 'p1', '2026-09-12', 3)],
-          error: null,
-        },
-        products: [
-          {
-            data: [{ id: 'p1', name: 'Kyoto Bancha', brand: 'Ippodo', category: 'hojicha' }],
-            error: null,
-          },
-          { data: [{ id: 'p9', name: 'Uji Gold', brand: null, category: 'matcha' }], error: null },
-        ],
-        wishlist: { data: [{ product_id: 'p9' }], error: null },
-      },
-      { id: 'u1' }
-    );
-    renderWithQuery(await JournalPage());
-
-    expect(screen.getByText('2 tastings')).toBeInTheDocument();
-    expect(screen.getByText('4.0')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'October 2026' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'September 2026' })).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: /Kyoto Bancha/ })[0]).toHaveAttribute(
-      'href',
-      '/products/p1'
-    );
-    expect(screen.getAllByText('Steeped · 5g · 300ml · 95°C')).toHaveLength(2);
-    expect(await screen.findByRole('link', { name: 'Uji Gold' })).toHaveAttribute(
-      'href',
-      '/products/p9'
-    );
-    expect(screen.getByRole('button', { name: 'Remove Uji Gold' })).toBeInTheDocument();
-    // Your taste reads one tea (its latest tasting), so it is an early read.
-    expect(screen.getByRole('heading', { name: 'Your taste' })).toBeInTheDocument();
-    expect(screen.getByText(/Early read from 1 tea/)).toBeInTheDocument();
   });
 });
 

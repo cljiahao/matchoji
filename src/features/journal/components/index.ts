@@ -1,7 +1,10 @@
 export { FreshnessHint } from './freshness-hint';
 export { JournalStatsStrip } from './journal-stats-strip';
 export { JournalTimeline } from './journal-timeline';
+export { MyDrinksTabs } from './my-drinks-tabs';
 export { PublicStatsStrip } from './public-stats-strip';
+export { SaveDrinkButton } from './save-drink-button';
+export { SavedDrinkList } from './saved-drink-list';
 export { StashEditor } from './stash-editor';
 export { TastingActions } from './tasting-actions';
 export { WantToTryButton } from './want-to-try-button';

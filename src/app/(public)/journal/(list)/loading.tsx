@@ -9,21 +9,11 @@ export default function JournalLoading() {
       aria-label="Loading"
     >
       <Skeleton className="h-10 w-56" />
-      <Skeleton className="mt-2 h-5 w-96 max-w-full" />
-      <Skeleton className="mt-8 h-28 w-full rounded-3xl" />
-      <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="space-y-3">
-          <Skeleton className="h-6 w-32" />
-          {Array.from({ length: 3 }, (_, i) => (
-            <Skeleton key={i} className="h-24 w-full rounded-2xl" />
-          ))}
-        </div>
-        <div className="space-y-3">
-          <Skeleton className="h-6 w-28" />
-          {Array.from({ length: 2 }, (_, i) => (
-            <Skeleton key={i} className="h-16 w-full rounded-2xl" />
-          ))}
-        </div>
+      <Skeleton className="mt-6 h-11 w-64 max-w-full" />
+      <div className="mt-8 grid gap-3 sm:grid-cols-2">
+        {Array.from({ length: 4 }, (_, i) => (
+          <Skeleton key={i} className="h-32 w-full rounded-2xl" />
+        ))}
       </div>
     </div>
   );

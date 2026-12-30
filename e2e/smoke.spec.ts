@@ -264,17 +264,16 @@ test.describe('café guide', () => {
 test.describe('interactions', () => {
   test('Log a drink asks a signed-out visitor to sign in', async ({ page }) => {
     await page.goto('/');
-    // Until the session resolves the button does nothing, so retry the click. Phones have the
-    // tab bar's "Log"; desktop has the navbar's "Log a drink".
-    await expect(async () => {
-      await page
-        .getByRole('button', { name: /^Log( a drink)?$/ })
-        .first()
-        .click();
-      await expect(page.getByRole('dialog', { name: 'Join Matchoji' })).toBeVisible({
-        timeout: 1_500,
-      });
-    }).toPass();
+    // Phones have the tab bar's "Log"; desktop has the navbar's "Log a drink". A signed-out
+    // visitor picks a café first, and is asked to sign in for a tea brewed at home.
+    await page
+      .getByRole('button', { name: /^(Log|Rate)( a drink)?$/ })
+      .first()
+      .click();
+    const flow = page.getByRole('dialog', { name: 'Rate a drink' });
+    await expect(flow.getByRole('combobox', { name: 'Search cafés' })).toBeVisible();
+    await flow.getByRole('button', { name: 'I brewed a tea at home' }).click();
+    await expect(page.getByRole('dialog', { name: 'Join Matchoji' })).toBeVisible();
   });
 
   test('the theme toggle switches to dark', async ({ page }) => {

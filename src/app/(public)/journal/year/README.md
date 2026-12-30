@@ -2,7 +2,7 @@
 
 ## Purpose
 
-`/journal/year` sends the visitor to the current year's recap.
+`/journal/year` sends the visitor to the current year's recap, which counts tea tastings only.
 
 ## Contents
 

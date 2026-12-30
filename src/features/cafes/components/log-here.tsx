@@ -5,44 +5,32 @@ import { createContext, useContext, useRef, useState, type ReactNode } from 'rea
 
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { useSession, useSignInPrompt } from '@/features/auth';
 
-import { logReturnPath } from '../lib/log-intent';
+import { LOG_DIALOG_CLASS } from '../lib/dialog-class';
 import { restoreFocus } from '../lib/restore-focus';
 import type { FlowCafe } from '../types';
 import { LazyDrinkLogFlow } from './lazy-drink-log-flow';
 
-const LogHereContext = createContext<{
-  open: (from: HTMLElement) => void;
-  disabled: boolean;
-} | null>(null);
+const LogHereContext = createContext<((from: HTMLElement) => void) | null>(null);
 
 // One dialog for a café page, above everything on it: saving a rating refreshes the page, which
 // can replace the empty drinks state, and a dialog owned by a button there would vanish with it.
 export function LogHere({ cafe, children }: { cafe: FlowCafe; children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const opener = useRef<HTMLElement | null>(null);
-  const { session, isLoading } = useSession();
-  const promptSignIn = useSignInPrompt();
 
+  // Signed out, the dialog opens too: the flow asks for sign-in once a drink is picked.
   function open(from: HTMLElement) {
-    if (!session) {
-      promptSignIn({
-        reason: 'Sign in to rate café drinks.',
-        nextPath: logReturnPath(window.location, { log: 'drink', logCafe: cafe.slug }),
-      });
-      return;
-    }
     opener.current = from;
     setIsOpen(true);
   }
 
   return (
-    <LogHereContext.Provider value={{ open, disabled: isLoading }}>
+    <LogHereContext.Provider value={open}>
       {children}
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent
-          className="max-h-[90dvh] overflow-y-auto rounded-3xl sm:max-w-lg"
+          className={LOG_DIALOG_CLASS}
           // There is no DialogTrigger to return focus to, so it goes back to the button used.
           onCloseAutoFocus={(event) => {
             event.preventDefault();
@@ -57,18 +45,17 @@ export function LogHere({ cafe, children }: { cafe: FlowCafe; children: ReactNod
 }
 
 export function LogHereButton() {
-  const logHere = useContext(LogHereContext);
-  if (!logHere) return null;
+  const open = useContext(LogHereContext);
+  if (!open) return null;
   return (
     <Button
       type="button"
       size="lg"
-      onClick={(event) => logHere.open(event.currentTarget)}
-      disabled={logHere.disabled}
+      onClick={(event) => open(event.currentTarget)}
       className="min-h-11"
     >
       <Plus aria-hidden="true" />
-      Log a drink here
+      Rate a drink here
     </Button>
   );
 }

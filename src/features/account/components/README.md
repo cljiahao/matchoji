@@ -10,6 +10,8 @@ needs the word "delete" typed before it acts. The name form counts characters an
 
 The export button revokes its download URL on a later tick, after the click. Deleting an account only reports success once the database function has run, mentions a failed photo cleanup, and the warning names drink ratings and the cafés and drinks the person added.
 
+`account-sections.test.tsx` stubs every table the export reads, saved drinks included.
+
 ## Contents
 
 - `account-sections.test.tsx`

@@ -7,7 +7,7 @@ renders inside. Navbar and footer share the `max-w-site` column so their edges l
 page content; the navbar carries the logo, a search pill for cafés, drinks and teas (`SiteSearchForm`, to `/search`; off on Explore and Search, which have their own),
 Cafés, Top and Tasters links and an "At home" menu (Teas, Learn, Regions; `MobileTabBar`, a fixed bottom bar with Home, Cafés,
 Log, Top and Journal, replaces them below `md`; Journal is also in the account menu), the global "Log a
-drink" dialog (`LogDialog`: a café drink or a tea; `SiteShell` mounts `LogDialogHost`, which owns it so a page refresh cannot close it, and `ResumeLog`, which reopens it after sign-in) and `NotificationBell` and `AuthStatus` (sign-in button or user menu). The footer has
+drink" dialog (`LogDialog`: a café drink or a tea; a signed-out visitor can pick a café and drink before signing in; `SiteShell` mounts `LogDialogHost`, which owns it so a page refresh cannot close it, and `ResumeLog`, which reopens it after sign-in) and `NotificationBell` and `AuthStatus` (sign-in button or user menu). The footer has
 the wordmark and tagline, the links the navbar lacks (Tea supply, Tea shops, How we rate, plus Regions and Learn
 on phones, where the tab bar has neither); there is no Sell link, and a fine-print row. "Tea supply" is a plain `<a>`: it points at a section of `/regions` that streams in, which a `Link` navigation scrolls past. `Providers` wraps the app in `SessionProvider`,
 so every component shares one sign-in session.

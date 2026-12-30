@@ -54,14 +54,14 @@ describe('MobileTabBar', () => {
     expect(screen.getByRole('link', { name: 'Tasters' })).toHaveAttribute('aria-current', 'page');
   });
 
-  it('logs a drink from the middle tab, asking a signed-out visitor to sign in', async () => {
+  it('opens the rating dialog from the middle tab, even when signed out', async () => {
     const fake = createFakeBrowserClient();
     supabase.current = fake.client;
     renderWithQuery(<MobileTabBar />);
     const log = await screen.findByRole('button', { name: 'Log' });
     await waitFor(() => expect(log).toBeEnabled());
     await userEvent.click(log);
-    expect(fake.auth.signInWithOAuth).toHaveBeenCalled();
-    expect(screen.queryByRole('dialog', { name: 'Log a drink' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Rate a drink' })).toBeInTheDocument();
+    expect(fake.auth.signInWithOAuth).not.toHaveBeenCalled();
   });
 });

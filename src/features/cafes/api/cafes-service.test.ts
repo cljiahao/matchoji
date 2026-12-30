@@ -7,6 +7,8 @@ import {
   listCafes,
   listCafeSitemapEntries,
   listCities,
+  listDrinkFilterOptions,
+  listDrinksPage,
   listLatestTasterDrinkReviews,
   listSimilarDrinks,
   listTopDrinkLists,
@@ -630,6 +632,126 @@ describe('listSimilarDrinks', () => {
       .filter((c) => c.table === 'drink_ranks' && c.method === 'order')
       .map((c) => c.args[0]);
     expect(order[0]).toBe('has_taster');
+  });
+});
+
+describe('listDrinksPage', () => {
+  const page = (rows: [string, boolean][], count = rows.length) => ({
+    data: rows.map(([drink_id, qualifies]) => ({ drink_id, qualifies })),
+    error: null,
+    count,
+  });
+
+  it('applies every filter, orders for the list and says which drinks qualify', async () => {
+    const { client, calls } = createFakeSupabase({
+      drink_ranks: page(
+        [
+          ['d2', true],
+          ['d1', false],
+        ],
+        41
+      ),
+      ...hydration(['d1', 'd2']),
+    });
+    const result = await listDrinksPage(client, {
+      city: 'singapore',
+      base: 'hojicha',
+      style: 'latte',
+      area: 'Tiong Bahru',
+      page: 2,
+    });
+
+    expect(result.drinks.map((d) => [d.id, d.qualifies])).toEqual([
+      ['d2', true],
+      ['d1', false],
+    ]);
+    expect([result.total, result.pageCount, result.page]).toEqual([41, 3, 2]);
+    expect(filtersOn(calls, 'drink_ranks')).toEqual([
+      ['city_slug', 'singapore'],
+      ['base', 'hojicha'],
+      ['style', 'latte'],
+      ['area', 'Tiong Bahru'],
+    ]);
+    expect(
+      calls.filter((c) => c.table === 'drink_ranks' && c.method === 'order').map((c) => c.args[0])
+    ).toEqual([
+      'qualifies',
+      'has_taster',
+      'list_score',
+      'list_count',
+      'list_priced',
+      'name',
+      'drink_id',
+    ]);
+    expect(calls).toContainEqual(
+      expect.objectContaining({ table: 'drink_ranks', method: 'range', args: [20, 39] })
+    );
+  });
+
+  it('ignores unknown filter values and refuses an unknown city', async () => {
+    const { client, calls } = createFakeSupabase({ drink_ranks: page([]) });
+    const result = await listDrinksPage(client, {
+      city: 'singapore',
+      base: 'coffee' as never,
+      style: 'iced_latte' as never,
+      area: '',
+      page: 'abc' as never,
+    });
+    expect(result).toEqual({ drinks: [], total: 0, pageCount: 1, page: 1 });
+    expect(filtersOn(calls, 'drink_ranks')).toEqual([['city_slug', 'singapore']]);
+    await expect(listDrinksPage(client, { city: 'tokyo' as never })).rejects.toThrow();
+  });
+
+  it('keeps the total for a page past the end', async () => {
+    const { client } = createFakeSupabase({
+      drink_ranks: [
+        { data: null, error: { code: 'PGRST103' } },
+        { data: [{ drink_id: 'd1', qualifies: false }], error: null, count: 25 },
+      ],
+    });
+    expect(await listDrinksPage(client, { city: 'singapore', page: 9 })).toEqual({
+      drinks: [],
+      total: 25,
+      pageCount: 2,
+      page: 9,
+    });
+  });
+
+  it('is empty before the view exists and throws other errors', async () => {
+    const gone = createFakeSupabase({ drink_ranks: missing });
+    expect((await listDrinksPage(gone.client, { city: 'singapore' })).total).toBe(0);
+    const error = { code: '42703', message: 'column does not exist' };
+    const broken = createFakeSupabase({ drink_ranks: { data: null, error } });
+    await expect(listDrinksPage(broken.client, { city: 'singapore' })).rejects.toBe(error);
+  });
+});
+
+describe('listDrinkFilterOptions', () => {
+  it('lists each style and area with drinks once, for the city and base', async () => {
+    const { client, calls } = createFakeSupabase({
+      drink_ranks: ok([
+        { style: 'other', area: 'Tiong Bahru' },
+        { style: 'latte', area: null },
+        { style: 'latte', area: 'Bugis' },
+        { style: 'other', area: 'Bugis' },
+      ]),
+    });
+    expect(await listDrinkFilterOptions(client, { city: 'singapore', base: 'matcha' })).toEqual({
+      styles: ['latte', 'other'],
+      areas: ['Bugis', 'Tiong Bahru'],
+    });
+    expect(filtersOn(calls, 'drink_ranks')).toEqual([
+      ['city_slug', 'singapore'],
+      ['base', 'matcha'],
+    ]);
+  });
+
+  it('offers nothing before the view exists', async () => {
+    const { client } = createFakeSupabase({ drink_ranks: missing });
+    expect(await listDrinkFilterOptions(client, { city: 'singapore' })).toEqual({
+      styles: [],
+      areas: [],
+    });
   });
 });
 

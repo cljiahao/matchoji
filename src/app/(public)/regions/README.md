@@ -14,6 +14,9 @@ animation, only while the page is still at the top. It stays out on back, and on
 already shown the section (noted in `sessionStorage`), where the browser restores the reader's place. On any other reload it waits for `load`, since the
 browser puts back the old position (the top) just after it.
 
+Known limit: the note is kept per tab, so after an earlier visit to `/regions` in the same tab, a
+reload of `/regions#supply` made before the figures arrive leaves the page at the top.
+
 Titled "Tea regions". Its `loading.tsx` skeleton is announced as a busy `status`.
 
 The sort pills keep a 44px minimum height on phones.

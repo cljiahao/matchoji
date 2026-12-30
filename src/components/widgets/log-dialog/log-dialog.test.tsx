@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { screen, waitFor, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -83,17 +83,17 @@ describe('LogDialog', () => {
   it('opens straight on the café drink steps, titled like its button', async () => {
     setup();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Log a drink' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Rate a drink' }));
 
-    expect(await screen.findByRole('dialog', { name: 'Log a drink' })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Rate a drink' })).toBeInTheDocument();
     expect(await screen.findByRole('combobox', { name: 'Search cafés' })).toBeInTheDocument();
   });
 
   it('still reaches the tea flow for a tea brewed at home', async () => {
     setup();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Log a drink' }));
-    await userEvent.click(await screen.findByRole('button', { name: /brewed at home/i }));
+    await userEvent.click(screen.getByRole('button', { name: 'Rate a drink' }));
+    await userEvent.click(await screen.findByRole('button', { name: /brewed a tea at home/i }));
 
     expect(await screen.findByRole('combobox', { name: 'Search products' })).toBeInTheDocument();
   });
@@ -101,41 +101,52 @@ describe('LogDialog', () => {
   it('initial drink skips the café steps', async () => {
     setup({ initial: { kind: 'drink', drink: DRINK } });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Log a drink' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Rate a drink' }));
 
     expect(await screen.findByRole('heading', { name: 'Rate Hojicha latte' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /brewed at home/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /brewed a tea at home/i })).not.toBeInTheDocument();
   });
 
   it('initial tea skips the café steps', async () => {
     setup({ initial: { kind: 'tea' } });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Log a drink' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Rate a drink' }));
 
     expect(await screen.findByRole('combobox', { name: 'Search products' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /brewed at home/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /brewed a tea at home/i })).not.toBeInTheDocument();
   });
 
   it('returns to the café step when reopened', async () => {
     setup();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Log a drink' }));
-    await userEvent.click(await screen.findByRole('button', { name: /brewed at home/i }));
+    await userEvent.click(screen.getByRole('button', { name: 'Rate a drink' }));
+    await userEvent.click(await screen.findByRole('button', { name: /brewed a tea at home/i }));
     await userEvent.keyboard('{Escape}');
-    await userEvent.click(screen.getByRole('button', { name: 'Log a drink' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Rate a drink' }));
 
     expect(await screen.findByRole('combobox', { name: 'Search cafés' })).toBeInTheDocument();
   });
 
-  it('asks signed-out visitors to sign in instead of opening', async () => {
+  it('lets a signed-out visitor start choosing, and signs in before a home tea', async () => {
     setup({}, null);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Log a drink' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Rate a drink' }));
+    expect(await screen.findByRole('combobox', { name: 'Search cafés' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'I brewed a tea at home' }));
 
     const prompt = await screen.findByRole('dialog', { name: 'Join Matchoji' });
-    expect(within(prompt).getByText('Sign in to log and rate what you try.')).toBeInTheDocument();
-    await waitFor(() =>
-      expect(screen.queryByRole('button', { name: /brewed at home/i })).not.toBeInTheDocument()
-    );
+    expect(within(prompt).getByText('Sign in to rate what you try.')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['tea', { kind: 'tea' as const }],
+    ['add-café', { kind: 'drink' as const, addCafe: true as const }],
+    ['drink', { kind: 'drink' as const, drink: DRINK }],
+  ])('asks a signed-out visitor to sign in straight away for a %s', async (_name, initial) => {
+    setup({ initial }, null);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Rate a drink' }));
+
+    expect(await screen.findByRole('dialog', { name: 'Join Matchoji' })).toBeInTheDocument();
   });
 });

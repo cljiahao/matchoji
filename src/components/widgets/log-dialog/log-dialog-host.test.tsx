@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
@@ -20,6 +20,7 @@ import { SiteShell } from '@/components/layout';
 import { SignInPromptProvider } from '@/features/auth';
 
 import { LogDialog } from './log-dialog';
+import { LogDialogHost, useOpenLog } from './log-dialog-host';
 
 const DRINK = {
   id: 'd1',
@@ -96,5 +97,57 @@ describe('one log dialog in the shell', () => {
     await userEvent.keyboard('{Escape}');
 
     await waitFor(() => expect(screen.getByRole('button', { name: 'Log first' })).toHaveFocus());
+  });
+});
+
+function OpenHost() {
+  const openLog = useOpenLog();
+  return <button onClick={(event) => openLog?.(undefined, event.currentTarget)}>Open</button>;
+}
+
+describe('while the session is loading', () => {
+  it('offers no add or home-tea action until it knows who is asking', async () => {
+    const fake = createFakeBrowserClient({
+      results: {
+        cafes: {
+          data: [{ id: 'c1', slug: 'kissa', name: 'Kissa', status: 'approved' }],
+          error: null,
+        },
+        drinks: { data: [], error: null },
+      },
+    });
+    let resolve: () => void = () => {};
+    const session = new Promise<{ data: { session: null } }>((done) => {
+      resolve = () => done({ data: { session: null } });
+    });
+    fake.auth.getSession.mockImplementation(() => session);
+    supabase.current = fake.client;
+    renderWithQuery(
+      <SignInPromptProvider>
+        <LogDialogHost>
+          <OpenHost />
+        </LogDialogHost>
+      </SignInPromptProvider>
+    );
+    const absent = (name: string) =>
+      expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+    await userEvent.click(await screen.findByRole('combobox', { name: 'Search cafés' }));
+    await userEvent.paste('Kissa');
+    const cafe = (await screen.findAllByRole('option', { name: /Kissa/ }))[0]!;
+    absent('Add this café');
+    absent('I brewed a tea at home');
+
+    await userEvent.click(cafe);
+    await screen.findByRole('combobox', { name: 'Search drinks' });
+    await waitFor(() => expect(screen.queryByText('Searching…')).not.toBeInTheDocument());
+    absent('Add a drink');
+
+    await act(async () => resolve());
+    expect(await screen.findByRole('button', { name: 'Add a drink' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(await screen.findByRole('button', { name: 'Add this café' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'I brewed a tea at home' })).toBeInTheDocument();
   });
 });
