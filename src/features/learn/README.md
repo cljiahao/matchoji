@@ -6,7 +6,7 @@ The Learn tab's content: courses (Matcha 101 and Hojicha at home, short lessons 
 recipe to make and log, with each learner's progress saved), recipes (dose, water, temperature,
 milk, steps, tips) and guides (grades, tools, storage, scarcity). Content is typed data in the repo rather than a CMS, so it
 is reviewed like code and every recipe's numbers are checked against what a tasting accepts.
-A recipe's "Log a tasting with this recipe" button opens the usual tasting dialog with its
+A recipe's "Rate a tea made with this recipe" button opens the usual tasting dialog with its
 prep method, dose, water and temperature already filled in.
 
 ## Contents

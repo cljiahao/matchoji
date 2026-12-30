@@ -267,7 +267,7 @@ export async function listRegionSummaries(supabase: Client): Promise<RegionSumma
 // search_teas returns at most this many, so merged spellings are held to it too.
 const PICKER_LIMIT = 10;
 
-// The tea picker in "Log a tasting": the search_teas function ranks matches by how closely
+// The tea picker in "Rate a tea": the search_teas function ranks matches by how closely
 // they read (pg_trgm), so a typo still finds the tea. It returns approved teas plus the caller's
 // own teas awaiting review, so logging one again does not create a duplicate. It is asked once
 // per spelling of hojicha, and the lists take turns so each keeps the function's ranking.

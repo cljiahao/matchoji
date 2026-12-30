@@ -97,7 +97,7 @@ describe('Recipe page', () => {
     renderWithQuery(
       <SignInPromptProvider>{await RecipePage(params('usucha'))}</SignInPromptProvider>
     );
-    await userEvent.click(screen.getByRole('button', { name: 'Log a tasting with this recipe' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Rate a tea made with this recipe' }));
     expect(
       await screen.findByText('Sign in to log and rate the teas you try.')
     ).toBeInTheDocument();

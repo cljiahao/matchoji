@@ -34,7 +34,7 @@ export function LogTastingDialog({ trigger, prep }: LogTastingDialogProps) {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        {trigger ?? <Button className="min-h-11">Log a tasting</Button>}
+        {trigger ?? <Button className="min-h-11">Rate a tea</Button>}
       </DialogTrigger>
       <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-3xl sm:max-w-lg">
         <LogTastingFlow prep={prep} onClose={() => handleOpenChange(false)} />

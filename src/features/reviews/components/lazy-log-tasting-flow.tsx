@@ -9,7 +9,7 @@ import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/di
 export const LogTastingFlow = dynamic(() => import('./log-tasting-flow'), {
   loading: () => (
     <DialogHeader>
-      <DialogTitle>Log a tasting</DialogTitle>
+      <DialogTitle>Rate a tea</DialogTitle>
       <DialogDescription>Loading…</DialogDescription>
     </DialogHeader>
   ),

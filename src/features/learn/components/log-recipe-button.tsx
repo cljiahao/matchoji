@@ -20,7 +20,7 @@ export function LogRecipeButton({ recipe }: { recipe: Recipe }) {
       trigger={
         <Button className="min-h-11">
           <Plus aria-hidden="true" />
-          Log a tasting with this recipe
+          Rate a tea made with this recipe
         </Button>
       }
     />

@@ -10,7 +10,7 @@ floor); it returns those teas and the total, plus each rated tea's two most-noti
 `listGradeOptions` lists the grades among the other matches, grouped by category (matcha first). `searchProducts` calls the
 `search_teas` database function, which ranks typo-tolerant matches. `listRegionSummaries` returns every region with its tea counts and supply levels; each
 product carries `supply`, its category's level in its region, and `shopUrl`. Explore, the shelves and the region counts read approved teas only;
-`searchProducts` (the "Log a tasting" picker) returns approved teas plus the searcher's own
+`searchProducts` (the "Rate a tea" picker) returns approved teas plus the searcher's own
 teas awaiting review; it asks `search_teas` once per spelling of hojicha and takes turns between the ranked lists. Every product carries its reference `price` (from `catalogue_teas` for lists; for a tea's page,
 the pack price on `products` and its band from `tea_prices`, read only for an approved priced
 tea). Card flavour notes come from `tea_taste_profiles` (which counts private tasters too), and a failed region or

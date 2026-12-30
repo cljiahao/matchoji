@@ -38,7 +38,7 @@ export interface Guide {
 }
 
 export interface LessonPractice {
-  // The recipe to make; its page has the "Log a tasting with this recipe" button.
+  // The recipe to make; its page has the "Rate a tea made with this recipe" button.
   recipeSlug: string;
   prompt: string;
 }
