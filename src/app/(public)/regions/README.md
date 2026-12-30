@@ -18,8 +18,8 @@ but only when the address ends in `#supply` (a plain `/regions` page would other
 "top") and only once its jump has run (a reload reloaded again before that has no place of its
 own to record). A reload with no such note, or an away note, waits for `load`, since the browser
 puts the old position (the top) back just after it, and then jumps if the page is still at the
-top. Navigation timing counts only for the document's first mount, so a mount after an in-app
-link and Back behaves like a normal navigation. Blocked storage leaves a reload to the browser.
+top. Navigation timing counts only for the component's first mount in the document, even when an
+in-app link from another page led there; any later mount behaves like a normal navigation. Blocked storage leaves a reload to the browser.
 
 Titled "Tea regions". Its `loading.tsx` skeleton is announced as a busy `status`.
 

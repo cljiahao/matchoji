@@ -14,6 +14,7 @@ import { JournalTimeline } from './journal-timeline';
 
 const drinkEntry: DrinkJournalEntry = {
   ...makeReview({
+    id: 'r-drink',
     tastedOn: '2026-09-05',
     productId: null,
     drinkId: 'd1',

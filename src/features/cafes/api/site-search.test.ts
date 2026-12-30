@@ -52,13 +52,16 @@ describe('searchSite', () => {
 
     expect(found.cafes.map((c) => c.slug)).toEqual(['cafe-c1']);
     expect(found.drinks.map((d) => [d.slug, d.cafe.slug])).toEqual([['drink-d1', 'cafe-c1']]);
+    // The drinks' café lookup carries the same filters, so read the ones chained onto the name
+    // search itself.
+    const at = calls.findIndex((c) => c.table === 'cafes' && c.method === 'ilike');
+    expect(calls[at].args).toEqual(['name', '%latte%']);
+    expect(calls.slice(at + 1, at + 3).map((c) => [c.method, ...c.args])).toEqual([
+      ['eq', 'status', 'approved'],
+      ['is', 'merged_into', null],
+    ]);
     expect(calls.filter((c) => c.table === 'cafes')).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ method: 'eq', args: ['status', 'approved'] }),
-        expect.objectContaining({ method: 'is', args: ['merged_into', null] }),
-        expect.objectContaining({ method: 'limit', args: [SEARCH_LIMIT] }),
-        expect.objectContaining({ method: 'ilike', args: ['name', '%latte%'] }),
-      ])
+      expect.arrayContaining([expect.objectContaining({ method: 'limit', args: [SEARCH_LIMIT] })])
     );
   });
 
