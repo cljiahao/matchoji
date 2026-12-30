@@ -137,7 +137,7 @@ export function RateProductForm({
         userId: session.user.id,
         photo,
       });
-      toast.success('Tasting logged.');
+      toast.success('Rating saved.');
       form.reset(emptyReview());
       setPhoto(null);
       onLogged?.();

@@ -1,37 +1,40 @@
 // @vitest-environment jsdom
 import { render } from '@testing-library/react';
+import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-
-import { AnchoredSection } from './anchored-section';
 
 const scrollIntoView = vi.fn<(arg?: boolean | ScrollIntoViewOptions) => void>();
 const scrollTo = vi.fn<(arg?: ScrollToOptions) => void>();
+const KEY = 'place:/regions#supply';
 
 type Options = {
   hash?: string;
   scrollY?: number;
   type?: string;
-  lastPlace?: 'top' | number;
-  sectionTop?: number;
+  lastPlace?: 'top' | 'away';
+  // A new document starts with fresh module state; a later mount in the same one does not.
+  sameDocument?: boolean;
+  strict?: boolean;
 };
 
-function open({
+async function open({
   hash = '#supply',
   scrollY = 0,
   type = 'navigate',
   lastPlace,
-  sectionTop = 0,
+  sameDocument = false,
+  strict = false,
 }: Options = {}) {
-  if (lastPlace !== undefined) sessionStorage.setItem('place:/regions#supply', String(lastPlace));
+  if (!sameDocument) vi.resetModules();
+  const { AnchoredSection } = await import('./anchored-section');
+  if (lastPlace) sessionStorage.setItem(KEY, lastPlace);
   window.history.replaceState(null, '', `/regions${hash}`);
   vi.stubGlobal('scrollY', scrollY);
-  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
-    top: sectionTop,
-  } as DOMRect);
   vi.spyOn(performance, 'getEntriesByType').mockReturnValue([
     { type } as unknown as PerformanceEntry,
   ]);
-  return render(<AnchoredSection id="supply">figures</AnchoredSection>);
+  const section = <AnchoredSection id="supply">figures</AnchoredSection>;
+  return render(strict ? <StrictMode>{section}</StrictMode> : section);
 }
 
 describe('AnchoredSection', () => {
@@ -51,139 +54,158 @@ describe('AnchoredSection', () => {
     sessionStorage.clear();
   });
 
-  it('scrolls to itself, without motion, when the address points at it', () => {
-    open();
+  it('scrolls to itself, without motion, when the address points at it', async () => {
+    await open();
     expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({ behavior: 'instant' });
   });
 
-  it('scrolls on a reload that came before the section was ever shown', () => {
-    open({ type: 'reload' });
-    vi.advanceTimersByTime(100);
+  it('scrolls on a reload that came before the section was ever shown', async () => {
+    await open({ type: 'reload' });
+    vi.runAllTimers();
     expect(scrollIntoView).toHaveBeenCalledOnce();
   });
 
   // The second load never reaches the figures, so the browser saves the top as the place and the
   // third load has nothing to restore.
-  it('puts the reader back on a reload that follows a page which showed the figures and one cut off before them', () => {
-    const first = open({ sectionTop: 96 });
-    vi.stubGlobal('scrollY', 1446);
-    window.dispatchEvent(new Event('pagehide'));
-    expect(sessionStorage.getItem('place:/regions#supply')).toBe('-96');
-    first.unmount();
-    open({ type: 'reload', sectionTop: 1542 });
-    vi.advanceTimersByTime(100);
-    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ top: 1446, behavior: 'instant' });
-  });
-
-  // The browser restores only as far as the document had grown when it tried.
-  it('finishes a restore the browser cut short on a reload', () => {
-    open({ type: 'reload', lastPlace: -96, scrollY: 157, sectionTop: 1389 });
-    expect(scrollTo).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(100);
-    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ top: 1450, behavior: 'instant' });
-  });
-
-  // Its own reckoning, from the element it was anchored to, can land off the place by some pixels.
-  it('corrects a restore that overshot on a reload', () => {
-    open({ type: 'reload', lastPlace: -96, scrollY: 2004, sectionTop: 42 });
-    vi.advanceTimersByTime(100);
-    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ top: 1950, behavior: 'instant' });
-  });
-
-  it('leaves a reload alone when the browser has restored the place', () => {
-    open({ type: 'reload', lastPlace: -96, scrollY: 1446, sectionTop: 96 });
-    vi.advanceTimersByTime(100);
-    expect(scrollTo).not.toHaveBeenCalled();
-    expect(scrollIntoView).not.toHaveBeenCalled();
-  });
-
-  it('remembers how far down the reader was when the page goes', () => {
-    open({ type: 'navigate' });
-    window.dispatchEvent(new Event('pagehide'));
-    expect(sessionStorage.getItem('place:/regions#supply')).toBe('top');
+  it('scrolls on a reload that follows a page which showed the figures and one cut off before them', async () => {
+    const first = await open();
     vi.stubGlobal('scrollY', 300);
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
-      top: -200,
-    } as DOMRect);
     window.dispatchEvent(new Event('pagehide'));
-    expect(sessionStorage.getItem('place:/regions#supply')).toBe('200');
+    first.unmount();
+    scrollIntoView.mockClear();
+    await open({ type: 'reload' });
+    vi.runAllTimers();
+    expect(scrollIntoView).toHaveBeenCalledOnce();
   });
 
-  it('writes no note from a page that was not opened at the section', () => {
-    open({ hash: '' });
+  it('remembers whether the reader was at the top or away when the page goes', async () => {
+    await open();
     window.dispatchEvent(new Event('pagehide'));
-    expect(sessionStorage.getItem('place:/regions#supply')).toBeNull();
+    expect(sessionStorage.getItem(KEY)).toBe('top');
+    vi.stubGlobal('scrollY', 300);
+    window.dispatchEvent(new Event('pagehide'));
+    expect(sessionStorage.getItem(KEY)).toBe('away');
+  });
+
+  it('writes no note from a page that was not opened at the section', async () => {
+    await open({ hash: '' });
+    window.dispatchEvent(new Event('pagehide'));
+    expect(sessionStorage.getItem(KEY)).toBeNull();
   });
 
   // A plain /regions page must not leave "top" behind: the cut-off #supply load that follows it
   // has no restored place, so its reload still has to jump.
-  it('scrolls on a reload after a plain page of the same path went away', () => {
-    const plain = open({ hash: '' });
+  it('scrolls on a reload after a plain page of the same path went away', async () => {
+    const plain = await open({ hash: '' });
     window.dispatchEvent(new Event('pagehide'));
     plain.unmount();
-    open({ type: 'reload' });
-    vi.advanceTimersByTime(100);
+    await open({ type: 'reload' });
+    vi.runAllTimers();
     expect(scrollIntoView).toHaveBeenCalledOnce();
   });
 
   // The reload that is itself reloaded before its jump never showed the section, so it has
   // nothing to record, and the earlier note must survive it.
-  it('keeps the earlier note when a reload is reloaded before its jump', () => {
+  it('keeps the earlier note when a reload is reloaded before its jump', async () => {
     vi.spyOn(document, 'readyState', 'get').mockReturnValue('interactive');
-    open({ type: 'reload', lastPlace: -96 });
+    await open({ type: 'reload', lastPlace: 'away' });
     window.dispatchEvent(new Event('pagehide'));
-    expect(sessionStorage.getItem('place:/regions#supply')).toBe('-96');
+    expect(sessionStorage.getItem(KEY)).toBe('away');
   });
 
-  it('scrolls on the second reload when the first was reloaded before its jump', () => {
+  it('scrolls on the second reload when the first was reloaded before its jump', async () => {
     vi.spyOn(document, 'readyState', 'get').mockReturnValue('interactive');
-    const pending = open({ type: 'reload' });
+    const pending = await open({ type: 'reload' });
     window.dispatchEvent(new Event('pagehide'));
     pending.unmount();
-    open({ type: 'reload' });
+    await open({ type: 'reload' });
     window.dispatchEvent(new Event('load'));
     vi.runAllTimers();
     expect(scrollIntoView).toHaveBeenCalledOnce();
   });
 
-  it('records the place when the tab is hidden, and not when it is shown', () => {
-    open();
+  it('records the place when the tab is hidden, and not when it is shown', async () => {
+    await open();
     const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
     document.dispatchEvent(new Event('visibilitychange'));
-    expect(sessionStorage.getItem('place:/regions#supply')).toBeNull();
+    expect(sessionStorage.getItem(KEY)).toBeNull();
     visibility.mockReturnValue('hidden');
     vi.stubGlobal('scrollY', 300);
     document.dispatchEvent(new Event('visibilitychange'));
-    expect(sessionStorage.getItem('place:/regions#supply')).toBe('0');
+    expect(sessionStorage.getItem(KEY)).toBe('away');
   });
 
-  it('removes its listeners when unmounted', () => {
+  it('removes its listeners when unmounted', async () => {
     vi.spyOn(document, 'readyState', 'get').mockReturnValue('interactive');
     vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
-    const view = open({ type: 'reload' });
+    const view = await open({ type: 'reload' });
     view.unmount();
     window.dispatchEvent(new Event('pagehide'));
     document.dispatchEvent(new Event('visibilitychange'));
     window.dispatchEvent(new Event('load'));
     vi.runAllTimers();
-    expect(sessionStorage.getItem('place:/regions#supply')).toBeNull();
+    expect(sessionStorage.getItem(KEY)).toBeNull();
     expect(scrollIntoView).not.toHaveBeenCalled();
   });
 
-  it('waits for load on a reload, which puts the old position back just after it', () => {
+  it('waits for load on a reload, which puts the old position back just after it', async () => {
     vi.spyOn(document, 'readyState', 'get').mockReturnValue('interactive');
-    open({ type: 'reload' });
+    await open({ type: 'reload' });
     expect(scrollIntoView).not.toHaveBeenCalled();
     window.dispatchEvent(new Event('load'));
     vi.runAllTimers();
     expect(scrollIntoView).toHaveBeenCalledOnce();
   });
 
-  it('leaves a reload alone when storage is blocked', () => {
+  it('leaves a reload alone when storage is blocked', async () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('blocked');
     });
-    open({ type: 'reload' });
+    await open({ type: 'reload' });
+    vi.runAllTimers();
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  // The browser may restore short of the section or past it; either way the reader stays.
+  it('moves nothing on a reload that restored a scrolled place', async () => {
+    await open({ type: 'reload', lastPlace: 'away', scrollY: 157 });
+    vi.runAllTimers();
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+
+  it('moves nothing when the reader scrolls while the jump is pending', async () => {
+    vi.spyOn(document, 'readyState', 'get').mockReturnValue('interactive');
+    await open({ type: 'reload' });
+    vi.stubGlobal('scrollY', 400);
+    window.dispatchEvent(new Event('load'));
+    vi.runAllTimers();
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  // Navigation timing still says reload after an in-app link and Back, but that mount is a
+  // client-side one and must not use the reload's note.
+  it('moves nothing on a later mount, at a scrolled position, after a reload', async () => {
+    const first = await open({ type: 'reload' });
+    vi.runAllTimers();
+    first.unmount();
+    scrollIntoView.mockClear();
+    await open({ type: 'reload', scrollY: 300, sameDocument: true });
+    vi.runAllTimers();
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  it('treats a later mount as a normal navigation, whatever the note says', async () => {
+    const first = await open({ type: 'reload', lastPlace: 'top' });
+    vi.runAllTimers();
+    first.unmount();
+    await open({ type: 'reload', lastPlace: 'top', sameDocument: true });
+    expect(scrollIntoView).toHaveBeenCalledOnce();
+  });
+
+  it("keeps a reload a reload through strict mode's second mount", async () => {
+    await open({ type: 'reload', lastPlace: 'top', strict: true });
+    vi.runAllTimers();
     expect(scrollIntoView).not.toHaveBeenCalled();
   });
 
@@ -193,8 +215,9 @@ describe('AnchoredSection', () => {
     ['the reader has scrolled', { scrollY: 40 }],
     ['the reader was at the top before a reload', { type: 'reload', lastPlace: 'top' }],
     ['the browser is restoring a back navigation', { type: 'back_forward' }],
-  ])('stays put when %s', (_, options) => {
-    open(options);
+  ])('stays put when %s', async (_, options) => {
+    await open(options);
+    vi.runAllTimers();
     expect(scrollIntoView).not.toHaveBeenCalled();
   });
 });

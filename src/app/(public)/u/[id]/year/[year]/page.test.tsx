@@ -52,6 +52,6 @@ describe('shared year page', () => {
     getPublicYear.mockResolvedValue(found);
     const meta = await generateMetadata(params(ID, '2026'));
     expect(meta.title).toBe("Mei's 2026 in tea");
-    expect(meta.description).toBe('Mei logged 4 tastings in 2026 on Matchoji.');
+    expect(meta.description).toBe('Mei gave 4 ratings in 2026 on Matchoji.');
   });
 });

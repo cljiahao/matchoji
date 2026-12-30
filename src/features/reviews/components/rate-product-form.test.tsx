@@ -99,7 +99,7 @@ describe('RateProductForm, signed in', () => {
       notes: 'nutty',
       photo_url: expect.stringMatching(/^https:\/\/cdn\.test\/user-1\//),
     });
-    expect(toast.success).toHaveBeenCalledWith('Tasting logged.');
+    expect(toast.success).toHaveBeenCalledWith('Rating saved.');
     expect(router.refresh).toHaveBeenCalled();
     expect(screen.getByRole('radio', { name: '4 stars' })).toHaveAttribute('aria-checked', 'false');
   });
