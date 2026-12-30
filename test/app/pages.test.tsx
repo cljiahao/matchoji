@@ -1357,7 +1357,7 @@ describe('static routes', () => {
     expect(screen.getByRole('link', { name: 'Regions' })).toHaveAttribute('href', '/regions');
     expect(screen.getByRole('link', { name: 'Tea supply' })).toHaveAttribute(
       'href',
-      '/regions/supply'
+      '/regions#supply'
     );
     expect(screen.getByRole('link', { name: 'Tea shops' })).toHaveAttribute('href', '/shops');
     expect(screen.getByRole('link', { name: 'How we rate' })).toHaveAttribute(

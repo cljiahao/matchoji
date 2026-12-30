@@ -18,7 +18,7 @@ describe('SiteFooter', () => {
     const nav = screen.getByRole('navigation', { name: 'More from Matchoji' });
     expect(within(nav).getByRole('link', { name: 'Tea supply' })).toHaveAttribute(
       'href',
-      '/regions/supply'
+      '/regions#supply'
     );
     expect(within(nav).getByRole('link', { name: 'Tea shops' })).toHaveAttribute('href', '/shops');
     expect(within(nav).getByRole('link', { name: 'How we rate' })).toHaveAttribute(

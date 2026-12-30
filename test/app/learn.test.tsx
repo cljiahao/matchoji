@@ -123,7 +123,7 @@ describe('Guide page', () => {
     expect(screen.getByRole('heading', { name: 'Matcha starts as tencha' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'See the harvest numbers' })).toHaveAttribute(
       'href',
-      '/regions/supply'
+      '/regions#supply'
     );
   });
 
