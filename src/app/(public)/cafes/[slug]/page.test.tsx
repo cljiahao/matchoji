@@ -265,6 +265,27 @@ describe('café page order', () => {
     expect(positions[0]).toBeGreaterThan(-1);
   });
 
+  it('lists a drink with only a community score above unrated ones, then by name', async () => {
+    const community = {
+      ...listing('d3', 'Matcha Latte', false),
+      scores: { ...scores, communityAvg: 3, communityCount: 1 },
+    };
+    state.page = {
+      kind: 'found',
+      cafe,
+      scores: { ...scores, communityAvg: 3, communityCount: 1 },
+      drinks: [
+        listing('d1', 'Hojicha Latte', false),
+        listing('d2', 'Iced Hojicha', false),
+        community,
+      ],
+    };
+    render(await CafePage(params('kurasu-bugis')));
+    expect(
+      screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)
+    ).toEqual(['Matcha Latte', 'Hojicha Latte', 'Iced Hojicha']);
+  });
+
   it('drops the drinks section when the only drink is in the verdict', async () => {
     const only = listing('d1', 'Hojicha Latte', true);
     state.page = { kind: 'found', cafe, scores: rated, drinks: [only] };

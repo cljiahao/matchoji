@@ -448,9 +448,11 @@ export async function getDrinkPage(
   ]);
   const drinkRating = ratingError ? emptyOrThrow(ratingError, null) : rating;
 
+  const cafe = toCafe(cafeRow);
   return {
     kind: 'found',
-    drink: { ...toDrink(row), scores: toScores(drinkRating), cafe: cafeSummary(toCafe(cafeRow)) },
+    drink: { ...toDrink(row), scores: toScores(drinkRating), cafe: cafeSummary(cafe) },
+    cafeLocation: { lat: cafe.lat, lng: cafe.lng, address: cafe.address },
     tasterReviews: reviews.filter((r) => r.byTrustedTaster),
     communityReviews: reviews.filter((r) => !r.byTrustedTaster),
     teaProduct,

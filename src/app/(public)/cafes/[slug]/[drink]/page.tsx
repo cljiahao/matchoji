@@ -67,7 +67,7 @@ export default async function DrinkPage({ params }: DrinkPageProps) {
   // Merged and rejected drinks forward (to the survivor, or to the café) instead of 404ing.
   if (page.kind === 'redirect') permanentRedirect(page.to);
 
-  const { drink, tasterReviews, communityReviews, teaProduct } = page;
+  const { drink, cafeLocation, tasterReviews, communityReviews, teaProduct } = page;
   const similar = await listSimilarDrinks(await createClient(), drink, drink.cafe.citySlug);
   const facts = [
     STYLE_LABELS[drink.style],
@@ -77,6 +77,7 @@ export default async function DrinkPage({ params }: DrinkPageProps) {
   const listed = drink.status === 'approved';
   const mine = !listed && (await isMyDrink(await createClient(), drink.id));
   const directions = directionsHref({
+    ...cafeLocation,
     name: drink.cafe.name,
     area: drink.cafe.area,
     cityName: cityBySlug(drink.cafe.citySlug)?.name,

@@ -282,6 +282,19 @@ describe('getCafePage', () => {
 });
 
 describe('getDrinkPage', () => {
+  it('returns where the café is, for directions, from the row it already reads', async () => {
+    const { client, calls } = createFakeSupabase({
+      cafes: ok(cafeRow()),
+      drinks: ok(drinkRow()),
+      drink_ratings: ok(null),
+      'rpc:drink_reviews': ok([]),
+    });
+    const page = await getDrinkPage(client, 'kurasu-bugis', 'hojicha-latte');
+    if (page.kind !== 'found') throw new Error('expected found');
+    expect(page.cafeLocation).toEqual({ lat: 1.3, lng: 103.85, address: '1 Bugis St' });
+    expect(calls.filter((c) => c.table === 'cafes' && c.method === 'select')).toHaveLength(1);
+  });
+
   it('redirects rejected drink to café', async () => {
     const { client } = createFakeSupabase({
       cafes: ok(cafeRow()),

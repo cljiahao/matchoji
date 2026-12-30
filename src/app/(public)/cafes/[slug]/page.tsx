@@ -63,7 +63,11 @@ export default async function CafePage({ params }: CafePageProps) {
   const canLog = listed || mine;
   const directions = directionsHref({ ...cafe, cityName });
   const [verdict, ...moreVerdicts] = tasterReviews;
-  const otherDrinks = drinks.filter((drink) => drink.id !== verdict?.drink.id);
+  const isScored = ({ scores: s }: (typeof drinks)[number]) => s.tasterCount + s.communityCount > 0;
+  // A stable sort keeps the name order inside each group.
+  const otherDrinks = drinks
+    .filter((drink) => drink.id !== verdict?.drink.id)
+    .sort((a, b) => Number(isScored(b)) - Number(isScored(a)));
   // A review counts as a rating even before the score views catch up.
   const scored = scores.tasterCount > 0 || scores.communityCount > 0;
 
