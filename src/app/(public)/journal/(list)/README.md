@@ -2,7 +2,7 @@
 
 ## Purpose
 
-A route group with no URL segment: the `/journal` page and its skeleton. It keeps `loading.tsx` off `year/`, whose redirect and `notFound()` need a real status rather than a streamed 200.
+A route group with no URL segment: the `/journal` page ("My drinks") and its skeleton, which mirrors the title, tab row and cards. It keeps `loading.tsx` off `year/`, whose redirect and `notFound()` need a real status rather than a streamed 200.
 
 ## Contents
 

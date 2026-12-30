@@ -1,11 +1,21 @@
 import type { PrepMethod } from '@/features/reviews';
 
-import type { JournalEntry, JournalItem, JournalStats, PublicStats, Ranked } from '../types';
+import type {
+  DrinkJournalEntry,
+  JournalEntry,
+  JournalItem,
+  JournalStats,
+  PublicStats,
+  Ranked,
+} from '../types';
 
 // Drink tastings have no tea, so everything tea-shaped (counts, makers, regions, the taste
 // profile) is computed from these alone.
 export const teaEntries = (items: JournalItem[]): JournalEntry[] =>
   items.filter((e): e is JournalEntry => 'product' in e);
+
+export const drinkEntries = (items: JournalItem[]): DrinkJournalEntry[] =>
+  items.filter((e): e is DrinkJournalEntry => 'drink' in e);
 
 const TOP_NOTES = 3;
 // A "top maker" from one or two tastings is noise, so these wait for three.

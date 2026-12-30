@@ -11,13 +11,16 @@ source URL (Ippodo and Aiya; Marukyu Koyamaen states no figure, so it has none),
 `freshnessHint`, which falls back to general advice for any other maker. Add a maker only
 when its own site states a figure.
 
-`teaEntries(items)` narrows a mixed journal to its teas; `computeJournalStats`, `computePublicStats`, `buildYearInTea` and `qualifyingYears` take the mixed list and count teas only, so a drink review never counts toward the three-tasting bar or the favourites. `groupByMonth` keeps both kinds.
+`teaEntries(items)` narrows a mixed journal to its teas; `computeJournalStats`, `computePublicStats`, `buildYearInTea` and `qualifyingYears` take the mixed list and count teas only, so a drink review never counts toward the three-tasting bar or the favourites. `groupByMonth` keeps both kinds. `drinkEntries(items)` is the café-drink half, for the Rated tab.
+
+`my-drinks.ts` holds the My drinks tabs, their addresses and `parseMyDrinksTab`, which opens Want to try for any unknown value.
 
 ## Contents
 
 - `index.ts`
 - `journal-stats.test.ts`
 - `journal-stats.ts`
+- `my-drinks.ts`
 - `storage-guidance.test.ts`
 - `storage-guidance.ts`
 - `year-in-tea.test.ts`

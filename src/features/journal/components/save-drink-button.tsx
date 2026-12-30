@@ -14,11 +14,23 @@ interface SaveDrinkButtonProps {
   className?: string;
 }
 
+interface SaveDrinkToggleProps {
+  saved: boolean;
+  pending: boolean;
+  onToggle: () => void;
+  compact?: boolean;
+  className?: string;
+}
+
 // The label stays "Want to try" in both states so the accessible name matches what is
 // visible; aria-pressed and the filled mark carry the saved state.
-export function SaveDrinkButton({ drinkId, compact = false, className }: SaveDrinkButtonProps) {
-  const { saved, toggle, pending } = useSavedDrinkToggle(drinkId);
-
+export function SaveDrinkToggle({
+  saved,
+  pending,
+  onToggle,
+  compact = false,
+  className,
+}: SaveDrinkToggleProps) {
   return (
     <Button
       type="button"
@@ -28,7 +40,7 @@ export function SaveDrinkButton({ drinkId, compact = false, className }: SaveDri
       aria-label={compact ? 'Want to try' : undefined}
       title={compact ? 'Want to try' : undefined}
       disabled={pending}
-      onClick={toggle}
+      onClick={onToggle}
       className={cn(
         'bg-card',
         !compact && 'min-h-11 md:min-h-0',
@@ -40,4 +52,9 @@ export function SaveDrinkButton({ drinkId, compact = false, className }: SaveDri
       {!compact && 'Want to try'}
     </Button>
   );
+}
+
+export function SaveDrinkButton({ drinkId, ...props }: SaveDrinkButtonProps) {
+  const { saved, toggle, pending } = useSavedDrinkToggle(drinkId);
+  return <SaveDrinkToggle saved={saved} pending={pending} onToggle={toggle} {...props} />;
 }

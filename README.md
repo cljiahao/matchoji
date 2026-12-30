@@ -14,7 +14,7 @@ Café pages (`/cafes`, `/cafes/<slug>`, `/cafes/<slug>/<drink>`, and the `/c/<sl
 
 The top lists, "See all N" counts, similar drinks and the tasters page rank and count in SQL through the `drink_ranks` and `taster_stats` views (migration `20261112000000_cafe_read_perf.sql`, applied by hand before the deploy), so no total comes from a capped read.
 
-Saved café drinks ("Want to try") live in `drink_wishlist` (migration `20261230000000_drink_wishlist.sql`, applied by hand before the pages that use it ship); no page shows them yet.
+Saved café drinks ("Want to try") live in `drink_wishlist` (migration `20261230000000_drink_wishlist.sql`, applied by hand before the pages that use it ship); My drinks (`/journal`) lists them under Want to try, beside the Rated and Teas tabs.
 
 Writes that row-level security would silently refuse (editing or deleting a tasting or drink rating that is not yours, or that is already gone) are counted and reported as a failure instead of a false "saved", and a destructive confirm in the admin Tasters tab uses the shadcn alert dialog (`src/components/ui/alert-dialog.tsx`, backed by the `radix-ui` package). Account export covers every table that holds a person's own rows, including the teas they added, and leaves out the other person's id on notifications. Admins reach `/admin` from the account menu, which shows how many cafés and drinks are waiting; a café and its drinks can be approved in one step (migration `20261113000000_admin_seeding.sql`, applied by hand before the deploy). A researched set of 19 cafés and 40 drinks sits in `supabase/seed/20261229_cafes_and_drinks.sql`: the owner runs it by hand in the Supabase SQL editor and approves each café in `/admin`.
 
