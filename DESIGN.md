@@ -1,6 +1,6 @@
 ---
 name: Matchoji
-description: Rate and discover hojicha and matcha, one cup at a time.
+description: 'Find a hojicha or matcha worth the trip: café drinks in Singapore and Johor Bahru, rated drink by drink.'
 colors:
   matcha-green: '#2f5233'
   on-matcha-green: '#ffffff'
@@ -357,7 +357,7 @@ Pill-shaped and compact, like an app's.
 - **Primary:** deep matcha green, white 14px 500-weight text, 36px tall, 16px side padding (12px with an icon). Wherever a button is a standalone tap target (header "Rate a drink", account and admin forms, My drinks empty states) it keeps a 44px minimum height through `min-h-11`; the drawn height is only for buttons inside a denser control.
 - **Hover / Focus:** 90% green on hover; a 2px focus outline in the focus-ring grey, offset 2px.
 - **Outline:** white with a hairline border and hairline shadow; hover fills neutral-100. Used for "Want to try", "Directions", "Share" and "Continue with Google" (48px, full width).
-- **Scan label:** an outline button, full width and 44px tall, with a camera icon, at the top of the search step of the tea dialog (titled "Log a tasting"), reached through "I brewed a tea at home" under "Rate a drink", "Rate a tea" on My drinks, or a recipe. It reads "Reading label…" with a spinning loader while the photo is processed and is disabled then. Colours come from tokens only, so it holds in light and dark. It does not render at all until the server has label scanning switched on.
+- **Scan label:** an outline button, full width and 44px tall, with a camera icon, at the top of the search step of the tea dialog (titled "Rate a tea"), reached through "I brewed a tea at home" under "Rate a drink", "Rate a tea" on My drinks, or a recipe. It reads "Reading label…" with a spinning loader while the photo is processed and is disabled then. Colours come from tokens only, so it holds in light and dark. It does not render at all until the server has label scanning switched on.
 - **Compact save:** a 32px white circle named "Want to try" at the edge of a row or card; the bookmark fills when saved. Its hit area is 44px on drink rows, tea rows and cards.
 - **Drink page action row:** three pills, 44px tall: "Want to try" (outline), "Directions" (outline) and "Rate it" (primary). They share one row from sm; on phones "Rate it" takes its own full-width row. A drink awaiting review has no "Want to try".
 

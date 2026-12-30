@@ -51,6 +51,8 @@ category are priced), pending teas left out of the comparison, and that price ch
 
 `admin-review.test.ts` also covers photo credits: set, kept on a null image, cleared with the photo, the 120-character limit, admin-only, and refused on a suggested tea.
 
+`postgres-version.test.ts` checks the PGlite engine's Postgres major matches `major_version` in `supabase/config.toml` (17); `@electric-sql/pglite` is pinned to 0.4.6, the last release on 17.
+
 ## Contents
 
 - `account-and-review-edits.test.ts`
@@ -73,6 +75,7 @@ category are priced), pending teas left out of the comparison, and that price ch
 - `tea-price-history.test.ts`
 - `tea-prices.test.ts`
 - `marketplace.test.ts`
+- `postgres-version.test.ts`
 - `stock-reports.test.ts`
 - `tea-review-queue.test.ts`
 - `tea-taste-profiles.test.ts`

@@ -151,22 +151,67 @@ test.describe('public pages', () => {
     });
   }
 
-  // A first load that gets as far as the section scrolls to it, and the reload then restores that
-  // place. Answering it with an empty page makes the reload come first every time.
-  test('a reload before the figures arrived still lands on them', async ({ page }) => {
-    await page.route('**/regions', (route) =>
-      route.fulfill({
-        contentType: 'text/html',
-        body: '<!doctype html><link rel="icon" href="data:,"><title>Waiting</title>',
-      })
-    );
-    await page.goto('/regions#supply');
-    await page.unroute('**/regions');
-    await page.reload();
-    await expectClearOfHeader(
+  // The installed service worker answers some navigations itself, past page.route, so the empty
+  // page would sometimes never be served and these tests would test something else.
+  test.describe('loads cut off before the figures', () => {
+    test.use({ serviceWorkers: 'block' });
+
+    // A first load that gets as far as the section scrolls to it, and the reload then restores that
+    // place. Answering it with an empty page makes the reload come first every time.
+    test('a reload before the figures arrived still lands on them', async ({ page }) => {
+      await page.route('**/regions', (route) =>
+        route.fulfill({
+          contentType: 'text/html',
+          body: '<!doctype html><link rel="icon" href="data:,"><title>Waiting</title>',
+        })
+      );
+      await page.goto('/regions#supply');
+      await page.unroute('**/regions');
+      await page.reload();
+      await expectClearOfHeader(
+        page,
+        page.getByRole('heading', { level: 2, name: 'Tea supply in numbers' })
+      );
+    });
+
+    // The reload that comes between is cut off before the section, so the browser saves the top as
+    // the reader's place; the next reload must not read that as the reader having chosen the top.
+    test('a reload after a cut-off reload still lands on the figures', async ({ page }) => {
+      const heading = page.getByRole('heading', { level: 2, name: 'Tea supply in numbers' });
+      await page.goto('/regions#supply');
+      await expectClearOfHeader(page, heading);
+      await page.route('**/regions', (route) =>
+        route.fulfill({
+          contentType: 'text/html',
+          body: '<!doctype html><link rel="icon" href="data:,"><title>Waiting</title>',
+        })
+      );
+      await page.reload();
+      await page.unroute('**/regions');
+      await page.reload();
+      await expectClearOfHeader(page, heading);
+    });
+
+    // A plain /regions page is at the top whatever the reader does next, so it must not leave "top"
+    // as the place for the #supply load that follows it.
+    test('a reload of a cut-off #supply load still lands on the figures after a plain /regions page', async ({
       page,
-      page.getByRole('heading', { level: 2, name: 'Tea supply in numbers' })
-    );
+    }) => {
+      const heading = page.getByRole('heading', { level: 2, name: 'Tea supply in numbers' });
+      await page.goto('/regions');
+      await expect(heading).toBeVisible();
+      await page.goto('/explore');
+      await page.route('**/regions', (route) =>
+        route.fulfill({
+          contentType: 'text/html',
+          body: '<!doctype html><link rel="icon" href="data:,"><title>Waiting</title>',
+        })
+      );
+      await page.goto('/regions#supply');
+      await page.unroute('**/regions');
+      await page.reload();
+      await expectClearOfHeader(page, heading);
+    });
   });
 
   test('the tea pages share one row of section links', async ({ page }) => {

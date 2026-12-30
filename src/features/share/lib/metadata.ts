@@ -76,10 +76,10 @@ export function yearMetadata(year: {
   taster: string;
   tastings: number;
 }): Metadata {
-  const noun = year.tastings === 1 ? 'tasting' : 'tastings';
+  const noun = year.tastings === 1 ? 'rating' : 'ratings';
   return card(
     `${year.taster}'s ${year.year} in tea`,
-    `${year.taster} logged ${year.tastings} ${noun} in ${year.year} on Matchoji.`,
+    `${year.taster} gave ${year.tastings} ${noun} in ${year.year} on Matchoji.`,
     `/u/${year.id}/year/${year.year}`
   );
 }

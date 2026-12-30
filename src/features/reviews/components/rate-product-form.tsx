@@ -137,13 +137,13 @@ export function RateProductForm({
         userId: session.user.id,
         photo,
       });
-      toast.success('Tasting logged.');
+      toast.success('Rating saved.');
       form.reset(emptyReview());
       setPhoto(null);
       onLogged?.();
       router.refresh();
     } catch {
-      toast.error('Could not log that tasting. Your rating is still here — try again.');
+      toast.error('Could not save that rating. Your rating is still here — try again.');
     }
   }
 

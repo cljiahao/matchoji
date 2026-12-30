@@ -46,7 +46,7 @@ function setup(
 }
 
 async function openAndSearch(text: string) {
-  await userEvent.click(screen.getByRole('button', { name: 'Log a tasting' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Rate a tea' }));
   // One paste = one search request, so queued fake results line up with requests.
   await userEvent.click(await screen.findByRole('combobox', { name: 'Search products' }));
   await userEvent.paste(text);
@@ -152,7 +152,7 @@ describe('LogTastingDialog', () => {
     await openAndSearch('Kagoshima Gold');
     await userEvent.click(await screen.findByRole('button', { name: 'Add as new product' }));
     await userEvent.keyboard('{Escape}');
-    await userEvent.click(screen.getByRole('button', { name: 'Log a tasting' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Rate a tea' }));
 
     expect(await screen.findByRole('combobox', { name: 'Search products' })).toHaveValue('');
   });
@@ -162,12 +162,10 @@ describe('LogTastingDialog', () => {
   it('asks signed-out visitors to sign in instead of opening the form', async () => {
     const { auth } = setup({}, null);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Log a tasting' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Rate a tea' }));
 
     const prompt = await screen.findByRole('dialog', { name: 'Join Matchoji' });
-    expect(
-      within(prompt).getByText('Sign in to log and rate the teas you try.')
-    ).toBeInTheDocument();
+    expect(within(prompt).getByText('Sign in to rate the teas you try.')).toBeInTheDocument();
     expect(screen.queryByRole('combobox', { name: 'Search products' })).not.toBeInTheDocument();
 
     await userEvent.click(within(prompt).getByRole('button', { name: 'Continue with Google' }));
@@ -187,7 +185,7 @@ describe('LogTastingDialog', () => {
       </SignInPromptProvider>
     );
 
-    await userEvent.click(screen.getByRole('button', { name: 'Log a tasting' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Rate a tea' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
@@ -214,7 +212,7 @@ describe('LogTastingDialog label scan', () => {
   }
 
   async function scanPhoto() {
-    await userEvent.click(screen.getByRole('button', { name: 'Log a tasting' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Rate a tea' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Scan label' }));
     await userEvent.upload(
       screen.getByTestId('label-scan-input'),

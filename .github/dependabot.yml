@@ -16,6 +16,11 @@ updates:
     ignore:
       - dependency-name: '@types/node'
         update-types: [version-update:semver-major]
+      # pglite 0.5.0 moved the test database to Postgres 18, but production and
+      # supabase/config.toml are on 17; 0.4.6 is the last release on 17. Lift this when
+      # config.toml and the hosted database move.
+      - dependency-name: '@electric-sql/pglite'
+        versions: ['>=0.5.0']
     groups:
       minor-and-patch:
         update-types: [minor, patch]

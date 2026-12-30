@@ -99,7 +99,7 @@ describe('RateProductForm, signed in', () => {
       notes: 'nutty',
       photo_url: expect.stringMatching(/^https:\/\/cdn\.test\/user-1\//),
     });
-    expect(toast.success).toHaveBeenCalledWith('Tasting logged.');
+    expect(toast.success).toHaveBeenCalledWith('Rating saved.');
     expect(router.refresh).toHaveBeenCalled();
     expect(screen.getByRole('radio', { name: '4 stars' })).toHaveAttribute('aria-checked', 'false');
   });
@@ -287,7 +287,7 @@ describe('RateProductForm, signed in', () => {
 
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith(
-        'Could not log that tasting. Your rating is still here — try again.'
+        'Could not save that rating. Your rating is still here — try again.'
       )
     );
     expect(screen.getByRole('radio', { name: '5 stars' })).toHaveAttribute('aria-checked', 'true');

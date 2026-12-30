@@ -17,7 +17,7 @@ export default function LearnPage() {
       <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Learn</h1>
       <p className="text-muted-foreground mt-2 max-w-xl">
         How to make matcha and hojicha at home, and what to look for when you buy them. Each recipe
-        gives a starting dose, water and temperature you can log your tastings against.
+        gives a starting dose, water and temperature you can rate your own brews against.
       </p>
 
       <section aria-labelledby="courses-heading" className="mt-10">

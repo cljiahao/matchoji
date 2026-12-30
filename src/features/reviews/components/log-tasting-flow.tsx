@@ -91,7 +91,7 @@ export default function LogTastingFlow({ prep, onClose }: LogTastingFlowProps) {
     <>
       <DialogHeader>
         <DialogTitle>
-          {step === 'rate' && product ? `Rate ${product.name}` : 'Log a tasting'}
+          {step === 'rate' && product ? `Rate ${product.name}` : 'Rate a tea'}
         </DialogTitle>
         <DialogDescription>
           {step === 'search' && 'Find the hojicha or matcha you tried.'}

@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { useSignInPrompt } from '../hooks/use-sign-in-prompt';
 
 interface SignInButtonProps {
-  // The navbar shows it as secondary so "Log a tasting" stays the one primary action.
+  // The navbar shows it as secondary so "Rate a tea" stays the one primary action.
   variant?: 'default' | 'outline';
   label?: string;
   // Where to come back to, when it is not simply this page; read on click.
