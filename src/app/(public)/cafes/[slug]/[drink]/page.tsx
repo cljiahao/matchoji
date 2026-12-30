@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { cache } from 'react';
 
+import { Button } from '@/components/ui/button';
 import {
   BASE_LABELS,
   DrinkRow,
@@ -13,11 +14,14 @@ import {
   ScorePair,
   SlugSchema,
   cafeHref,
+  cityBySlug,
+  directionsHref,
   formatPrice,
   getDrinkPage,
   isMyDrink,
   listSimilarDrinks,
 } from '@/features/cafes';
+import { SaveDrinkButton } from '@/features/journal';
 import { CATEGORY_STYLES } from '@/features/products';
 import { ReviewItem } from '@/features/reviews';
 import { drinkJsonLd, drinkMetadata, serializeJsonLd } from '@/features/share';
@@ -72,12 +76,11 @@ export default async function DrinkPage({ params }: DrinkPageProps) {
   ].filter((fact): fact is string => fact !== null);
   const listed = drink.status === 'approved';
   const mine = !listed && (await isMyDrink(await createClient(), drink.id));
-  const rate = (
-    <div className="mt-6">
-      <RateThisDrink drink={drink} />
-    </div>
-  );
-  const noReviews = listed && tasterReviews.length === 0 && communityReviews.length === 0;
+  const directions = directionsHref({
+    name: drink.cafe.name,
+    area: drink.cafe.area,
+    cityName: cityBySlug(drink.cafe.citySlug)?.name,
+  });
 
   return (
     <>
@@ -107,7 +110,7 @@ export default async function DrinkPage({ params }: DrinkPageProps) {
             </Link>
             {drink.cafe.area && ` · ${drink.cafe.area}`}
           </p>
-          <h1 className="mt-1 text-4xl font-bold tracking-tight text-balance sm:text-5xl">
+          <h1 className="mt-1 text-4xl font-bold tracking-tight text-balance wrap-anywhere sm:text-5xl">
             {drink.name}
           </h1>
           <p className="mt-3 flex flex-wrap items-center gap-2 text-sm">
@@ -142,17 +145,16 @@ export default async function DrinkPage({ params }: DrinkPageProps) {
       </div>
 
       <div className="max-w-site mx-auto w-full px-6 py-10 sm:py-14">
-        {listed ? (
-          <>
-            <ScorePair scores={drink.scores} />
-            {rate}
-          </>
-        ) : (
-          <>
-            <PendingNotice kind="drink" mine={mine} />
-            {mine && rate}
-          </>
-        )}
+        {listed ? <ScorePair scores={drink.scores} /> : <PendingNotice kind="drink" mine={mine} />}
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          {listed && <SaveDrinkButton drinkId={drink.id} className="h-11 md:min-h-11" />}
+          <Button asChild variant="outline" size="lg" className="min-h-11">
+            <a href={directions} target="_blank" rel="noopener noreferrer">
+              Directions
+            </a>
+          </Button>
+          {(listed || mine) && <RateThisDrink drink={drink} />}
+        </div>
 
         {teaProduct && (
           <p className="mt-6 text-sm">
@@ -191,12 +193,6 @@ export default async function DrinkPage({ params }: DrinkPageProps) {
               ))}
             </ul>
           </section>
-        )}
-
-        {noReviews && (
-          <p className="bg-muted text-muted-foreground mt-10 rounded-3xl px-6 py-12 text-center">
-            No reviews yet.
-          </p>
         )}
 
         {similar.length > 0 && (

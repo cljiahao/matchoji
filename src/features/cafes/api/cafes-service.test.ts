@@ -785,6 +785,37 @@ describe('listLatestTasterDrinkReviews', () => {
     expect(calls.some((c) => c.table === 'reviews')).toBe(false);
   });
 
+  const taster = (id: string, tastedOn: string, createdAt: string) =>
+    reviewRow({ id, by_trusted_taster: true, tasted_on: tastedOn, created_at: createdAt });
+
+  it('puts the latest tasted first, however late it was entered, and breaks a tie by entry', async () => {
+    const { client } = createFakeSupabase({
+      ...ranked(),
+      latest_reviews: ok([
+        taster('old-post-entered-last', '2026-08-01', '2026-11-09T00:00:00Z'),
+        taster('tie-earlier-entry', '2026-11-05', '2026-11-05T00:00:00Z'),
+        taster('tie-later-entry', '2026-11-05', '2026-11-06T00:00:00Z'),
+      ]),
+      public_profiles: ok([{ id: 'u1', display_name: 'Mei' }]),
+    });
+    const latest = await listLatestTasterDrinkReviews(client, { city: 'singapore' });
+    expect(latest.map((l) => l.review.id)).toEqual([
+      'tie-later-entry',
+      'tie-earlier-entry',
+      'old-post-entered-last',
+    ]);
+  });
+
+  it('orders by tasting date then entry before each batch is capped', async () => {
+    const { client, calls } = createFakeSupabase({ ...ranked(), latest_reviews: ok([]) });
+    await listLatestTasterDrinkReviews(client, { city: 'singapore' });
+    const orders = calls.filter((c) => c.table === 'latest_reviews' && c.method === 'order');
+    expect(orders.map((c) => c.args)).toEqual([
+      ['tasted_on', { ascending: false }],
+      ['created_at', { ascending: false }],
+    ]);
+  });
+
   it('returns [] when the city has no drinks', async () => {
     const { client } = createFakeSupabase({ drink_ranks: ranks([]) });
     expect(await listLatestTasterDrinkReviews(client, { city: 'singapore' })).toEqual([]);

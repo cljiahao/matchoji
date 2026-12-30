@@ -43,7 +43,7 @@ export function RateThisDrink({ drink }: RateThisDrinkProps) {
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild disabled={sessionLoading}>
         <Button size="lg" className="min-h-11">
-          Rate this drink
+          Rate it
         </Button>
       </DialogTrigger>
       <DialogContent className={LOG_DIALOG_CLASS}>
