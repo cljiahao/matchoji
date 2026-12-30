@@ -278,7 +278,10 @@ test.describe('navigation', () => {
           .getByRole('navigation')
           .filter({ has: page.getByRole('link', { name: 'Matchoji' }) })
           .first();
-    await expect(menu.getByRole('link', { name: 'Drinks' })).toHaveAttribute('href', '/drinks');
+    await expect(menu.getByRole('link', { name: 'Drinks', exact: true })).toHaveAttribute(
+      'href',
+      '/drinks'
+    );
     await expect(menu.getByRole('link', { name: 'Cafés' })).toHaveAttribute('href', '/cafes');
     if (isMobile) {
       await expect(menu.getByRole('link', { name: 'My drinks' })).toHaveAttribute(
