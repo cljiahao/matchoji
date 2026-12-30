@@ -109,6 +109,20 @@ describe('TastingActions', () => {
     expect(fake.calls).toContainEqual({ table: 'reviews', method: 'eq', args: ['id', 'r1'] });
   });
 
+  it('keeps the tasting when the delete is called off', async () => {
+    const fake = createFakeBrowserClient({});
+    supabase.current = fake.client;
+    renderWithQuery(<TastingActions entry={entry} />);
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Delete your tasting of Kyoto Bancha' })
+    );
+    await userEvent.click(await screen.findByRole('button', { name: 'Keep it' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(fake.calls.some((c) => c.method === 'delete')).toBe(false);
+  });
+
   it('edits a café drink rating in the drink form, prefilled', async () => {
     const fake = createFakeBrowserClient({
       session: makeSession(),
