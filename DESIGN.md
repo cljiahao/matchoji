@@ -339,7 +339,7 @@ Flat by default. Depth is tonal: a warm grey tile on white, a 8% category tint b
 
 ### Named Rules
 
-**The Tile Not Shadow Rule.** A product is lifted off the page by its grey tile, never by a drop shadow. Hover on a tile darkens it slightly (brightness 0.97);
+**The Tile Not Shadow Rule.** A product is lifted off the page by its grey tile, never by a drop shadow. Hover on a tile darkens it slightly (brightness 0.97).
 
 ## Shapes
 

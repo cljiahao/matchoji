@@ -792,7 +792,7 @@
       },
       {
         "name": "The Tile Not Shadow Rule",
-        "body": "A product is lifted off the page by its grey tile, never by a drop shadow. Hover on a tile darkens it slightly (brightness 0.97);",
+        "body": "A product is lifted off the page by its grey tile, never by a drop shadow. Hover on a tile darkens it slightly (brightness 0.97).",
         "section": "elevation"
       }
     ],
