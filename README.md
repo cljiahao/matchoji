@@ -40,7 +40,7 @@ Browsers post events to the same-origin `/monitoring` tunnel, so the content sec
 
 ## Structure
 
-The 2026-11-03 impeccable critique (`docs/superpowers/specs/`) tuned empty-state copy and mobile spacing; `DESIGN.md` records the unrated-shelf rule.
+The 2026-11-03 impeccable critique (`docs/superpowers/specs/`) tuned empty-state copy and mobile spacing; `DESIGN.md` records how unrated teas and drinks are shown.
 
 ### Contents
 
