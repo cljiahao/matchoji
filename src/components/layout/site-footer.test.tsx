@@ -72,6 +72,16 @@ describe('SiteFooter', () => {
     expect(screen.queryByRole('link', { name: 'Tea supply' })).toBeNull();
   });
 
+  it('heads each group, so screen reader users can jump between them', () => {
+    renderWithQuery(<SiteFooter />);
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      'Matchoji',
+      'Find a drink',
+      'Make it at home',
+      'About',
+    ]);
+  });
+
   it('asks a signed-out visitor to sign in before suggesting a café', async () => {
     const fake = createFakeBrowserClient();
     supabase.current = fake.client;

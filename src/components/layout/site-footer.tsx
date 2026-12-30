@@ -43,9 +43,9 @@ const GROUPS = [
 function Group({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <div>
-      <p id={id} className="text-muted-foreground font-medium">
+      <h2 id={id} className="text-muted-foreground font-medium">
         {title}
-      </p>
+      </h2>
       <ul aria-labelledby={id} className="mt-1 flex flex-col items-start">
         {children}
       </ul>
@@ -58,7 +58,7 @@ export function SiteFooter({ links = [] }: SiteFooterProps) {
     <footer className="border-border w-full border-t">
       <div className="max-w-site mx-auto grid grid-cols-2 gap-x-6 gap-y-8 px-6 pt-10 pb-8 sm:grid-cols-4">
         <div className="col-span-2 sm:col-span-1">
-          <p className="text-brand text-lg font-extrabold tracking-tight">Matchoji</p>
+          <h2 className="text-brand text-lg font-extrabold tracking-tight">Matchoji</h2>
           <p className="text-muted-foreground mt-1 max-w-xs text-sm">{SITE_TAGLINE}.</p>
         </div>
 

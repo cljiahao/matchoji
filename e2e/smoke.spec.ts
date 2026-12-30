@@ -180,11 +180,12 @@ test.describe('public pages', () => {
   test('drinks lists drinks, or says there are none', async ({ page }) => {
     await page.goto('/drinks');
     await expect(page.getByRole('heading', { level: 1, name: 'Drinks' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Johor Bahru' })).toHaveAttribute(
+    // Scoped to main: the footer links both cities too.
+    const main = page.locator('#main-content');
+    await expect(main.getByRole('link', { name: 'Johor Bahru' })).toHaveAttribute(
       'href',
       '/drinks?city=johor-bahru'
     );
-    const main = page.locator('#main-content');
     await expect(
       main
         .locator('ul a[href^="/cafes/"]')
@@ -234,10 +235,10 @@ test.describe('café guide', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Hojicha and matcha cafés' })
     ).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Singapore' })).toBeVisible();
-    // Scoped to main: while a Suspense boundary streams in, React holds a hidden copy of its
-    // content outside main, and strict mode counts hidden matches too.
+    // Scoped to main: the footer links the city too, and while a Suspense boundary streams in,
+    // React holds a hidden copy of its content outside main, which strict mode counts.
     const main = page.locator('#main-content');
+    await expect(main.getByRole('link', { name: 'Singapore' })).toBeVisible();
     await expect(
       main
         .locator('ul a[href^="/cafes/"]')

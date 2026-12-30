@@ -20,13 +20,11 @@ The footer's `ThemeToggle` is Light, Dark and System radios over next-themes. Li
 
 `SiteShell` is the page frame the `(public)` layout and the root not-found page share: a "Skip to content" link (first focusable element, visible on focus), the navbar, `main#main-content`, the footer and the tab bar.
 
-The fine print also has "Is one of these photos yours? Ask us to take it down.", a link (new tab) to a prefilled GitHub issue for photo removal requests.
+"Photo removal requests" opens a prefilled GitHub issue in a new tab.
 
 Navbar, footer and tab-bar controls keep a 44px minimum touch target, including the "Rate a drink" button. The nav links, rating button and tab bar switch at `md` (768px), the wordmark is `shrink-0` so it never runs into the first link, and the search pill waits for `lg` so the row fits at every width. The tab bar's active badge uses the `brand-foreground` token so it stays legible in dark mode.
 
 `Providers` also turns Zod's JIT off (`z.config({ jitless: true })`): Zod's probe for `new Function` is reported as a CSP violation on every page under a policy with no `'unsafe-eval'`. `providers.test.tsx` holds that.
-
-On phones, search sits behind the header's search icon, labelled "Search".
 
 ## Contents
 
