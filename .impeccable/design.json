@@ -575,15 +575,15 @@
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Product name on the hero band; 36px on phones."
+        "purpose": "Product, café, drink and taster names; 36px on phones."
       },
       "section-title": {
         "displayName": "Section Title",
-        "purpose": "Shelf titles and product-page section heads."
+        "purpose": "Section titles on home and the café, drink and product pages."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Product names on shelf cards, two-line clamp."
+        "purpose": "Product names on shelf cards, two-line clamp; 18px on drink rows and verdict cards."
       },
       "body": {
         "displayName": "Body",
@@ -607,7 +607,7 @@
       },
       "score-md": {
         "displayName": "Score Medium",
-        "purpose": "Journal stats figures."
+        "purpose": "Score pair and teas stats figures."
       },
       "score-sm": {
         "displayName": "Score Small",
@@ -627,7 +627,7 @@
       {
         "name": "search-focus",
         "value": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
-        "purpose": "The 56px home search pill on focus."
+        "purpose": "The 56px search pill on /search on focus."
       },
       {
         "name": "dialog",
@@ -655,11 +655,6 @@
         "name": "marker-slide",
         "value": "600ms",
         "purpose": "Taste-slider marker slides from the low end to the crowd average; visible throughout, no fade."
-      },
-      {
-        "name": "circle-lift",
-        "value": "300ms ease-out, translateY(-4px)",
-        "purpose": "Category circle hover lift."
       },
       {
         "name": "reduced-motion",
@@ -703,8 +698,8 @@
       "name": "Search Pill",
       "kind": "input",
       "refersTo": "search-pill-lg",
-      "description": "The 56px home search; 40px in the header.",
-      "html": "<form class=\"ds-search\" role=\"search\"><span class=\"ds-search-icon\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"#6b6862\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg></span><input class=\"ds-search-input\" type=\"search\" placeholder=\"Search any matcha or hojicha\" aria-label=\"Search teas\"></form>",
+      "description": "The 56px search on /search; 40px in the header.",
+      "html": "<form class=\"ds-search\" role=\"search\"><span class=\"ds-search-icon\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"#6b6862\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg></span><input class=\"ds-search-input\" type=\"search\" placeholder=\"Search cafés, drinks and teas\" aria-label=\"Search cafés, drinks and teas\"></form>",
       "css": ".ds-search { position: relative; width: 420px; max-width: 100%; } .ds-search-icon { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); display: flex; pointer-events: none; } .ds-search-input { font-family: Figtree, sans-serif; width: 100%; height: 56px; padding: 0 20px 0 52px; border: 1px solid #e6e4df; border-radius: 9999px; background: #fff; color: #101010; font-size: 16px; transition: border-color 150ms; } .ds-search-input::placeholder { color: #6b6862; } .ds-search-input:hover { border-color: #d4d4d4; } .ds-search-input:focus-visible { border-color: #a3a3a3; box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1); outline: 2px solid oklch(0.35 0 0); outline-offset: 2px; }"
     },
     {
@@ -759,14 +754,14 @@
       "name": "Header Nav",
       "kind": "nav",
       "refersTo": "nav-bar",
-      "description": "Sticky 64px white header with green wordmark, section links and the Log action.",
-      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-mark\" href=\"#\">Matchoji</a><a class=\"ds-nav-link ds-active\" href=\"#\" aria-current=\"page\">Explore</a><a class=\"ds-nav-link\" href=\"#\">Journal</a><button class=\"ds-nav-cta\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M12 5v14\"/></svg>Log a tasting</button></nav>",
+      "description": "Sticky 64px white header with green wordmark, section links and the Rate a drink action.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-mark\" href=\"#\">Matchoji</a><a class=\"ds-nav-link ds-active\" href=\"#\" aria-current=\"page\">Drinks</a><a class=\"ds-nav-link\" href=\"#\">Cafés</a><a class=\"ds-nav-link\" href=\"#\">Teas</a><button class=\"ds-nav-cta\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M12 5v14\"/></svg>Rate a drink</button></nav>",
       "css": ".ds-nav { font-family: Figtree, sans-serif; display: flex; align-items: center; gap: 24px; height: 64px; padding: 0 24px; border-bottom: 1px solid #e6e4df; background: rgb(255 255 255 / 0.95); backdrop-filter: blur(4px); } .ds-nav-mark { font-size: 20px; font-weight: 800; letter-spacing: -0.025em; color: #2f5233; text-decoration: none; } .ds-nav-link { font-size: 14px; font-weight: 600; color: #6b6862; text-decoration: none; transition: color 150ms; } .ds-nav-link:hover, .ds-nav-link.ds-active { color: #101010; } .ds-nav-cta { font-family: Figtree, sans-serif; margin-left: auto; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: none; border-radius: 9999px; background: #2f5233; color: #fff; font-size: 14px; font-weight: 500; } .ds-nav-cta:hover { background: color-mix(in oklab, #2f5233 90%, transparent); } .ds-nav-link:focus-visible { outline: 2px solid oklch(0.35 0 0); outline-offset: 2px; } .ds-nav-cta:focus-visible { outline: 2px solid oklch(0.35 0 0); outline-offset: 2px; }"
     }
   ],
   "narrative": {
     "northStar": "The Tea Shop Shelf",
-    "overview": "Matchoji plays Vivino's shop-shelf grammar straight, for tea. The page is plain white; every product sits on its own warm grey tile the way a tin sits on a shop shelf, and when no photograph exists a flat-drawn tin in the tea's own colours stands in for it. Shelves scroll sideways, a filter rail sits on the left of Explore, and the product page opens on a category-tinted band carrying the tile, the name, a big score numeral and a one-tap star row.\n\nThe world is product-led and numeral-led. Type is a single sans (Figtree) doing all the work through weight: 700 for headings and product names, 800 for the score numeral and wordmark. Colour has three jobs and keeps them separate: deep matcha green for actions, jade and amber for category data, and an earthy set of flavour-family colours for the flavour cards. Everything interactive is a pill. Surfaces are flat; depth comes from tile against white, not from shadow.\n\nDensity is relaxed and browsable: wide shelves, 24px gutters, generous stacks between sections. Motion is limited to two data animations (bars grow, taste markers slide) and small hover lifts.",
+    "overview": "Matchoji plays Vivino's shop-shelf grammar straight, for tea. The page is plain white; every product sits on its own warm grey tile the way a tin sits on a shop shelf, and when no photograph exists a flat-drawn tin in the tea's own colours stands in for it. A filter rail sits on the left of the Teas page, and the product page opens on a category-tinted band carrying the tile, the name, a big score numeral and a one-tap star row. Café drinks read as hairline-bordered rows, and a trusted taster's verdict card leads home and the café page when there is one.\n\nThe world is product-led and numeral-led. Type is a single sans (Figtree) doing all the work through weight: 700 for headings and product names, 800 for the score numeral and wordmark. Colour has three jobs and keeps them separate: deep matcha green for actions, jade and amber for category data, and an earthy set of flavour-family colours for the flavour cards. Everything interactive is a pill. Surfaces are flat; depth comes from tile against white, not from shadow.\n\nDensity is relaxed and browsable: 24px gutters, generous stacks between sections. Motion is limited to two data animations (bars grow, taste markers slide) and small hover changes: a tile darkens, a rating star grows.",
     "keyCharacteristics": [
       "White page, warm grey shelf tiles (16px radius), flat-drawn tins when there is no photo.",
       "One sans, Figtree, weight as hierarchy; tabular 800 numerals for scores.",
@@ -797,7 +792,7 @@
       },
       {
         "name": "The Tile Not Shadow Rule",
-        "body": "A product is lifted off the page by its grey tile, never by a drop shadow. Hover on a tile darkens it slightly (brightness 0.97); category circles lift 4px.",
+        "body": "A product is lifted off the page by its grey tile, never by a drop shadow. Hover on a tile darkens it slightly (brightness 0.97);",
         "section": "elevation"
       }
     ],
@@ -815,7 +810,7 @@
       "**Don't** use flavour-family colours anywhere outside the flavour cards.",
       "**Don't** add drop shadows to product tiles or cards.",
       "**Don't** introduce a second display face, uppercase tracked labels or kickers above headings.",
-      "**Don't** show invented scores: an unrated tea shows an en dash numeral and \"Not yet rated\".",
+      "**Don't** show invented scores: an unrated tea shows \"Not yet rated\" (an Explore row adds an en dash numeral from 640px), an unrated drink row shows no score, and a latte list is titled \"Top\" only when every drink in it is ranked.",
       "**Don't** square off buttons or chips with small radii."
     ]
   }
