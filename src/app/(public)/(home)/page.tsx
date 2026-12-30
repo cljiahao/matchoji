@@ -10,6 +10,7 @@ import {
   cityBySlug,
   cityHref,
   drinkHref,
+  drinksHref,
   listCafes,
   listLatestTasterDrinkReviews,
   listTopDrinks,
@@ -179,7 +180,7 @@ export default async function Home({ searchParams }: HomeProps) {
                 Top {base} drinks in {cityName}
               </h2>
               <Link
-                href={`${cityHref(PAGE_ROUTES.TOP, city)}#top-${base}`}
+                href={drinksHref({ city, base })}
                 className="text-brand inline-flex min-h-11 shrink-0 items-center text-sm font-semibold hover:underline"
               >
                 More {base} drinks

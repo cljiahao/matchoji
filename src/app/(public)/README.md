@@ -53,7 +53,7 @@ The "No drinks rated yet" panel shows only when there are no taster reviews, ran
 
 ## Connectivity
 
-Home links into `cafes/`, `drinks/` (through `/top`) and `explore/`; every page shares
+Home links into `cafes/`, `drinks/` and `explore/`; every page shares
 `layout.tsx`'s navbar/footer shell, whose providers include the sign-in prompt that any
 write opens for signed-out visitors.
 

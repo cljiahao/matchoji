@@ -33,6 +33,13 @@ beforeEach(() => {
 });
 
 describe('SaveDrinkButton', () => {
+  it('gives the compact button a 44px hit area without drawing it bigger', async () => {
+    setup({ session: null, results: {} }, true);
+    const toggle = await button();
+    // 32px less its 1px border is 30px inside, so the overlay reaches 7px out on each side.
+    expect(toggle).toHaveClass('h-8', 'w-8', 'after:-inset-[7px]');
+  });
+
   it('saves then removes, from one saved-list read', async () => {
     const { calls } = setup({
       session: makeSession(),
