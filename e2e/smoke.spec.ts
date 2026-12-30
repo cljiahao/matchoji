@@ -18,18 +18,30 @@ async function expectClearOfHeader(page: Page, heading: Locator) {
 }
 
 test.describe('public pages', () => {
-  test('home leads with the café guide and keeps the at-home row', async ({ page }) => {
+  test('home offers drinks by tea and a way into Teas', async ({ page }) => {
     await page.goto('/');
     await expect(
-      page.getByRole('heading', {
-        level: 1,
-        name: 'The trusted guide to hojicha and matcha drinks in Singapore and JB',
-      })
+      page.getByRole('heading', { level: 1, name: 'Find a hojicha or matcha worth the trip' })
     ).toBeVisible();
-    // Café rails hide until there is café data, so the always-on row is what we can rely on.
-    const atHome = page.getByRole('region', { name: 'Brew it at home' });
-    await expect(atHome).toBeVisible();
-    await expect(atHome.getByRole('link', { name: 'Explore teas' })).toHaveAttribute(
+    // Scoped to main: a streaming Suspense boundary holds a hidden copy outside it.
+    const main = page.locator('#main-content');
+    // Lists and verdicts follow the data, so only the tiles (or the empty-city line) are certain.
+    await expect(
+      main.getByRole('list', { name: 'Browse by tea' }).or(main.getByText(/^No drinks listed in /))
+    ).toBeVisible();
+    const tiles = main.getByRole('list', { name: 'Browse by tea' });
+    if (await tiles.count()) {
+      await expect(tiles.getByRole('link', { name: /Hojicha/ })).toHaveAttribute(
+        'href',
+        '/drinks?city=singapore&base=hojicha'
+      );
+      await expect(tiles.getByRole('link', { name: /Matcha/ })).toHaveAttribute(
+        'href',
+        '/drinks?city=singapore&base=matcha'
+      );
+    }
+    const atHome = main.getByRole('region', { name: 'Make it at home' });
+    await expect(atHome.getByRole('link', { name: /^Browse (\d+ )?teas?$/ })).toHaveAttribute(
       'href',
       '/explore'
     );
@@ -274,7 +286,7 @@ test.describe('navigation', () => {
   test('the menu offers drinks, cafés and teas', async ({ page, isMobile }) => {
     await page.goto('/learn');
     const menu = isMobile
-      ? page.getByRole('navigation', { name: 'Sections' })
+      ? page.getByRole('navigation', { name: 'Sections', exact: true })
       : page
           .getByRole('navigation')
           .filter({ has: page.getByRole('link', { name: 'Matchoji' }) })

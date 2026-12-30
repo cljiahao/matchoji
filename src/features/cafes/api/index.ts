@@ -23,6 +23,8 @@ export {
 } from './cafes-search';
 export {
   DRINKS_PAGE_SIZE,
+  HOME_LIST_SIZE,
+  countDrinks,
   getCafePage,
   getDrinkPage,
   hydrateDrinks,
@@ -31,14 +33,13 @@ export {
   listCafes,
   listDrinkFilterOptions,
   listDrinksPage,
+  listHomeLattes,
   listLatestTasterDrinkReviews,
   listSimilarDrinks,
-  listTopDrinks,
   type DrinkFilterOptions,
   type DrinksPage,
   type DrinksPageQuery,
   type ListCafesOptions,
   type RankedDrinkListing,
-  type TopDrinksOptions,
 } from './cafes-service';
 export { SEARCH_LIMIT, hasSearchableText, searchSite, type SiteSearchResults } from './site-search';

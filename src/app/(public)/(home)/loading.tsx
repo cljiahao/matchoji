@@ -2,28 +2,26 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 export default function HomeLoading() {
   return (
-    <div
-      className="max-w-site mx-auto w-full px-6 pt-12 sm:pt-20"
-      role="status"
-      aria-busy="true"
-      aria-label="Loading"
-    >
-      <Skeleton className="mx-auto h-12 w-full max-w-xl sm:h-16" />
-      <Skeleton className="mx-auto mt-4 h-6 w-80 max-w-full" />
-      <Skeleton className="mx-auto mt-8 h-14 w-full max-w-xl rounded-full" />
-      <div className="mt-12 flex justify-center gap-6 sm:gap-12">
-        <Skeleton className="h-28 w-28 rounded-full sm:h-36 sm:w-36" />
-        <Skeleton className="h-28 w-28 rounded-full sm:h-36 sm:w-36" />
+    <div role="status" aria-busy="true" aria-label="Loading">
+      <div className="max-w-site mx-auto w-full px-6 pt-12 pb-4 sm:pt-20 sm:pb-10">
+        <Skeleton className="mx-auto h-20 w-full max-w-3xl sm:h-30" />
+        <Skeleton className="mx-auto mt-4 h-7 w-80 max-w-full" />
+        <Skeleton className="mx-auto mt-8 h-13 w-64 rounded-full" />
       </div>
-      <Skeleton className="mt-16 h-8 w-56" />
-      <div className="mt-5 flex gap-4 overflow-hidden sm:gap-6">
-        {Array.from({ length: 6 }, (_, i) => (
-          <div key={i} className="w-40 shrink-0 space-y-2 sm:w-52">
-            <Skeleton className="aspect-square w-full rounded-2xl" />
-            <Skeleton className="h-4 w-1/2" />
-            <Skeleton className="h-5 w-3/4" />
-          </div>
-        ))}
+      <div className="max-w-site mx-auto w-full space-y-14 px-6 pt-6 pb-16 sm:pb-24">
+        <div className="grid grid-cols-2 gap-4 sm:gap-6">
+          <Skeleton className="h-24 rounded-2xl sm:h-32" />
+          <Skeleton className="h-24 rounded-2xl sm:h-32" />
+        </div>
+        <div className="grid gap-14 md:grid-cols-2 md:gap-6">
+          {[0, 1].map((column) => (
+            <div key={column} className="space-y-3">
+              <Skeleton className="h-8 w-48" />
+              <Skeleton className="h-24 rounded-2xl" />
+              <Skeleton className="h-24 rounded-2xl" />
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

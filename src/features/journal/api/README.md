@@ -12,7 +12,7 @@ tea readable to anyone who tasted or saved it).
 
 `listUserTastings` returns `JournalItem[]`: tea tastings paired with their product, drink tastings with their drink and café (`loadDrinkSummaries`). A drink review whose drink is no longer visible is dropped, as is a tea review whose tea is gone.
 
-`drink-wishlist-service` holds saved café drinks: `listSavedDrinks` (all, or one city, newest first, only drinks still listed per `drink_ranks`), `listSavedDrinkIds`, `addSavedDrink` and `removeSavedDrink`. Reads are empty until the table exists.
+`drink-wishlist-service` holds saved café drinks: `listSavedDrinks` (all, or one city, newest first, only drinks still listed per `drink_ranks`, each with its café's address and coordinates for directions), `listSavedDrinkIds`, `addSavedDrink` and `removeSavedDrink`. Reads are empty until the table exists.
 
 ## Contents
 

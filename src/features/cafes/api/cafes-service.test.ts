@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { createFakeSupabase } from '../../../../test/support/fake-supabase';
 import {
+  countDrinks,
   getCafePage,
   getDrinkPage,
   listCafes,
@@ -9,9 +10,9 @@ import {
   listCities,
   listDrinkFilterOptions,
   listDrinksPage,
+  listHomeLattes,
   listLatestTasterDrinkReviews,
   listSimilarDrinks,
-  listTopDrinks,
 } from './cafes-service';
 
 const ok = (data: unknown) => ({ data, error: null });
@@ -497,60 +498,116 @@ const hydration = (ids: string[], ratings: unknown[] = []) => ({
 const filtersOn = (calls: { table: string; method: string; args: unknown[] }[], table: string) =>
   calls.filter((c) => c.table === table && c.method === 'eq').map((c) => c.args);
 
-describe('listTopDrinks', () => {
-  it('returns nothing, without reading, for a limit of zero or less', async () => {
-    const { client, calls } = createFakeSupabase({});
-    expect(await listTopDrinks(client, { city: 'singapore', limit: 0 })).toEqual([]);
-    expect(await listTopDrinks(client, { city: 'singapore', limit: -3 })).toEqual([]);
-    expect(calls).toEqual([]);
-  });
-
-  it('reads the database ranking, qualifying drinks only, in the order it returns', async () => {
+describe('countDrinks', () => {
+  it('counts one base of one city without loading rows', async () => {
     const { client, calls } = createFakeSupabase({
-      drink_ranks: ranks(['d3', 'd1']),
-      ...hydration(['d1', 'd3'], [ratingRow('d1', { taster_count: 1, taster_avg: 3 })]),
+      drink_ranks: { data: null, error: null, count: 12 },
     });
-    const top = await listTopDrinks(client, { city: 'singapore', limit: 2 });
-    expect(top.map((d) => d.id)).toEqual(['d3', 'd1']);
+    expect(await countDrinks(client, { city: 'singapore', base: 'matcha' })).toBe(12);
     expect(filtersOn(calls, 'drink_ranks')).toEqual([
       ['city_slug', 'singapore'],
-      ['qualifies', true],
+      ['base', 'matcha'],
     ]);
     expect(calls).toContainEqual(
-      expect.objectContaining({ table: 'drink_ranks', method: 'range', args: [0, 1] })
+      expect.objectContaining({
+        method: 'select',
+        args: ['drink_id', { count: 'exact', head: true }],
+      })
     );
   });
 
-  it('ranks taster-reviewed first, then score, then count, never recency', async () => {
-    const { client, calls } = createFakeSupabase({
-      drink_ranks: ranks([]),
-    });
-    await listTopDrinks(client, { city: 'singapore' });
-    const order = calls
-      .filter((c) => c.table === 'drink_ranks' && c.method === 'order')
-      .map((c) => c.args[0]);
-    expect(order).toEqual(['has_taster', 'rank_score', 'rank_count', 'name', 'drink_id']);
-  });
-
-  it('keeps one list to its own base and style', async () => {
-    const { client, calls } = createFakeSupabase({
-      drink_ranks: ranks(['d2']),
-      ...hydration(['d2']),
-    });
-    await listTopDrinks(client, { city: 'singapore', base: 'matcha', style: 'float' });
-    expect(filtersOn(calls, 'drink_ranks')).toEqual(
-      expect.arrayContaining([
-        ['base', 'matcha'],
-        ['style', 'float'],
-      ])
-    );
-  });
-
-  it('returns [] when the city has none or the view is missing', async () => {
-    const empty = createFakeSupabase({ drink_ranks: ranks([]) });
-    expect(await listTopDrinks(empty.client, { city: 'singapore' })).toEqual([]);
+  it('is zero without the view and throws any other failure', async () => {
     const gone = createFakeSupabase({ drink_ranks: missing });
-    expect(await listTopDrinks(gone.client, { city: 'singapore' })).toEqual([]);
+    expect(await countDrinks(gone.client, { city: 'singapore', base: 'hojicha' })).toBe(0);
+    const failure = { code: '500', message: 'down' };
+    const down = createFakeSupabase({ drink_ranks: { data: null, error: failure } });
+    await expect(countDrinks(down.client, { city: 'singapore', base: 'hojicha' })).rejects.toBe(
+      failure
+    );
+  });
+});
+
+describe('listHomeLattes', () => {
+  // [drink id, café id, qualifies]
+  type Row = [string, string, boolean];
+  const fake = (pages: Row[][], total = pages.flat().length) =>
+    createFakeSupabase({
+      drink_ranks: pages.map((rows) => ({
+        data: rows.map(([drink_id, , qualifies]) => ({ drink_id, qualifies })),
+        error: null,
+        count: total,
+      })),
+      drinks: pages.map((rows) =>
+        ok(rows.map(([id, cafe_id]) => drinkRow({ id, cafe_id, name: `Drink ${id}` })))
+      ),
+      cafes: ok(['c1', 'c2', 'c3', 'c4', 'c5'].map((id) => cafeRow({ id }))),
+      drink_ratings: ok([]),
+    });
+  const ids = async (client: ReturnType<typeof fake>['client']) =>
+    (await listHomeLattes(client, { city: 'singapore', base: 'hojicha' })).map((d) => d.id);
+  const reads = (calls: { table: string; method: string; args: unknown[] }[]) =>
+    calls.filter((c) => c.table === 'drink_ranks' && c.method === 'range').map((c) => c.args);
+
+  it('reads lattes of one base and takes four in the list’s order', async () => {
+    const { client, calls } = fake([
+      [
+        ['d1', 'c1', false],
+        ['d2', 'c2', false],
+        ['d3', 'c3', false],
+        ['d4', 'c4', false],
+        ['d5', 'c5', false],
+      ],
+    ]);
+    expect(await ids(client)).toEqual(['d1', 'd2', 'd3', 'd4']);
+    expect(filtersOn(calls, 'drink_ranks')).toEqual([
+      ['city_slug', 'singapore'],
+      ['base', 'hojicha'],
+      ['style', 'latte'],
+    ]);
+  });
+
+  it('takes one unranked drink per café and never drops a ranked one for it', async () => {
+    const { client } = fake([
+      [
+        ['d1', 'c1', true],
+        ['d2', 'c1', true],
+        ['d3', 'c1', false],
+        ['d4', 'c1', false],
+        ['d5', 'c2', false],
+      ],
+    ]);
+    expect(await ids(client)).toEqual(['d1', 'd2', 'd3', 'd5']);
+  });
+
+  it('reads further when one café fills a page', async () => {
+    const full: Row[] = Array.from({ length: 20 }, (_, i) => [`a${i}`, 'c1', false]);
+    const { client, calls } = fake(
+      [
+        full,
+        [
+          ['b1', 'c2', false],
+          ['b2', 'c3', false],
+        ],
+      ],
+      22
+    );
+    expect(await ids(client)).toEqual(['a0', 'b1', 'b2']);
+    expect(reads(calls)).toEqual([
+      [0, 19],
+      [20, 39],
+    ]);
+  });
+
+  it('stops after five pages', async () => {
+    const full: Row[] = Array.from({ length: 20 }, (_, i) => [`a${i}`, 'c1', false]);
+    const { client, calls } = fake([full], 1000);
+    expect(await ids(client)).toEqual(['a0']);
+    expect(reads(calls)).toHaveLength(5);
+  });
+
+  it('is empty for a base with no lattes', async () => {
+    const { client } = fake([[]]);
+    expect(await ids(client)).toEqual([]);
   });
 });
 
@@ -738,6 +795,21 @@ describe('listLatestTasterDrinkReviews', () => {
     expect(latest.map((l) => l.review.id)).toEqual(['new']);
     expect(latest[0].drink.name).toBe('Drink d1');
     expect(latest[0].review.reviewerName).toBe('Mei');
+  });
+
+  it('draws from ranked drinks only, taster first, then score, then count, never recency', async () => {
+    const { client, calls } = createFakeSupabase({
+      drink_ranks: ranks([]),
+      latest_reviews: ok([]),
+    });
+    await listLatestTasterDrinkReviews(client, { city: 'singapore' });
+    expect(filtersOn(calls, 'drink_ranks')).toEqual([
+      ['city_slug', 'singapore'],
+      ['qualifies', true],
+    ]);
+    expect(
+      calls.filter((c) => c.table === 'drink_ranks' && c.method === 'order').map((c) => c.args[0])
+    ).toEqual(['has_taster', 'rank_score', 'rank_count', 'name', 'drink_id']);
   });
 
   it('reads the per-person latest view and caps the read at the rail size', async () => {

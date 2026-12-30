@@ -68,6 +68,11 @@ export interface DrinkListing extends Drink {
   cafe: { slug: string; name: string; area: string | null; citySlug: string };
 }
 
+// A listed drink with where its café is, for directions.
+export interface LocatedDrinkListing extends DrinkListing {
+  cafeLocation: Pick<Cafe, 'lat' | 'lng' | 'address'>;
+}
+
 // What the log flow needs to know about a café or drink chosen before it opened. A café known
 // only through one of its drinks has no status.
 export type FlowCafe = Pick<Cafe, 'id' | 'slug' | 'name'> & { status?: CafeStatus };

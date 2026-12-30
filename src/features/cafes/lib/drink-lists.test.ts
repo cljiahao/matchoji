@@ -6,7 +6,6 @@ import {
   drinksTitle,
   parseDrinkListSlug,
   retiredDrinkListKey,
-  topTeasHref,
 } from './drink-lists';
 
 describe('drink lists', () => {
@@ -74,9 +73,5 @@ describe('drink lists', () => {
       })
     ).toBe('/drinks?city=johor-bahru&base=matcha&style=latte&area=Mount+Austin&page=2');
     expect(drinksHref({ city: 'singapore', page: 1 })).toBe('/drinks?city=singapore');
-  });
-
-  it('links tea lists to /top/teas', () => {
-    expect(topTeasHref()).toBe('/top/teas');
   });
 });
