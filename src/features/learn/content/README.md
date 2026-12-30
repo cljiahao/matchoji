@@ -11,6 +11,8 @@ adjust. `content.test.ts` checks slugs are unique, prep methods are ones a tasti
 numbers fit the tasting form's limits, guide links stay within the site, course and lesson slugs fit
 the progress table, and practice recipes exist.
 
+A guide's related link to `/journal` is labelled "My drinks and stash".
+
 ## Contents
 
 - `content.test.ts`

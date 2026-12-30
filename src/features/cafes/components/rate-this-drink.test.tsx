@@ -47,6 +47,15 @@ beforeAll(async () => {
 }, 60_000);
 
 describe('RateThisDrink', () => {
+  it('is a pill that takes its own row on a phone', () => {
+    setup(null);
+    expect(screen.getByRole('button', { name: 'Rate it' })).toHaveClass(
+      'rounded-full',
+      'w-full',
+      'sm:w-auto'
+    );
+  });
+
   it('opens the rating form for a signed-in visitor', async () => {
     setup(makeSession());
 

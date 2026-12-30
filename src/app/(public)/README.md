@@ -13,7 +13,7 @@ can retry or browse the cafés. Every page reads Supabase directly; there is no 
 
 The layout renders its pages inside `SiteShell`, whose `main` is the skip link's target.
 
-The "Log a drink" buttons on the home page, Explore and the journal open `LogDialog`, which asks whether it was a café drink or a tea.
+The "Rate a drink" buttons on the home page, Explore and My drinks open `LogDialog`, which asks whether it was a café drink or a tea.
 
 `cafes/` holds the café list, café pages and drink pages (see its README).
 
@@ -27,7 +27,7 @@ The "No drinks rated yet" panel shows only when there are no taster reviews, ran
 
 `tasters/` lists the trusted tasters (one quiet line when there are none) and `about/how-we-rate/` explains the taster and community scores and the disclosure labels in plain words.
 
-`error.tsx` takes `retry`, which re-fetches and re-renders the route (like `src/app/error.tsx` and `global-error.tsx`), and, with `not-found.tsx`, points to cafés, top drinks (which lands on `/drinks`) and Explore before teas.
+`error.tsx` takes `retry`, which re-fetches and re-renders the route (like `src/app/error.tsx` and `global-error.tsx`), and, with `not-found.tsx`, points to cafés, Drinks and Explore before teas.
 
 ## Contents
 

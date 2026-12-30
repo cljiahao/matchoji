@@ -33,6 +33,8 @@ The Price fact in the facts table carries a price trend when `tea_price_history`
 
 A catalogue tea also emits `Product` JSON-LD (`teaJsonLd`); `aggregateRating` appears only once the tea has a rating, and a tea awaiting review emits none.
 
+A rejected tea's page tells a signed-in person their tastings of it are still in My drinks.
+
 ## Contents
 
 - `opengraph-image.tsx`

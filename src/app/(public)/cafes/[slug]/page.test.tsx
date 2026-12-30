@@ -229,6 +229,7 @@ describe('café page order', () => {
     expect(screen.getAllByText('No ratings here yet.')).toHaveLength(1);
     expect(screen.queryByText('Not yet rated')).toBeNull();
     expect(headings()).toEqual(['Drinks']);
+    expect(screen.queryByRole('link', { name: 'Trusted tasters' })).toBeNull();
   });
 
   it('leads with the verdict, leaves its drink out of the list and puts the map last', async () => {
@@ -241,6 +242,10 @@ describe('café page order', () => {
     expect(screen.queryByText('No ratings here yet.')).toBeNull();
     expect(screen.getByText('Taster score')).toBeTruthy();
     expect(headings()).toEqual(['Latest verdict', 'More drinks here']);
+    expect(screen.getByRole('link', { name: 'Trusted tasters' })).toHaveAttribute(
+      'href',
+      '/tasters'
+    );
     // The row's accessible name includes its badge and style, so headings are what tell drinks apart.
     expect(screen.getAllByRole('heading', { level: 3, name: 'Hojicha Latte' })).toHaveLength(1);
     const text = document.body.textContent ?? '';

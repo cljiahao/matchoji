@@ -148,8 +148,10 @@ export default async function DrinkPage({ params }: DrinkPageProps) {
       <div className="max-w-site mx-auto w-full px-6 py-10 sm:py-14">
         {listed ? <ScorePair scores={drink.scores} /> : <PendingNotice kind="drink" mine={mine} />}
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          {listed && <SaveDrinkButton drinkId={drink.id} className="h-11 md:min-h-11" />}
-          <Button asChild variant="outline" size="lg" className="min-h-11">
+          {listed && (
+            <SaveDrinkButton drinkId={drink.id} className="h-11 px-5 has-[>svg]:px-5 md:min-h-11" />
+          )}
+          <Button asChild variant="outline" className="h-11 px-5">
             <a href={directions} target="_blank" rel="noopener noreferrer">
               Directions
             </a>

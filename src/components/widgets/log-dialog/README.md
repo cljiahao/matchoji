@@ -12,6 +12,8 @@ It is not re-exported from the widgets `index.ts`: importing it there would pull
 
 `AddCafeCta` is the empty-list call to action: signed in it opens the dialog on the add-café form (`initial: { kind: 'drink', addCafe: true }`), signed out it shows "Sign in to add a café".
 
+The footer's "Suggest a café" is a `LogDialog` with `{ kind: 'drink', addCafe: true }`; a signed-out visitor is asked to sign in to add a café.
+
 ## Contents
 
 - `add-cafe-cta.test.tsx`

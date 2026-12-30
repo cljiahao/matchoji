@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { connection } from 'next/server';
 
+import { hasTrustedTasters } from '@/app/sitemap-counts';
 import { DisclosureBadge } from '@/features/reviews';
+import { createClient } from '@/integrations/supabase/server';
 import { PAGE_ROUTES } from '@/lib/constants/routes';
 
 export const metadata: Metadata = {
@@ -16,7 +19,14 @@ const DISCLOSURES = [
   { value: 'paid', meaning: 'The taster was paid to post about it.' },
 ] as const;
 
-export default function HowWeRatePage() {
+export default async function HowWeRatePage() {
+  // Tasters are granted at any time, so the link is decided per request.
+  await connection();
+  // The scoring rules must still show when the count cannot be read.
+  const tastersExist = await createClient()
+    .then(hasTrustedTasters)
+    .catch(() => false);
+
   return (
     <div className="max-w-site mx-auto w-full space-y-10 px-6 py-10 sm:py-14">
       <header className="max-w-prose space-y-2">
@@ -72,11 +82,13 @@ export default function HowWeRatePage() {
         </p>
       </section>
 
-      <p>
-        <Link href={PAGE_ROUTES.TASTERS} className="text-brand font-semibold hover:underline">
-          Meet the trusted tasters
-        </Link>
-      </p>
+      {tastersExist && (
+        <p>
+          <Link href={PAGE_ROUTES.TASTERS} className="text-brand font-semibold hover:underline">
+            Meet the trusted tasters
+          </Link>
+        </p>
+      )}
     </div>
   );
 }

@@ -185,7 +185,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                     <span className="font-semibold">Not added to the catalogue.</span>{' '}
                     {product.reviewNote ??
                       'We couldn’t confirm this tea, often because it duplicates another.'}{' '}
-                    Your tastings of it are still in your journal.
+                    Your tastings of it are still in My drinks.
                   </>
                 )}
               </p>

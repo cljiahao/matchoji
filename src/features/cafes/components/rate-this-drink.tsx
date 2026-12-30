@@ -42,9 +42,8 @@ export function RateThisDrink({ drink }: RateThisDrinkProps) {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild disabled={sessionLoading}>
-        <Button size="lg" className="min-h-11">
-          Rate it
-        </Button>
+        {/* The trigger replaces the button's data-slot, which is what rounds every other one. */}
+        <Button className="h-11 w-full rounded-full px-5 sm:w-auto">Rate it</Button>
       </DialogTrigger>
       <DialogContent className={LOG_DIALOG_CLASS}>
         <LazyDrinkLogFlow initialDrink={drink} onDone={() => handleOpenChange(false)} />

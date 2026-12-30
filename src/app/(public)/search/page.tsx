@@ -79,7 +79,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
             Nothing matches “{q}”
           </h2>
           <p className="text-muted-foreground max-w-sm">
-            Try part of a name. If you&rsquo;ve had the drink, log it and it gets listed.
+            Try part of a name. If you&rsquo;ve had the drink, rate it and it gets listed.
           </p>
           <LogDrinkButton />
           <ul className="flex flex-wrap justify-center gap-2">

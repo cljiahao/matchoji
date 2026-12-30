@@ -1,6 +1,6 @@
 'use client';
 
-import { Coffee, Home, Plus, Trophy, Users, type LucideIcon } from 'lucide-react';
+import { Bookmark, Coffee, CupSoda, Home, Plus, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -36,9 +36,8 @@ function Tab({
   );
 }
 
-// Phones get an app-style tab bar, so the header stays one clean row and logging a drink
-// is always one thumb away. The tabs are the café-first sections; Journal lives in the account
-// menu and search behind the header's search icon.
+// Phones get an app-style tab bar, so the header stays one clean row and rating a drink
+// is always one thumb away. Search sits behind the header's search icon.
 export function MobileTabBar() {
   const pathname = usePathname();
 
@@ -50,10 +49,10 @@ export function MobileTabBar() {
       <ul className="flex items-center">
         <Tab href={PAGE_ROUTES.HOME} label="Home" icon={Home} active={pathname === '/'} />
         <Tab
-          href={PAGE_ROUTES.CAFES}
-          label="Cafés"
-          icon={Coffee}
-          active={pathname.startsWith(PAGE_ROUTES.CAFES)}
+          href={PAGE_ROUTES.DRINKS}
+          label="Drinks"
+          icon={CupSoda}
+          active={pathname.startsWith(PAGE_ROUTES.DRINKS)}
         />
         <li className="flex-1">
           <LogDialog
@@ -65,22 +64,22 @@ export function MobileTabBar() {
                 <span className="bg-brand text-brand-foreground flex-center h-6 w-6 rounded-full">
                   <Plus aria-hidden="true" className="h-4 w-4" />
                 </span>
-                Log
+                Rate
               </button>
             }
           />
         </li>
         <Tab
-          href={PAGE_ROUTES.TOP}
-          label="Top"
-          icon={Trophy}
-          active={pathname.startsWith(PAGE_ROUTES.TOP)}
+          href={PAGE_ROUTES.CAFES}
+          label="Cafés"
+          icon={Coffee}
+          active={pathname.startsWith(PAGE_ROUTES.CAFES)}
         />
         <Tab
-          href={PAGE_ROUTES.TASTERS}
-          label="Tasters"
-          icon={Users}
-          active={pathname.startsWith(PAGE_ROUTES.TASTERS)}
+          href={PAGE_ROUTES.JOURNAL}
+          label="My drinks"
+          icon={Bookmark}
+          active={pathname.startsWith(PAGE_ROUTES.JOURNAL)}
         />
       </ul>
     </nav>

@@ -17,8 +17,8 @@ export default function PublicNotFound() {
         <Link href={PAGE_ROUTES.CAFES} className={LINK_CLASS}>
           Browse cafés
         </Link>
-        <Link href={PAGE_ROUTES.TOP} className={LINK_CLASS}>
-          Top drinks
+        <Link href={PAGE_ROUTES.DRINKS} className={LINK_CLASS}>
+          Drinks
         </Link>
         <Link href={PAGE_ROUTES.EXPLORE} className={LINK_CLASS}>
           Explore teas

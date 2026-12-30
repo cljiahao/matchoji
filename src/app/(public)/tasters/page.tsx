@@ -73,7 +73,8 @@ export default async function TastersPage() {
       ) : (
         <div className="bg-muted mt-8 flex flex-col items-center gap-4 rounded-3xl px-6 py-10 text-center">
           <p className="text-muted-foreground max-w-md">
-            No trusted tasters yet. In the meantime, log a hojicha or matcha drink you&rsquo;ve had.
+            No trusted tasters yet. In the meantime, rate a hojicha or matcha drink you&rsquo;ve
+            had.
           </p>
           <LogDrinkButton />
         </div>

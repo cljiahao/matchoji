@@ -1,6 +1,6 @@
 'use client';
 
-import { BookOpen, LogOut, ShieldCheck, Store, UserRound } from 'lucide-react';
+import { BookOpen, LogOut, Settings, ShieldCheck, Store, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -104,20 +104,26 @@ export function UserMenu() {
         <DropdownMenuItem disabled className="text-muted-foreground">
           {email}
         </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link href={PAGE_ROUTES.ACCOUNT}>
+        <DropdownMenuItem asChild className="min-h-11">
+          <Link href={`/u/${session.user.id}`}>
             <UserRound />
-            Your account
+            Your profile
           </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem asChild>
+        <DropdownMenuItem asChild className="min-h-11">
           <Link href={PAGE_ROUTES.JOURNAL}>
             <BookOpen />
-            Your journal
+            My drinks
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild className="min-h-11">
+          <Link href={PAGE_ROUTES.ACCOUNT}>
+            <Settings />
+            Account
           </Link>
         </DropdownMenuItem>
         {MARKETPLACE_ENABLED && (
-          <DropdownMenuItem asChild>
+          <DropdownMenuItem asChild className="min-h-11">
             <Link href={PAGE_ROUTES.SELL}>
               <Store />
               Sell on Matchoji
@@ -125,7 +131,7 @@ export function UserMenu() {
           </DropdownMenuItem>
         )}
         <AdminMenuItem />
-        <DropdownMenuItem onClick={handleSignOut}>
+        <DropdownMenuItem className="min-h-11" onClick={handleSignOut}>
           <LogOut />
           Sign out
         </DropdownMenuItem>

@@ -10,7 +10,7 @@ export function LogDrinkButton() {
       trigger={
         <Button className="min-h-11">
           <Plus aria-hidden="true" />
-          Log a drink
+          Rate a drink
         </Button>
       }
     />

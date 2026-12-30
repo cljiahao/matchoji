@@ -113,7 +113,7 @@ export const GUIDES: Guide[] = [
         ],
       },
     ],
-    related: [{ label: 'Your journal and stash', href: PAGE_ROUTES.JOURNAL }],
+    related: [{ label: 'My drinks and stash', href: PAGE_ROUTES.JOURNAL }],
   },
   {
     slug: 'why-matcha-is-scarce',

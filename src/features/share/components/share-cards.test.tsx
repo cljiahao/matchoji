@@ -33,6 +33,10 @@ describe('share cards', () => {
     await png(<SiteCard />);
   });
 
+  it('prints the site tagline on the site card', () => {
+    expect(renderToStaticMarkup(<SiteCard />)).toContain('Find a hojicha or matcha worth the trip');
+  });
+
   it('draws a rated tea on its tin', async () => {
     await png(<TeaCard tea={base} />);
   });

@@ -20,6 +20,7 @@ import {
 } from '@/features/cafes';
 import { cafeJsonLd, cafeMetadata, serializeJsonLd } from '@/features/share';
 import { createClient } from '@/integrations/supabase/server';
+import { PAGE_ROUTES } from '@/lib/constants/routes';
 
 interface CafePageProps {
   params: Promise<{ slug: string }>;
@@ -158,9 +159,17 @@ export default async function CafePage({ params }: CafePageProps) {
 
         {verdict && (
           <section aria-labelledby="cafe-verdict" className="mt-8 max-w-xl">
-            <h2 id="cafe-verdict" className="text-2xl font-bold tracking-tight">
-              Latest verdict
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-x-4">
+              <h2 id="cafe-verdict" className="text-2xl font-bold tracking-tight">
+                Latest verdict
+              </h2>
+              <Link
+                href={PAGE_ROUTES.TASTERS}
+                className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4"
+              >
+                Trusted tasters
+              </Link>
+            </div>
             <div className="mt-4">
               <VerdictCard entry={verdict} showCafe={false} />
             </div>

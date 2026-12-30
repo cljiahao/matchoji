@@ -3,7 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { createFakeBrowserClient } from '../../../test/support/fake-browser-client';
+import { createFakeBrowserClient, makeSession } from '../../../test/support/fake-browser-client';
 import { renderWithQuery } from '../../../test/support/render';
 
 const supabase = vi.hoisted(() => ({ current: null as unknown }));
@@ -23,44 +23,52 @@ beforeEach(() => {
 });
 
 describe('MobileTabBar', () => {
-  it('has five café-first tabs in order: Home, Cafés, Log, Top, Tasters', () => {
+  it.each([
+    ['signed out', null],
+    ['signed in', makeSession()],
+  ])('has Home, Drinks, Rate, Cafés and My drinks when %s', (_, session) => {
+    supabase.current = createFakeBrowserClient({ session }).client;
     renderWithQuery(<MobileTabBar />);
     const nav = screen.getByRole('navigation', { name: 'Sections' });
     expect(nav).toHaveClass('md:hidden');
     const labels = within(nav)
       .getAllByRole('listitem')
       .map((item) => item.textContent);
-    expect(labels).toEqual(['Home', 'Cafés', 'Log', 'Top', 'Tasters']);
-    expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: 'Cafés' })).toHaveAttribute('href', '/cafes');
-    expect(screen.getByRole('link', { name: 'Top' })).toHaveAttribute('href', '/top');
-    expect(screen.getByRole('link', { name: 'Tasters' })).toHaveAttribute('href', '/tasters');
-    expect(screen.queryByRole('link', { name: 'Journal' })).not.toBeInTheDocument();
+    expect(labels).toEqual(['Home', 'Drinks', 'Rate', 'Cafés', 'My drinks']);
+    for (const [name, href] of [
+      ['Home', '/'],
+      ['Drinks', '/drinks'],
+      ['Cafés', '/cafes'],
+      ['My drinks', '/journal'],
+    ]) {
+      expect(screen.getByRole('link', { name })).toHaveAttribute('href', href);
+    }
   });
 
-  it('marks the tab for the current section', () => {
-    pathname.current = '/cafes/kurasu-bugis/hojicha-latte';
-    const { unmount } = renderWithQuery(<MobileTabBar />);
-    expect(screen.getByRole('link', { name: 'Cafés' })).toHaveAttribute('aria-current', 'page');
-    unmount();
-
-    pathname.current = '/top/teas/matcha';
-    const top = renderWithQuery(<MobileTabBar />);
-    expect(screen.getByRole('link', { name: 'Top' })).toHaveAttribute('aria-current', 'page');
-    top.unmount();
-
-    pathname.current = '/tasters';
+  it.each([
+    ['/', 'Home'],
+    ['/drinks', 'Drinks'],
+    ['/cafes/kurasu-bugis/hojicha-latte', 'Cafés'],
+    ['/journal', 'My drinks'],
+    ['/explore', null],
+    ['/learn', null],
+  ])('marks the tab on %s', (path, marked) => {
+    pathname.current = path;
     renderWithQuery(<MobileTabBar />);
-    expect(screen.getByRole('link', { name: 'Tasters' })).toHaveAttribute('aria-current', 'page');
+    const current = screen
+      .getAllByRole('link')
+      .filter((link) => link.getAttribute('aria-current') === 'page')
+      .map((link) => link.textContent);
+    expect(current).toEqual(marked ? [marked] : []);
   });
 
   it('opens the rating dialog from the middle tab, even when signed out', async () => {
     const fake = createFakeBrowserClient();
     supabase.current = fake.client;
     renderWithQuery(<MobileTabBar />);
-    const log = await screen.findByRole('button', { name: 'Log' });
-    await waitFor(() => expect(log).toBeEnabled());
-    await userEvent.click(log);
+    const rate = await screen.findByRole('button', { name: 'Rate' });
+    await waitFor(() => expect(rate).toBeEnabled());
+    await userEvent.click(rate);
     expect(await screen.findByRole('dialog', { name: 'Rate a drink' })).toBeInTheDocument();
     expect(fake.auth.signInWithOAuth).not.toHaveBeenCalled();
   });

@@ -1345,27 +1345,16 @@ describe('static routes', () => {
     expect(screen.getByRole('link', { name: 'Back to Matchoji' })).toHaveAttribute('href', '/');
   });
 
-  it('footer shows the wordmark, tagline, the links the navbar lacks and only real extra links', () => {
+  it('footer shows the wordmark, tagline, its links and only real extra links', () => {
     const { rerender } = render(<SiteFooter />);
     expect(screen.getByText('Matchoji')).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        'The trusted guide to hojicha and matcha drinks in Singapore and JB, rated drink by drink.'
-      )
-    ).toBeInTheDocument();
+    expect(screen.getByText('Find a hojicha or matcha worth the trip.')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Sell on Matchoji' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Tea supply' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Regions' })).toHaveAttribute('href', '/regions');
-    expect(screen.getByRole('link', { name: 'Tea supply' })).toHaveAttribute(
-      'href',
-      '/regions#supply'
-    );
     expect(screen.getByRole('link', { name: 'Tea shops' })).toHaveAttribute('href', '/shops');
-    expect(screen.getByRole('link', { name: 'How we rate' })).toHaveAttribute(
-      'href',
-      '/about/how-we-rate'
-    );
-    expect(screen.getByRole('link', { name: 'Learn' })).toHaveAttribute('href', '/learn');
-    expect(screen.getAllByRole('link')).toHaveLength(6);
+    expect(screen.getByRole('link', { name: 'Photo removal requests' })).toBeInTheDocument();
+    expect(screen.getAllByRole('link')).toHaveLength(11);
 
     rerender(<SiteFooter links={[{ label: 'About', href: '/about' }]} />);
     expect(screen.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/about');
