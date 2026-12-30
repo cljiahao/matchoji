@@ -169,6 +169,24 @@ test.describe('public pages', () => {
     );
   });
 
+  // The reload that comes between is cut off before the section, so the browser saves the top as
+  // the reader's place; the next reload must not read that as the reader having chosen the top.
+  test('a reload after a cut-off reload still lands on the figures', async ({ page }) => {
+    const heading = page.getByRole('heading', { level: 2, name: 'Tea supply in numbers' });
+    await page.goto('/regions#supply');
+    await expectClearOfHeader(page, heading);
+    await page.route('**/regions', (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body: '<!doctype html><link rel="icon" href="data:,"><title>Waiting</title>',
+      })
+    );
+    await page.reload();
+    await page.unroute('**/regions');
+    await page.reload();
+    await expectClearOfHeader(page, heading);
+  });
+
   test('the tea pages share one row of section links', async ({ page }) => {
     await page.goto('/learn');
     const nav = page.getByRole('navigation', { name: 'Tea sections' });

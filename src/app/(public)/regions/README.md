@@ -10,12 +10,12 @@ Explore filtered to that region. Rendered per request, since counts are live, fr
 
 The page is streamed, so a browser can give up on `#supply` before the section is in the
 document. `AnchoredSection` (`anchored-section.tsx`) scrolls to it once it has mounted, without
-animation, only while the page is still at the top. It stays out on back, and on a reload of a page that had
-already shown the section (noted in `sessionStorage`), where the browser restores the reader's place. On any other reload it waits for `load`, since the
-browser puts back the old position (the top) just after it.
-
-Known limit: the note is kept per tab, so after an earlier visit to `/regions` in the same tab, a
-reload of `/regions#supply` made before the figures arrive leaves the page at the top.
+animation, only while the page is still at the top. It stays out on back, and on a reload of a reader
+who was at the top when the last page that showed the section went away (noted in `sessionStorage`
+by `pagehide`), where the browser restores the place. On any other reload it waits for `load`, since the
+browser puts back the old position (the top) just after it, and jumps if the page is still at the top. Only
+a page that mounted the section writes the note, so a reload cut off before the figures cannot hide
+where the reader was.
 
 Titled "Tea regions". Its `loading.tsx` skeleton is announced as a busy `status`.
 
