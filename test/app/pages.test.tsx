@@ -245,7 +245,7 @@ describe('Explore page', () => {
     expect(
       screen.getByText('No teas rated yet. Be the first to rate a matcha or hojicha.')
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Log a drink' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Rate a drink' })).toBeInTheDocument();
     expect(calls.some((c) => c.method === 'eq')).toBe(false);
   });
 
@@ -270,7 +270,7 @@ describe('Explore page', () => {
 
     expect(screen.getByText('No teas match “gyokuro”.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Clear filters' })).toHaveAttribute('href', '/explore');
-    expect(screen.queryByRole('button', { name: 'Log a drink' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Rate a drink' })).not.toBeInTheDocument();
   });
 
   it('treats an empty region as no match rather than an empty catalogue', async () => {
@@ -1343,7 +1343,7 @@ describe('Journal page', () => {
     renderWithQuery(await JournalPage());
 
     expect(screen.getByText(/No tastings yet/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Log a drink' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Rate a drink' })).toBeInTheDocument();
   });
 
   it('journal lists tastings by month and the want-to-try list', async () => {

@@ -23,9 +23,15 @@ function intentFor(initial: LogStart | undefined): LogIntent {
   return { log: 'drink', logCafe: initial.drink.cafe.slug, logDrink: initial.drink.slug };
 }
 
-// The app-wide entry point for logging: a button that opens the shell's log dialog on a café
-// drink, or from there a tea brewed at home. Logging needs an account, so a signed-out visitor
-// gets the sign-in dialog instead.
+// Whether there is still a café or a drink to pick before an account is needed. A tea, a new
+// café and an already chosen drink need one straight away.
+function canPickSignedOut(initial: LogStart | undefined): boolean {
+  return !initial || (initial.kind === 'drink' && 'cafe' in initial);
+}
+
+// The app-wide entry point for rating: a button that opens the shell's log dialog on a café
+// drink, or from there a tea brewed at home. A signed-out visitor can pick a café and drink
+// first; where there is nothing left to pick they get the sign-in dialog instead.
 export function LogDialog(props: LogDialogProps) {
   const { trigger, initial } = props;
   const openLog = useOpenLog();
@@ -47,17 +53,17 @@ export function LogDialog(props: LogDialogProps) {
       // Slot's types cover any element; the trigger is a button, so it can be disabled.
       {...{ disabled: sessionLoading }}
       onClick={(event) => {
-        if (session) {
+        if (session || canPickSignedOut(initial)) {
           openLog(initial, event.currentTarget);
           return;
         }
         promptSignIn({
-          reason: 'Sign in to log and rate what you try.',
+          reason: 'Sign in to rate what you try.',
           nextPath: logReturnPath(window.location, intentFor(initial)),
         });
       }}
     >
-      {trigger ?? <Button className="min-h-11">Log a drink</Button>}
+      {trigger ?? <Button className="min-h-11">Rate a drink</Button>}
     </Slot.Root>
   );
 }

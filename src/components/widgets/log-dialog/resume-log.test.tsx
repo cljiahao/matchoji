@@ -96,10 +96,11 @@ describe('resuming a log after sign-in', () => {
     expect(screen.getAllByRole('dialog')).toHaveLength(1);
   });
 
-  it('reopens on the add-café form', async () => {
-    arrive('/cafes?log=add-cafe');
+  it('reopens on the add-café form with the typed name', async () => {
+    arrive('/cafes?log=add-cafe&logName=Kissa+Two');
 
-    expect(await screen.findByLabelText('Café name')).toBeInTheDocument();
+    expect(await screen.findByLabelText('Café name')).toHaveValue('Kissa Two');
+    expect(window.location.search).toBe('');
   });
 
   it('opens nothing for a visitor who did not finish signing in', async () => {

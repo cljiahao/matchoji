@@ -28,3 +28,16 @@ describe('log intent in the URL', () => {
     expect(withoutLogIntent({ pathname: '/a', search: '?log=tea' })).toBe('/a');
   });
 });
+
+describe('the café name carried to the add-café form', () => {
+  it('survives the round trip and is dropped when blank or too long', () => {
+    const path = logReturnPath(
+      { pathname: '/', search: '' },
+      { log: 'add-cafe', logName: 'A & B' }
+    );
+    expect(readLogIntent(path.slice(1))).toEqual({ log: 'add-cafe', logName: 'A & B' });
+    expect(readLogIntent('?log=add-cafe&logName=+')).toEqual({ log: 'add-cafe' });
+    expect(readLogIntent(`?log=add-cafe&logName=${'x'.repeat(81)}`)).toEqual({ log: 'add-cafe' });
+    expect(withoutLogIntent({ pathname: '/', search: path.slice(1) })).toBe('/');
+  });
+});

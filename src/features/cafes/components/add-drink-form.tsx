@@ -60,7 +60,7 @@ export function AddDrinkForm({ cafeId, initialName = '', onAdded, onCancel }: Ad
     <Form {...form}>
       <form noValidate onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
         <CustomFormField name="name" label="Drink name">
-          <Input className="h-10" autoComplete="off" placeholder="e.g. Hojicha latte" />
+          <Input className="h-11" autoComplete="off" placeholder="e.g. Hojicha latte" />
         </CustomFormField>
         <CustomFormField name="base" label="Tea">
           <OptionSelect options={BASE_OPTIONS} placeholder="Matcha or hojicha" />
@@ -72,13 +72,13 @@ export function AddDrinkForm({ cafeId, initialName = '', onAdded, onCancel }: Ad
           <OptionSelect options={SERVING_OPTIONS} placeholder="Hot, iced or both" />
         </CustomFormField>
         <CustomFormField name="price" label="Price (optional)">
-          <Input className="h-10 w-32 tabular-nums" inputMode="decimal" placeholder="e.g. 7.50" />
+          <Input className="h-11 w-32 tabular-nums" inputMode="decimal" placeholder="e.g. 7.50" />
         </CustomFormField>
         <div className="flex gap-2">
-          <Button type="button" variant="outline" onClick={onCancel} className="flex-1">
+          <Button type="button" variant="outline" onClick={onCancel} className="min-h-11 flex-1">
             Back
           </Button>
-          <Button type="submit" disabled={createDrink.isPending} className="flex-1">
+          <Button type="submit" disabled={createDrink.isPending} className="min-h-11 flex-1">
             {createDrink.isPending && <Loader2 className="animate-spin" aria-hidden="true" />}
             Add drink
           </Button>

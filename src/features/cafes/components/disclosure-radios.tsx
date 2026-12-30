@@ -34,7 +34,7 @@ export const DisclosureRadios = forwardRef<HTMLFieldSetElement, DisclosureRadios
           <label
             key={option}
             className={cn(
-              'flex min-h-10 cursor-pointer items-center gap-3 rounded-md border px-3 text-sm',
+              'flex min-h-11 cursor-pointer items-center gap-3 rounded-md border px-3 text-sm',
               value === option && 'border-primary bg-muted'
             )}
           >

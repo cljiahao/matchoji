@@ -3,14 +3,15 @@ import { z } from 'zod';
 import { SlugSchema } from './slug';
 
 // Google sign-in is a full page load, so what the visitor was about to log rides back in the URL.
-const KEYS = ['log', 'logCafe', 'logDrink'] as const;
+const KEYS = ['log', 'logCafe', 'logDrink', 'logName'] as const;
 
-// The values come from a link anyone can write: an unknown intent is ignored and a malformed
-// slug is dropped.
+// The values come from a link anyone can write: an unknown intent is ignored, and a malformed
+// slug or name is dropped. `logName` only prefills the add-café form, which validates it.
 const LogIntentSchema = z.object({
   log: z.enum(['drink', 'add-cafe', 'tea']),
   logCafe: SlugSchema.optional().catch(undefined),
   logDrink: SlugSchema.optional().catch(undefined),
+  logName: z.string().trim().min(1).max(80).optional().catch(undefined),
 });
 
 export type LogIntent = z.infer<typeof LogIntentSchema>;
