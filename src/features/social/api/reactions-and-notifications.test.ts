@@ -158,7 +158,7 @@ describe('notifications', () => {
     expect(describeNotification(base)).toBe('Ben started following you.');
     expect(notificationHref(base)).toBe('/u/u2');
     expect(describeNotification({ ...base, kind: 'like', productId: 'p1' })).toBe(
-      'Ben liked your tasting.'
+      'Ben liked your rating.'
     );
     expect(notificationHref({ ...base, kind: 'like', productId: 'p1' })).toBe('/products/p1');
     expect(describeNotification({ ...base, kind: 'comment', body: 'Nice' })).toBe(

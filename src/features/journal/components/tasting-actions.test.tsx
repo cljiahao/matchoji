@@ -68,7 +68,7 @@ beforeEach(() => {
 });
 
 describe('TastingActions', () => {
-  it('edits a tasting in a prefilled form', async () => {
+  it('edits a rating in a prefilled form', async () => {
     const fake = createFakeBrowserClient({
       session: makeSession(),
       results: { reviews: { data: [{ id: 'r1' }], error: null } },
@@ -76,14 +76,12 @@ describe('TastingActions', () => {
     supabase.current = fake.client;
     renderWithQuery(<TastingActions entry={entry} />);
 
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Edit your tasting of Kyoto Bancha' })
-    );
+    await userEvent.click(screen.getByRole('button', { name: 'Edit your rating of Kyoto Bancha' }));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByLabelText('Tasting notes (optional)')).toHaveValue('Nutty');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save changes' }));
 
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Tasting updated.'));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Rating updated.'));
     expect(fake.calls.find((c) => c.method === 'update')?.args[0]).toMatchObject({
       stars: 4,
       notes: 'Nutty',
@@ -92,7 +90,7 @@ describe('TastingActions', () => {
     });
   });
 
-  it('deletes a tasting only after confirming', async () => {
+  it('deletes a rating only after confirming', async () => {
     const fake = createFakeBrowserClient({
       results: { reviews: { data: [{ id: 'r1' }], error: null } },
     });
@@ -100,22 +98,22 @@ describe('TastingActions', () => {
     renderWithQuery(<TastingActions entry={entry} />);
 
     await userEvent.click(
-      screen.getByRole('button', { name: 'Delete your tasting of Kyoto Bancha' })
+      screen.getByRole('button', { name: 'Delete your rating of Kyoto Bancha' })
     );
     expect(fake.calls.some((c) => c.method === 'delete')).toBe(false);
-    await userEvent.click(await screen.findByRole('button', { name: 'Delete tasting' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete rating' }));
 
     await waitFor(() => expect(router.refresh).toHaveBeenCalled());
     expect(fake.calls).toContainEqual({ table: 'reviews', method: 'eq', args: ['id', 'r1'] });
   });
 
-  it('keeps the tasting when the delete is called off', async () => {
+  it('keeps the rating when the delete is called off', async () => {
     const fake = createFakeBrowserClient({});
     supabase.current = fake.client;
     renderWithQuery(<TastingActions entry={entry} />);
 
     await userEvent.click(
-      screen.getByRole('button', { name: 'Delete your tasting of Kyoto Bancha' })
+      screen.getByRole('button', { name: 'Delete your rating of Kyoto Bancha' })
     );
     await userEvent.click(await screen.findByRole('button', { name: 'Keep it' }));
 
@@ -132,7 +130,7 @@ describe('TastingActions', () => {
     renderWithQuery(<TastingActions entry={drinkOnly} />);
 
     await userEvent.click(
-      screen.getByRole('button', { name: 'Edit your tasting of Hojicha Latte' })
+      screen.getByRole('button', { name: 'Edit your rating of Hojicha Latte' })
     );
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByLabelText('Tasting notes (optional)')).toHaveValue('Roasty');
@@ -157,10 +155,10 @@ describe('TastingActions', () => {
     renderWithQuery(<TastingActions entry={drinkOnly} />);
 
     await userEvent.click(
-      screen.getByRole('button', { name: 'Delete your tasting of Hojicha Latte' })
+      screen.getByRole('button', { name: 'Delete your rating of Hojicha Latte' })
     );
     expect(fake.calls.some((c) => c.method === 'delete')).toBe(false);
-    await userEvent.click(await screen.findByRole('button', { name: 'Delete tasting' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete rating' }));
 
     await waitFor(() => expect(router.refresh).toHaveBeenCalled());
     expect(fake.calls).toContainEqual({ table: 'reviews', method: 'eq', args: ['id', 'r2'] });

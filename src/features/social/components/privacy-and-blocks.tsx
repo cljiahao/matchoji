@@ -30,7 +30,7 @@ export function PrivacyToggle({ userId, isPublic }: { userId: string; isPublic: 
     <div className="max-w-xl space-y-3 text-sm">
       <p className="max-w-prose">
         {isPublic
-          ? 'Your profile is public: anyone can see your recent tastings, taste and followers.'
+          ? 'Your profile is public: anyone can see your recent ratings, taste and followers.'
           : 'Your profile is private: others see only your name. Your ratings still appear on tea pages.'}
       </p>
       <Button

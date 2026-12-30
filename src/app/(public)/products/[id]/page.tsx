@@ -185,7 +185,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                     <span className="font-semibold">Not added to the catalogue.</span>{' '}
                     {product.reviewNote ??
                       'We couldn’t confirm this tea, often because it duplicates another.'}{' '}
-                    Your tastings of it are still in My drinks.
+                    Your ratings of it are still in My drinks.
                   </>
                 )}
               </p>
@@ -282,7 +282,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                     src={url}
                     loading="lazy"
                     decoding="async"
-                    alt={`Tasting photo ${i + 1}`}
+                    alt={`Rating photo ${i + 1}`}
                     className="h-36 w-36 rounded-2xl object-cover"
                   />
                 </li>

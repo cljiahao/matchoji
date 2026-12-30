@@ -52,7 +52,7 @@ export default async function SharedYearPage({ params }: SharedYearProps) {
       </h1>
       <dl className="bg-muted grid gap-6 rounded-3xl p-6 sm:grid-cols-3 sm:p-8">
         <div>
-          <dt className="text-muted-foreground text-sm">Tastings</dt>
+          <dt className="text-muted-foreground text-sm">Ratings</dt>
           <dd className="text-3xl font-extrabold tabular-nums">{card.tastings}</dd>
         </div>
         <div>

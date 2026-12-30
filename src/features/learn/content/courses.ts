@@ -87,7 +87,7 @@ export const COURSES: Course[] = [
           {
             heading: 'Writing it down',
             paragraphs: [
-              'The tasting form has a slider for each of these, and flavour notes such as grassy, creamy or nutty. Logging the same tea a few times, made different ways, shows you what you actually like, and it is what Matchoji uses to suggest teas that suit you.',
+              'The rating form has a slider for each of these, and flavour notes such as grassy, creamy or nutty. Logging the same tea a few times, made different ways, shows you what you actually like, and it is what Matchoji uses to suggest teas that suit you.',
             ],
           },
         ],

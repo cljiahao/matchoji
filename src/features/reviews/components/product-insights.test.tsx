@@ -169,13 +169,13 @@ describe('ProductInsights', () => {
 
     expect(screen.getByRole('meter', { name: 'Umami' })).toHaveAttribute('aria-valuenow', '4');
     expect(
-      screen.getByText('The taste profile of Uji Ceremonial is based on 2 tastings.')
+      screen.getByText('The taste profile of Uji Ceremonial is based on 2 ratings.')
     ).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'How people make it' })).toBeInTheDocument();
     expect(screen.getByText('Usucha · 2g · 70ml · 80°C')).toBeInTheDocument();
   });
 
-  it('uses the singular for one tasting', () => {
+  it('uses the singular for one rating', () => {
     render(
       <ProductInsights
         summary={summarizeReviews([makeReview({ profile: { body: 4 } })])}
@@ -184,7 +184,7 @@ describe('ProductInsights', () => {
       />
     );
     expect(
-      screen.getByText('The taste profile of Bancha is based on 1 tasting.')
+      screen.getByText('The taste profile of Bancha is based on 1 rating.')
     ).toBeInTheDocument();
   });
 });

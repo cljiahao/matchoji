@@ -86,7 +86,7 @@ async function teas(supabase: Client, userId: string) {
   return (
     <>
       {tastings.length === 0 ? (
-        <Empty text="No tea tastings yet. They bring your stats, your taste profile and, with three in a year, a year in tea.">
+        <Empty text="No tea ratings yet. They bring your stats, your taste profile and, with three in a year, a year in tea.">
           <LogDialog
             initial={{ kind: 'tea' }}
             trigger={<Button className="min-h-11">Rate a tea</Button>}

@@ -98,7 +98,7 @@ function AccountSections({
       </Section>
       <Section title="Your data" purpose="Take a copy with you.">
         <p className="text-muted-foreground max-w-xl text-sm">
-          Everything Matchoji holds about you (profile, tastings, want-to-try, stock reports and
+          Everything Matchoji holds about you (profile, ratings, want-to-try, stock reports and
           shop) as one JSON file.
         </p>
         <ExportDataButton userId={userId} />

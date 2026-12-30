@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Journal UI: the stats strip (teas rated, average, category split, top notes, and, once there are 3 tastings, top maker, top region, usual preparation and this month's tasting days with the longest run), the month-grouped timeline (each tasting as a card with its
+Journal UI: the stats strip (teas rated, average, category split, top notes, and, once there are 3 ratings, top maker, top region, usual preparation and this month's days rated with the longest run), the month-grouped timeline (each tasting as a card with its
 tea tile), the want-to-try list with remove, and the `WantToTryButton` used on product
 pages, shelves and Explore rows. Timeline cards and want-to-try rows show
 `CatalogueStatusNote` ("Awaiting review", "Not in the catalogue") next to such teas.
@@ -30,7 +30,7 @@ The compact want-to-try button extends its hit area to 44px without growing visu
 
 `JournalTimeline` renders a drink tasting as a row with the drink, its café, the stars, the disclosure badge, notes and the Instagram link; drink rows carry `TastingActions` too, whose Edit opens the café drink form (`DrinkReviewForm`, prefilled) and whose Delete removes the review and its photo after a confirmation.
 
-`TastingActions` reports a failed delete (including a tasting that was already gone, which now throws instead of passing silently) with its "Could not delete that tasting" toast.
+`TastingActions` reports a failed delete (including a rating that was already gone, which now throws instead of passing silently) with its "Could not delete that rating" toast.
 
 `SaveDrinkButton` is the café-drink counterpart of `WantToTryButton`, with the same full and compact forms and sign-in prompt. The compact form is drawn 32px with a 44px hit area.
 

@@ -773,7 +773,7 @@ describe('Profile page', () => {
 
     expect(screen.getByText(/Ben keeps their profile private/)).toBeInTheDocument();
     expect(screen.queryByText(/followers/)).not.toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Recent tastings' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Recent tea ratings' })).not.toBeInTheDocument();
   });
 
   it('404s for an unknown or malformed id', async () => {
@@ -968,7 +968,7 @@ describe('Product page', () => {
     expect(screen.getByRole('heading', { name: 'What does it taste like?' })).toBeInTheDocument();
     expect(screen.getByText('1 mention of roasted notes')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Facts about the tea' })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Tasting photo 1' })).toHaveAttribute(
+    expect(screen.getByRole('img', { name: 'Rating photo 1' })).toHaveAttribute(
       'src',
       'https://cdn.test/cup.jpg'
     );

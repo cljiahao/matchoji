@@ -32,11 +32,11 @@ export function TastingActions({ entry }: { entry: JournalItem }) {
     setDeleting(true);
     try {
       await deleteReview(createClient(), entry);
-      toast.success('Tasting deleted.');
+      toast.success('Rating deleted.');
       setConfirming(false);
       router.refresh();
     } catch {
-      toast.error('Could not delete that tasting. Try again.');
+      toast.error('Could not delete that rating. Try again.');
     } finally {
       setDeleting(false);
     }
@@ -50,7 +50,7 @@ export function TastingActions({ entry }: { entry: JournalItem }) {
         size="sm"
         variant="outline"
         onClick={() => setEditing(true)}
-        aria-label={`Edit your tasting of ${name}`}
+        aria-label={`Edit your rating of ${name}`}
       >
         Edit
       </Button>
@@ -60,7 +60,7 @@ export function TastingActions({ entry }: { entry: JournalItem }) {
         size="sm"
         variant="outline"
         onClick={() => setConfirming(true)}
-        aria-label={`Delete your tasting of ${name}`}
+        aria-label={`Delete your rating of ${name}`}
       >
         Delete
       </Button>
@@ -68,7 +68,7 @@ export function TastingActions({ entry }: { entry: JournalItem }) {
       <Dialog open={editing} onOpenChange={setEditing}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-3xl sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Edit your tasting of {name}</DialogTitle>
+            <DialogTitle>Edit your rating of {name}</DialogTitle>
             <DialogDescription>Change anything; your score updates everywhere.</DialogDescription>
           </DialogHeader>
           {'drink' in entry ? (
@@ -91,9 +91,9 @@ export function TastingActions({ entry }: { entry: JournalItem }) {
       <Dialog open={confirming} onOpenChange={setConfirming}>
         <DialogContent className="rounded-3xl sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Delete this tasting?</DialogTitle>
+            <DialogTitle>Delete this rating?</DialogTitle>
             <DialogDescription>
-              Your tasting of {name} and its photo are removed for good.
+              Your rating of {name} and its photo are removed for good.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -112,7 +112,7 @@ export function TastingActions({ entry }: { entry: JournalItem }) {
               disabled={deleting}
               onClick={remove}
             >
-              Delete tasting
+              Delete rating
             </Button>
           </DialogFooter>
         </DialogContent>

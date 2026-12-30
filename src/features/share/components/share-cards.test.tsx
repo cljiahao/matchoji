@@ -104,7 +104,7 @@ describe('YearCard', () => {
     const html = renderToStaticMarkup(<YearCard data={smuggled} />);
     expect(html).toContain('Mei');
     expect(html).toContain('Samidori');
-    expect(html).toContain('12 tastings');
+    expect(html).toContain('12 ratings');
     expect(html).not.toContain('private thought');
   });
 });

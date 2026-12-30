@@ -128,7 +128,7 @@ export function describeNotification(n: Notification): string {
     case 'follow':
       return `${who} started following you.`;
     case 'like':
-      return `${who} liked your tasting.`;
+      return `${who} liked your rating.`;
     case 'comment':
       return `${who} commented: “${n.body ?? ''}”`;
     // drink_reviewed and cafe_reviewed carry their own sentence from the moderation decision.

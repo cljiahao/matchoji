@@ -295,7 +295,7 @@ export default function DrinkLogFlow(props: DrinkLogFlowProps) {
       {step === 'rate' && target && tasterError && (
         <div role="alert" className="space-y-3">
           <p className="text-sm">
-            Could not check your tasting badge, so we cannot show the right form.
+            Could not check your taster badge, so we cannot show the right form.
           </p>
           <Button
             type="button"
