@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -15,9 +15,32 @@ vi.mock('next/navigation', () => ({
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
 
+import { localToday, type Review } from '@/features/reviews';
+
 import { DrinkReviewForm } from './drink-review-form';
 
 const DRINK = { id: 'd1', name: 'Hojicha latte', base: 'hojicha' as const };
+const REVIEW: Review = {
+  id: 'r1',
+  productId: null,
+  drinkId: 'd1',
+  reviewerName: 'Mei',
+  authorId: 'u1',
+  stars: 4,
+  notes: null,
+  photoUrl: null,
+  createdAt: '2026-01-02T00:00:00Z',
+  flavorNotes: [],
+  profile: {},
+  prep: {} as Review['prep'],
+  tastedOn: '2026-01-02',
+  edition: { harvestYear: null, flush: null },
+  byTrustedTaster: false,
+  instagramUrl: null,
+  disclosure: 'none',
+  teaStrength: null,
+  roast: null,
+};
 
 function setup(isTaster: boolean, session: ReturnType<typeof makeSession> | null = makeSession()) {
   const fake = createFakeBrowserClient({
@@ -87,8 +110,9 @@ describe('DrinkReviewForm', () => {
     });
   });
 
-  it('offers roast for hojicha only', () => {
+  it('offers roast for hojicha only', async () => {
     setup(false);
+    await userEvent.click(screen.getByRole('button', { name: 'Add taste details' }));
     expect(screen.getByRole('radio', { name: 'Roast 3 of 5' })).toBeInTheDocument();
   });
 
@@ -109,5 +133,71 @@ describe('DrinkReviewForm', () => {
       )
     );
     expect(screen.getByRole('radio', { name: '3 stars' })).toBeChecked();
+  });
+
+  it('saves a community rating with stars only', async () => {
+    const { calls } = setup(false);
+
+    await userEvent.click(screen.getByRole('radio', { name: '3 stars' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save rating' }));
+
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Rating saved.'));
+    expect(calls.find((c) => c.method === 'insert')?.args[0]).toMatchObject({
+      stars: 3,
+      tasted_on: localToday(),
+      notes: null,
+      photo_url: null,
+    });
+  });
+
+  it('keeps the date and taste details behind "Add taste details" for a community member', async () => {
+    setup(false);
+    const toggle = screen.getByRole('button', { name: 'Add taste details' });
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByLabelText('Tasted on')).not.toBeVisible();
+    await userEvent.click(toggle);
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByLabelText('Tasted on')).toBeVisible();
+  });
+
+  it('shows a taster the date and post fields without opening the details', () => {
+    setup(true);
+
+    expect(screen.getByLabelText('Tasted on')).toBeVisible();
+    expect(screen.getByLabelText('Post or reel link')).toBeVisible();
+    expect(screen.getByRole('radio', { name: 'Gifted drink' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Add taste details' })).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
+  });
+
+  it('opens the details and focuses the field when a hidden one has an error', async () => {
+    const { calls } = setup(false);
+
+    await userEvent.click(screen.getByRole('radio', { name: '3 stars' }));
+    fireEvent.change(screen.getByLabelText('Tasted on'), { target: { value: '2999-01-01' } });
+    await userEvent.click(screen.getByRole('button', { name: 'Save rating' }));
+
+    expect(await screen.findByText('That date is in the future')).toBeVisible();
+    expect(screen.getByLabelText('Tasted on')).toHaveFocus();
+    expect(calls.some((c) => c.method === 'insert')).toBe(false);
+  });
+
+  it.each([
+    [{ sweetness: 4 }, 'true'],
+    [{}, 'false'],
+  ])('opens an edit on its taste details only if it has some (%o)', (profile, expanded) => {
+    supabase.current = createFakeBrowserClient({ session: makeSession(), results: {} }).client;
+    renderWithQuery(
+      <DrinkReviewForm drink={DRINK} isTaster={false} review={{ ...REVIEW, profile }} />
+    );
+
+    expect(screen.getByRole('button', { name: 'Add taste details' })).toHaveAttribute(
+      'aria-expanded',
+      expanded
+    );
   });
 });

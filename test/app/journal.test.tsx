@@ -368,7 +368,7 @@ describe('My drinks', () => {
       state.listMyReviews.mockResolvedValue([teaTasting(1)]);
       await open('rated');
       expect(screen.getByText('No drinks rated yet.')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Log a drink' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Rate a drink' })).toBeInTheDocument();
     });
   });
 

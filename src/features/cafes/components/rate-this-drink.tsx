@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { useSession, useSignInPrompt } from '@/features/auth';
 
+import { LOG_DIALOG_CLASS } from '../lib/dialog-class';
 import { logReturnPath } from '../lib/log-intent';
 import type { FlowDrink } from '../types';
 import { LazyDrinkLogFlow } from './lazy-drink-log-flow';
@@ -45,7 +46,7 @@ export function RateThisDrink({ drink }: RateThisDrinkProps) {
           Rate this drink
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-3xl sm:max-w-lg">
+      <DialogContent className={LOG_DIALOG_CLASS}>
         <LazyDrinkLogFlow initialDrink={drink} onDone={() => handleOpenChange(false)} />
       </DialogContent>
     </Dialog>

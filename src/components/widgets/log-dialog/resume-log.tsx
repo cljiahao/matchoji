@@ -16,9 +16,14 @@ import { createClient } from '@/integrations/supabase/client';
 import { LogDialogHost, useOpenLog, type LogStart } from './log-dialog-host';
 
 // A café or drink that has since gone falls back to the café search, never to an error.
-async function loadInitial({ log, logCafe, logDrink }: LogIntent): Promise<LogStart | null> {
+async function loadInitial({
+  log,
+  logCafe,
+  logDrink,
+  logName,
+}: LogIntent): Promise<LogStart | null> {
   if (log === 'tea') return { kind: 'tea' };
-  if (log === 'add-cafe') return { kind: 'drink', addCafe: true };
+  if (log === 'add-cafe') return { kind: 'drink', addCafe: true, name: logName };
   if (!logCafe) return null;
   const supabase = createClient();
   if (logDrink) {

@@ -45,7 +45,7 @@ describe('AddCafeCta', () => {
   it('opens the add-café form for a signed-in reader', async () => {
     setup(makeSession());
     await userEvent.click(await screen.findByRole('button', { name: 'Add a café' }));
-    expect(await screen.findByRole('heading', { name: 'Log a drink' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Rate a drink' })).toBeInTheDocument();
     expect(await screen.findByText(/Add the café\./)).toBeInTheDocument();
   });
 

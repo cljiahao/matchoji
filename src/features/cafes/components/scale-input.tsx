@@ -32,7 +32,7 @@ export function ScaleInput({ label, value, onChange }: ScaleInputProps) {
               handleRadioKeyDown(e, index, STEPS.length, (i) => onChange?.(STEPS[i]))
             }
             onClick={() => onChange?.(value === step ? undefined : step)}
-            className="group flex h-10 flex-1 items-center"
+            className="group flex h-11 flex-1 items-center"
           >
             <span
               className={cn(

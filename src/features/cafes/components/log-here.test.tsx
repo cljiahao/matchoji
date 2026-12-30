@@ -48,9 +48,7 @@ beforeAll(async () => {
 describe('LogHere', () => {
   it('opens on this café’s drinks and returns focus on close', async () => {
     setup(makeSession());
-    const button = screen.getByRole('button', { name: 'Log a drink here' });
-    await waitFor(() => expect(button).toBeEnabled());
-
+    const button = screen.getByRole('button', { name: 'Rate a drink here' });
     await userEvent.click(button);
     expect(await screen.findByText('What did you have at Kissa?')).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
@@ -58,26 +56,19 @@ describe('LogHere', () => {
     await waitFor(() => expect(button).toHaveFocus());
   });
 
-  it('brings a signed-out visitor back to this café', async () => {
-    window.history.replaceState(null, '', '/cafes/kissa');
-    const { auth } = setup(null);
-    const button = screen.getByRole('button', { name: 'Log a drink here' });
-    await waitFor(() => expect(button).toBeEnabled());
+  it('lets a signed-out visitor pick a drink before signing in', async () => {
+    setup(null);
 
-    await userEvent.click(button);
-    await userEvent.click(await screen.findByRole('button', { name: 'Continue with Google' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Rate a drink here' }));
 
-    const callback = new URL(auth.signInWithOAuth.mock.calls[0]![0].options.redirectTo);
-    expect(callback.searchParams.get('next')).toBe('/cafes/kissa?log=drink&logCafe=kissa');
-    window.history.replaceState(null, '', '/');
+    expect(await screen.findByText('What did you have at Kissa?')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: 'Join Matchoji' })).not.toBeInTheDocument();
   });
 
   // Safari does not focus a button on click, so the focused element says nothing about it.
   it('returns focus to the clicked button even when clicking did not focus it', async () => {
     setup(makeSession());
-    const button = screen.getByRole('button', { name: 'Log a drink here' });
-    await waitFor(() => expect(button).toBeEnabled());
-
+    const button = screen.getByRole('button', { name: 'Rate a drink here' });
     fireEvent.click(button);
     await screen.findByText('What did you have at Kissa?');
     await userEvent.keyboard('{Escape}');
@@ -87,9 +78,7 @@ describe('LogHere', () => {
 
   it('falls back to the page when the button is gone', async () => {
     const { rerender } = setup(makeSession());
-    const button = screen.getByRole('button', { name: 'Log a drink here' });
-    await waitFor(() => expect(button).toBeEnabled());
-
+    const button = screen.getByRole('button', { name: 'Rate a drink here' });
     await userEvent.click(button);
     await screen.findByText('What did you have at Kissa?');
     rerender(tree(false));

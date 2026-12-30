@@ -42,7 +42,6 @@ function Empty({ text, children }: { text: string; children: React.ReactNode }) 
 }
 
 async function wantToTry(supabase: Client, userId: string) {
-  // Stamped before the read: a change made while it runs must not be taken for older.
   const listedAt = Date.now();
   const drinks = await listSavedDrinks(supabase, userId);
   if (drinks.length === 0) {

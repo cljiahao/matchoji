@@ -37,7 +37,7 @@ The page, config and SEO tests cover the shop map's footprint: the footer's `/sh
 
 `seo.test.ts` also expects `/tasters` and `/about/how-we-rate` in the sitemap.
 
-The Explore empty state is checked for its "Log a drink" button.
+The Explore empty state is checked for its "Rate a drink" button.
 
 `journal.test.tsx` covers My drinks: each tab with and without data, the default and unknown tab values, signed out with the return tab, drink ratings only under Rated and teas only under Teas, saved drinks in order, taking one off and putting it back, and a failed removal.
 
