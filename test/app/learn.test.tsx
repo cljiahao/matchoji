@@ -98,9 +98,7 @@ describe('Recipe page', () => {
       <SignInPromptProvider>{await RecipePage(params('usucha'))}</SignInPromptProvider>
     );
     await userEvent.click(screen.getByRole('button', { name: 'Rate a tea made with this recipe' }));
-    expect(
-      await screen.findByText('Sign in to log and rate the teas you try.')
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Sign in to rate the teas you try.')).toBeInTheDocument();
   });
 
   it('is 404 for an unknown recipe, and builds a page per recipe', async () => {

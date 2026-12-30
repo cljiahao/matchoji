@@ -165,9 +165,7 @@ describe('LogTastingDialog', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Rate a tea' }));
 
     const prompt = await screen.findByRole('dialog', { name: 'Join Matchoji' });
-    expect(
-      within(prompt).getByText('Sign in to log and rate the teas you try.')
-    ).toBeInTheDocument();
+    expect(within(prompt).getByText('Sign in to rate the teas you try.')).toBeInTheDocument();
     expect(screen.queryByRole('combobox', { name: 'Search products' })).not.toBeInTheDocument();
 
     await userEvent.click(within(prompt).getByRole('button', { name: 'Continue with Google' }));

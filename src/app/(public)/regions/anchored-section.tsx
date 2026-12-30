@@ -2,49 +2,37 @@
 
 import { useEffect, useRef, type ComponentProps } from 'react';
 
-type Place = 'top' | 'away';
+// Where the reader was when a page that showed this section last went away: 'top', or how far
+// the top of the window was below the section's own top (so the layout above it can differ next
+// time); `null` when no such page has, `undefined` when storage is blocked. Only a page the reader
+// reached through `#<id>` writes it: a plain `/regions` page is at the top whatever they choose
+// later, and would otherwise hide a cut-off `#<id>` load.
+type Place = 'top' | number | null | undefined;
 
-// Where the reader was when a page that showed this section last went away. Only a page that
-// mounted the section writes it, so a reload cut off before the section arrived cannot hide
-// where the reader had been.
-function lastPlace(key: string): Place | null {
+function readPlace(key: string): Place {
   try {
-    const value = sessionStorage.getItem(key);
-    return value === 'top' || value === 'away' ? value : null;
+    const note = sessionStorage.getItem(key);
+    if (note === 'top') return note;
+    const offset = parseFloat(note ?? '');
+    return Number.isFinite(offset) ? offset : null;
   } catch {
-    return null;
+    return undefined;
   }
 }
 
-function rememberPlace(key: string) {
+function writePlace(key: string, section: HTMLElement | null) {
   try {
-    sessionStorage.setItem(key, window.scrollY > 0 ? 'away' : 'top');
+    const top = section?.getBoundingClientRect().top;
+    const note = window.scrollY > 0 && top !== undefined ? String(Math.round(-top)) : 'top';
+    sessionStorage.setItem(key, note);
   } catch {
     // Storage is blocked.
   }
 }
 
-function storageWorks(): boolean {
-  try {
-    sessionStorage.getItem('');
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-// On back, or on a reload of a reader who was at the top, the place is the browser's to restore.
-// A reload of a reader who was further down, or of a page that never showed the section, still
-// needs the jump when the browser could not put them back. Without storage the two look alike,
-// so a reload is left alone.
-function leavesPlaceToBrowser(type: NavigationTimingType | undefined, key: string): boolean {
-  if (type === 'back_forward') return true;
-  if (type !== 'reload') return false;
-  return !storageWorks() || lastPlace(key) === 'top';
-}
-
 // The page is streamed, so the browser can give up on `#<id>` before the section is in the
-// document. Scrolling once it has mounted covers that; instant, so nothing animates.
+// document, and can restore a reload's old position only as far as the document had grown by
+// then. Settling once the section has mounted covers both; instant, so nothing animates.
 export function AnchoredSection({ id, ...props }: ComponentProps<'section'> & { id: string }) {
   const ref = useRef<HTMLElement>(null);
 
@@ -52,37 +40,59 @@ export function AnchoredSection({ id, ...props }: ComponentProps<'section'> & { 
     const [entry] = performance.getEntriesByType('navigation');
     const type = (entry as PerformanceNavigationTiming | undefined)?.type;
     const key = `place:${window.location.pathname}#${id}`;
+    const place = type === 'reload' ? readPlace(key) : null;
 
+    // Off while a settle is pending: a reload cut off before it would record a place the reader
+    // never chose, over the note from the page that did show the section.
+    let recording = false;
+    const remember = () => {
+      if (recording && window.location.hash === `#${id}`) writePlace(key, ref.current);
+    };
     // visibilitychange covers phones, which can drop a hidden tab without a pagehide.
-    const remember = () => rememberPlace(key);
     const rememberWhenHidden = () => {
       if (document.visibilityState === 'hidden') remember();
     };
     window.addEventListener('pagehide', remember);
     document.addEventListener('visibilitychange', rememberWhenHidden);
-    const stopRemembering = () => {
-      window.removeEventListener('pagehide', remember);
-      document.removeEventListener('visibilitychange', rememberWhenHidden);
-    };
 
-    if (leavesPlaceToBrowser(type, key)) return stopRemembering;
-
-    // Only a page still at the top: a reader who has scrolled stays where they are.
-    const jump = () => {
-      if (window.location.hash === `#${id}` && window.scrollY === 0) {
-        ref.current?.scrollIntoView({ behavior: 'instant' });
+    const settle = () => {
+      if (window.location.hash === `#${id}`) {
+        const section = ref.current;
+        if (typeof place === 'number') {
+          // Put the section back where it was; the browser's own restore can be short or over.
+          const behind = (section?.getBoundingClientRect().top ?? 0) + place;
+          if (section && Math.abs(behind) > 1) {
+            window.scrollTo({ top: window.scrollY + behind, behavior: 'instant' });
+          }
+        } else if (window.scrollY === 0) {
+          // Only a page still at the top: a reader who has scrolled stays where they are.
+          section?.scrollIntoView({ behavior: 'instant' });
+        }
       }
+      recording = true;
     };
-    // A reload puts back its old position, the top, just after `load`, undoing an earlier jump.
+
+    // The browser restores these itself: back, and a reload of a reader who was at the top. With
+    // blocked storage a reload cannot be told from one that needs the jump, so it is left too.
     let onLoad: (() => void) | undefined;
-    if (type === 'reload' && document.readyState !== 'complete') {
-      onLoad = () => setTimeout(jump);
-      window.addEventListener('load', onLoad, { once: true });
+    if (type === 'back_forward' || place === 'top' || place === undefined) {
+      recording = true;
+    } else if (type === 'reload') {
+      // A reload restores its old position, by its own reckoning, once `load` has fired and the
+      // document has grown, so settle two frames after both.
+      const later = () => requestAnimationFrame(() => requestAnimationFrame(settle));
+      if (document.readyState === 'complete') {
+        later();
+      } else {
+        onLoad = later;
+        window.addEventListener('load', onLoad, { once: true });
+      }
     } else {
-      jump();
+      settle();
     }
     return () => {
-      stopRemembering();
+      window.removeEventListener('pagehide', remember);
+      document.removeEventListener('visibilitychange', rememberWhenHidden);
       if (onLoad) window.removeEventListener('load', onLoad);
     };
   }, [id]);

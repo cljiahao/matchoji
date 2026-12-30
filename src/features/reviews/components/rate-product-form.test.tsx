@@ -287,7 +287,7 @@ describe('RateProductForm, signed in', () => {
 
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith(
-        'Could not log that tasting. Your rating is still here — try again.'
+        'Could not save that rating. Your rating is still here — try again.'
       )
     );
     expect(screen.getByRole('radio', { name: '5 stars' })).toHaveAttribute('aria-checked', 'true');

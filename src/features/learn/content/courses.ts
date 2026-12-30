@@ -69,7 +69,7 @@ export const COURSES: Course[] = [
         ],
         practice: {
           recipeSlug: 'usucha',
-          prompt: 'Make an usucha with the recipe and log it, noting how the foam turned out.',
+          prompt: 'Make an usucha with the recipe and rate it, noting how the foam turned out.',
         },
       },
       {
@@ -93,7 +93,7 @@ export const COURSES: Course[] = [
         ],
         practice: {
           recipeSlug: 'usucha',
-          prompt: 'Make another usucha and log it, this time setting the four taste sliders.',
+          prompt: 'Make another usucha and rate it, this time setting the four taste sliders.',
         },
       },
       {
@@ -152,7 +152,7 @@ export const COURSES: Course[] = [
         ],
         practice: {
           recipeSlug: 'steeped-hojicha',
-          prompt: 'Brew a pot of hojicha leaves and log it, noting how the second pot compared.',
+          prompt: 'Brew a pot of hojicha leaves and rate it, noting how the second pot compared.',
         },
       },
       {
@@ -169,7 +169,7 @@ export const COURSES: Course[] = [
         ],
         practice: {
           recipeSlug: 'hojicha-latte',
-          prompt: 'Make a hojicha latte and log it.',
+          prompt: 'Make a hojicha latte and rate it.',
         },
       },
     ],

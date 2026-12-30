@@ -143,7 +143,7 @@ export function RateProductForm({
       onLogged?.();
       router.refresh();
     } catch {
-      toast.error('Could not log that tasting. Your rating is still here — try again.');
+      toast.error('Could not save that rating. Your rating is still here — try again.');
     }
   }
 

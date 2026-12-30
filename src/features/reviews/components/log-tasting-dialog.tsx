@@ -25,7 +25,7 @@ export function LogTastingDialog({ trigger, prep }: LogTastingDialogProps) {
 
   function handleOpenChange(next: boolean) {
     if (next && !session) {
-      if (!sessionLoading) promptSignIn({ reason: 'Sign in to log and rate the teas you try.' });
+      if (!sessionLoading) promptSignIn({ reason: 'Sign in to rate the teas you try.' });
       return;
     }
     setOpen(next);
