@@ -1,6 +1,6 @@
 ---
 name: Matchoji
-description: "Find a hojicha or matcha worth the trip: café drinks in Singapore and Johor Bahru, rated drink by drink."
+description: 'Find a hojicha or matcha worth the trip: café drinks in Singapore and Johor Bahru, rated drink by drink.'
 colors:
   matcha-green: '#2f5233'
   on-matcha-green: '#ffffff'
