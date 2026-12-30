@@ -36,6 +36,8 @@ The compact want-to-try button extends its hit area to 44px without growing visu
 
 `MyDrinksTabs` is the link row for `/journal?tab=`: links rather than client-side tabs, so each tab has an address and the server reads only the open one. `SavedDrinkList` shows saved drinks with café and city, each as saved without waiting for the fetched ids (`SaveDrinkToggle` is the button without its data); a drink taken off stays in its row, with a note, until the page is left, so it can be put back.
 
+The tasting Edit and Delete buttons, their confirmation buttons and the want-to-try remove button are at least 44px tall.
+
 ## Contents
 
 - `freshness-hint.test.tsx`

@@ -41,7 +41,7 @@ export function ReviewList({ reviews, category, footers }: ReviewListProps) {
       {remaining > 0 && (
         <Button
           variant="outline"
-          className="mt-2"
+          className="mt-2 min-h-11"
           onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}
         >
           Show more reviews ({remaining})

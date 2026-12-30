@@ -65,6 +65,7 @@ export function WishlistList({ products }: WishlistListProps) {
             </span>
           </div>
           <Button
+            className="min-h-11 min-w-11"
             type="button"
             variant="ghost"
             size="icon"

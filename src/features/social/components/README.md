@@ -18,6 +18,8 @@ The notification bell's unread badge uses the 11px type step.
 
 `TrustedTasterBadge` is the text "Trusted taster" with a decorative icon; `InstagramHandleLink` links `@handle` to the Instagram profile only when the handle passes the handle pattern, else renders nothing.
 
+Follow, block and every review reaction, report and comment button is at least 44px tall.
+
 ## Contents
 
 - `block-button.tsx`

@@ -38,7 +38,14 @@ export function BlockButton({ profileId, name, blocked }: BlockButtonProps) {
   }
 
   return (
-    <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={toggle}>
+    <Button
+      className="min-h-11"
+      type="button"
+      variant="ghost"
+      size="sm"
+      disabled={busy}
+      onClick={toggle}
+    >
       {blocked ? `Unblock ${name}` : `Block ${name}`}
     </Button>
   );

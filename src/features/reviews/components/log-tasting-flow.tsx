@@ -142,7 +142,7 @@ export default function LogTastingFlow({ prep, onClose }: LogTastingFlowProps) {
               type="submit"
               size="lg"
               disabled={createProductMutation.isPending}
-              className="w-full"
+              className="min-h-11 w-full"
             >
               {createProductMutation.isPending && (
                 <Loader2 className="animate-spin" aria-hidden="true" />
@@ -153,7 +153,7 @@ export default function LogTastingFlow({ prep, onClose }: LogTastingFlowProps) {
               type="button"
               variant="outline"
               size="lg"
-              className="w-full"
+              className="min-h-11 w-full"
               onClick={() => setStep('search')}
             >
               Back to search

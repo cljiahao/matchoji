@@ -29,6 +29,8 @@ The "No drinks rated yet" panel shows only when there are no taster reviews, ran
 
 `error.tsx` takes `retry`, which re-fetches and re-renders the route (like `src/app/error.tsx` and `global-error.tsx`), and, with `not-found.tsx`, points to cafés, Drinks and Explore before teas.
 
+The route error page's "Try again" and "Browse cafés" buttons are 44px tall.
+
 ## Contents
 
 - `about/`
