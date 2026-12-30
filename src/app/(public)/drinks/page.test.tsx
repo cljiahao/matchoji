@@ -162,6 +162,11 @@ describe('drinks page', () => {
     ]);
   });
 
+  it('heads the rows with a hidden level-two heading', async () => {
+    await show();
+    expect(screen.getByRole('heading', { level: 2, name: 'Results' })).toHaveClass('sr-only');
+  });
+
   it('pages with the filters kept, and says which rows are shown', async () => {
     state.listDrinksPage.mockResolvedValue(
       found([drink('1')], { total: 41, pageCount: 3, page: 2 })
@@ -174,6 +179,10 @@ describe('drinks page', () => {
     expect(screen.getByRole('link', { name: 'Next' }).getAttribute('href')).toBe(
       '/drinks?city=singapore&base=hojicha&page=3'
     );
+    // Short words would otherwise make targets narrower than 44px.
+    for (const name of ['Previous', 'Next']) {
+      expect(screen.getByRole('link', { name }).className).toMatch(/min-w-11/);
+    }
   });
 
   it('leads a page past the end back to the last page', async () => {
@@ -227,6 +236,12 @@ describe('drinks page metadata', () => {
     expect(meta.description).toContain('Hojicha lattes in Bugis, Johor Bahru');
     expect(meta.alternates?.canonical).toBe('/drinks?city=johor-bahru&base=hojicha');
     expect(meta.robots).toBeUndefined();
+  });
+
+  it('keeps a page past the end out of search', async () => {
+    state.listDrinksPage.mockResolvedValue(found([], { total: 41, pageCount: 3, page: 99 }));
+    const meta = await generateMetadata(search({ page: '99' }));
+    expect(meta.robots).toEqual({ index: false });
   });
 
   it('keeps a combination with no drinks out of search', async () => {
