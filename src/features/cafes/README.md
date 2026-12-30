@@ -20,7 +20,7 @@ The write side: a signed-in person logs a café drink by finding or adding the c
 
 ## Connectivity
 
-Depends on `reviews` (review rows and `drinkHref`, which `reviews` owns because it cannot import this feature) and `products` (score numeral, category styles, tea name for "Tea used here"), through their `index.ts`. It does not import `journal`: a page passes the save button in, and a new rating refreshes the saved list by query key. Used by the `/cafes` pages, the `/c/[slug]` short link, `share` (metadata, JSON-LD and link-preview images) and the sitemap.
+Depends on `reviews` (review rows and `drinkHref`, which `reviews` owns because it cannot import this feature) and `products` (score numeral, category styles, tea name for "Tea used here"), through their `index.ts`. It does not import `journal`: a page passes the save button in, and a new rating refreshes the saved list by query key. Used by the `/cafes` and `/drinks` pages, the `/c/[slug]` short link, `share` (metadata, JSON-LD and link-preview images) and the sitemap.
 
 ## Parent
 

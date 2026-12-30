@@ -141,7 +141,7 @@ describe('Home', () => {
     for (const base of ['hojicha', 'matcha']) {
       const top = screen.getByRole('region', { name: `Top ${base} drinks in Singapore` });
       const more = within(top).getByRole('link', { name: `More ${base} drinks` });
-      expect(more).toHaveAttribute('href', `/top?city=singapore#top-${base}`);
+      expect(more).toHaveAttribute('href', `/drinks?city=singapore&base=${base}`);
       expect(more.className).toMatch(/min-h-11/);
     }
     // Every style, so no style filter is sent.

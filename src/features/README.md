@@ -40,7 +40,7 @@ and `auth`. `learn` depends on `products` (category styles, Explore links) and `
 
 `cafes` depends on `reviews` (review rows and the one `drinkHref`) and `products` (score numeral, category styles); `share` depends on it for café and drink metadata and images, and the `/cafes` pages and the sitemap use it.
 
-`discovery` depends on `products` and `taste`; the tea page, `/top`, home and the sitemap use it.
+`discovery` depends on `products` and `taste`; the tea page and the retired `/top` redirects use it.
 `share` depends on `products` and `social`, and is used by the root metadata, manifest and icon routes.
 
 ## Parent

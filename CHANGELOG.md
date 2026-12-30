@@ -7,6 +7,7 @@ All notable changes to this project are documented here. Format follows
 
 ### Changed
 
+- A new Drinks page at `/drinks` replaces the drink top lists. It lists every café drink in Singapore or Johor Bahru with filters for tea, style and area that live in the address, 20 a page, with a save button (now a full 44px tap target) on each row. Qualifying drinks come first and are the only ones numbered; an unrated drink shows no score text. Home's "More drinks" links open it for that city and tea. `/top`, each drink list and each retired iced-latte address redirect permanently to it with the matching filters, and old tea-list links such as `/top/matcha` go straight to Teas however many teas are rated. The sitemap lists `/drinks` by city and tea, with no `/top` address. No migration; it reads the columns added by `20261230000000_drink_wishlist.sql`.
 - `/journal` is now "My drinks", with three tabs kept in the URL: Want to try (saved café drinks from both cities, where a drink taken off can be put back before leaving the page), Rated (your café drink ratings, with edit and delete) and Teas (tea stats, year links, taste profile, tea tastings and saved teas). It opens on Want to try, reads only what the open tab shows, and the year pages link back to the Teas tab. No migration.
 
 ### Added

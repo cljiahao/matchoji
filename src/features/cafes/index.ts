@@ -15,5 +15,4 @@ export type {
   FlowDrink,
   ScorePair as ScorePairData,
   TasterDrinkReview,
-  TopDrinkList,
 } from './types';

@@ -10,10 +10,7 @@ with 3 ratings each: "Highest rated {category} on Matchoji" (or "Top 10%" / "Top
 rated from {region}" and "Most rated {grade} {category}"; ties never earn a "highest". `similar`:
 `rankSimilar` keeps same-category teas and orders them by shared grade, shared region, taste
 closeness (`taste`'s `tasteCloseness`; teas without taste data last), rating count, then name, up
-to 8. `top-lists`: `buildTopLists` returns only lists that qualify: Top matcha, Top hojicha,
-Best value matcha / hojicha (ranked by value score) and one "Top from {region}" per region
-(slug `from-<region>`), each needing at least 5 teas with 3 ratings each (value lists: 5 teas
-scoreable for value), capped at 20 teas. `findTopList` is null for a hidden list.
+to 8. `region-slug`: `regionSlug` is the `from-<region>` slug a region's tea list had.
 
 ## Contents
 
@@ -22,10 +19,10 @@ scoreable for value), capped at 20 teas. `findTopList` is null for a hidden list
 - `index.ts`
 - `ranking.test.ts`
 - `ranking.ts`
+- `region-slug.test.ts`
+- `region-slug.ts`
 - `similar.test.ts`
 - `similar.ts`
-- `top-lists.test.ts`
-- `top-lists.ts`
 
 ## Parent
 

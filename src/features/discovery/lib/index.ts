@@ -8,5 +8,5 @@ export {
   rankTeas,
   type RankedTea,
 } from './ranking';
+export { regionSlug } from './region-slug';
 export { MAX_SIMILAR, rankSimilar, type SimilarCandidate } from './similar';
-export { TOP_LIST_SIZE, buildTopLists, findTopList, regionSlug, type TopList } from './top-lists';

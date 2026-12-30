@@ -1,6 +1,7 @@
 export { CafeCard } from './cafe-card';
 export { CafeFilters } from './cafe-filters';
 export { CitySwitch } from './city-switch';
+export { DrinkFilters } from './drink-filters';
 export { DrinkReviewForm } from './drink-review-form';
 export { DrinkRow } from './drink-row';
 export { LazyDrinkLogFlow } from './lazy-drink-log-flow';

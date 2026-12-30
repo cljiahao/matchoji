@@ -2,6 +2,7 @@ export const PAGE_ROUTES = {
   HOME: '/',
   SEARCH: '/search',
   EXPLORE: '/explore',
+  DRINKS: '/drinks',
   TOP: '/top',
   REGIONS: '/regions',
   // Link with a plain <a>: an in-app navigation scrolls before the section has streamed in.

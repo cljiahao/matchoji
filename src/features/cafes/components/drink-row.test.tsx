@@ -36,6 +36,12 @@ describe('DrinkRow', () => {
     expect(screen.queryByText('Not yet rated')).toBeNull();
   });
 
+  it('names the café and its area on a list that spans cafés', () => {
+    const cafe = { ...drink.cafe, area: 'Bugis' };
+    render(<DrinkRow drink={{ ...drink, cafe }} showCafe showArea />);
+    expect(screen.getByRole('link').textContent).toContain('Kurasu · Bugis · Latte');
+  });
+
   it('places the action outside the link', () => {
     render(<DrinkRow drink={drink} action={<button type="button">Save</button>} />);
     const action = screen.getByRole('button', { name: 'Save' });

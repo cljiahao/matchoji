@@ -7,15 +7,7 @@ import type { Database, DrinkBase, DrinkStyle } from '@/integrations/supabase/da
 import { isMissingTable } from '@/integrations/supabase/missing-table';
 import { selectIn } from '@/integrations/supabase/select-in';
 
-import {
-  ALL_DRINK_LISTS,
-  CITIES,
-  CitySlugSchema,
-  cafeHref,
-  drinkHref,
-  drinkListSlug,
-  drinkListTitle,
-} from '../lib';
+import { CITIES, CitySlugSchema, cafeHref, drinkHref } from '../lib';
 import { DRINK_BASES, DRINK_STYLES } from '../schemas/drink.schema';
 import type {
   Cafe,
@@ -31,7 +23,6 @@ import type {
   PageRedirect,
   ScorePair,
   TasterDrinkReview,
-  TopDrinkList,
 } from '../types';
 
 type Client = SupabaseClient<Database>;
@@ -576,66 +567,6 @@ export async function listTopDrinks(
     to: limit - 1,
   });
   return read.drinks;
-}
-
-export const TOP_PAGE_SIZE = 20;
-
-export interface TopDrinksPage {
-  drinks: DrinkListing[];
-  // Every qualifying drink in the list, not just this page: the number "See all N" promises.
-  total: number;
-  pageCount: number;
-}
-
-export async function listTopDrinksPage(
-  supabase: Client,
-  { city, ...filter }: CityDrinkQuery,
-  page: number,
-  pageSize = TOP_PAGE_SIZE
-): Promise<TopDrinksPage> {
-  const start = (page - 1) * pageSize;
-  const read = await readRanked(supabase, {
-    city,
-    ...filter,
-    qualifyingOnly: true,
-    from: start,
-    to: start + pageSize - 1,
-  });
-  return {
-    drinks: read.drinks,
-    total: read.total,
-    pageCount: Math.max(1, Math.ceil(read.total / pageSize)),
-  };
-}
-
-const TOP_LIST_PREVIEW = 3;
-
-// Every drink list that has at least one qualifying drink, for the /top index and the sitemap. One
-// small read per list returns its first few drinks and its exact count; an empty list costs no
-// further reads and is left out. `count` is the same total /top/[slug] pages through.
-export async function listTopDrinkLists(supabase: Client): Promise<TopDrinkList[]> {
-  const reads = await Promise.all(
-    ALL_DRINK_LISTS.map(async (key) => ({
-      key,
-      read: await readRanked(supabase, {
-        city: key.city,
-        base: key.base,
-        style: key.style,
-        qualifyingOnly: true,
-        from: 0,
-        to: TOP_LIST_PREVIEW - 1,
-      }),
-    }))
-  );
-  return reads
-    .filter(({ read }) => read.total > 0)
-    .map(({ key, read }) => ({
-      ...key,
-      slug: drinkListSlug(key),
-      title: drinkListTitle(key),
-      count: read.total,
-      drinks: read.drinks,
-    }));
 }
 
 // Same base and style in the same city; prices are never compared across cities. The query ranks
