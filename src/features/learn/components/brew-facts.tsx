@@ -16,9 +16,7 @@ export function BrewFacts({ recipe }: { recipe: Recipe }) {
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
       {brewFacts(recipe).map((fact) => (
         <div key={fact.label} className="bg-muted rounded-2xl px-4 py-3">
-          <dt className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
-            {fact.label}
-          </dt>
+          <dt className="text-muted-foreground text-xs font-semibold">{fact.label}</dt>
           <dd className="mt-0.5 text-lg font-bold tracking-tight">{fact.value}</dd>
         </div>
       ))}

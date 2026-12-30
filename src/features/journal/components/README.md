@@ -24,7 +24,7 @@ open, the maker's own guidance where published, else general advice, and a link 
 
 The compact want-to-try button extends its hit area to 44px without growing visually.
 
-`WantToTryButton` keeps a 44px minimum height on phones in its labelled form.
+`WantToTryButton` and `SaveDrinkButton` keep a 44px minimum height at every width in their labelled form.
 
 `StashEditor` fields and buttons are 44px tall.
 
@@ -35,6 +35,8 @@ The compact want-to-try button extends its hit area to 44px without growing visu
 `SaveDrinkButton` is the café-drink counterpart of `WantToTryButton`, with the same full and compact forms and sign-in prompt. The compact form is drawn 32px with a 44px hit area.
 
 `MyDrinksTabs` is the link row for `/journal?tab=`: links rather than client-side tabs, so each tab has an address and the server reads only the open one. `SavedDrinkList` shows saved drinks with café and city, each as saved without waiting for the fetched ids (`SaveDrinkToggle` is the button without its data); a drink taken off stays in its row, with a note, until the page is left, so it can be put back.
+
+The tasting Edit and Delete buttons, their confirmation buttons and the want-to-try remove button are at least 44px tall.
 
 ## Contents
 

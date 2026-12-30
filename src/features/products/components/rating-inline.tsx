@@ -14,7 +14,7 @@ interface RatingInlineProps {
 
 const countLabel = (n: number) => `${n} ${n === 1 ? 'rating' : 'ratings'}`;
 
-// The shelf-card rating line: one star, the score, the count.
+// The shelf-card rating line. The number leads its star, as every average does.
 export function RatingInline({ avgStars, reviewCount, category, className }: RatingInlineProps) {
   if (avgStars === null) {
     return <p className={cn('text-muted-foreground text-sm', className)}>Not yet rated</p>;
@@ -25,8 +25,8 @@ export function RatingInline({ avgStars, reviewCount, category, className }: Rat
         {avgStars.toFixed(1)} out of 5, {countLabel(reviewCount)}
       </span>
       <span aria-hidden="true" className="flex items-center gap-1">
+        <span className="text-base font-extrabold tabular-nums">{avgStars.toFixed(1)}</span>
         <Star className={cn('h-3.5 w-3.5', CATEGORY_STYLES[category].star)} />
-        <span className="font-bold tabular-nums">{avgStars.toFixed(1)}</span>
         <span className="text-muted-foreground tabular-nums">({countLabel(reviewCount)})</span>
       </span>
     </p>

@@ -111,5 +111,14 @@ describe('WantToTryButton', () => {
     setup({ session: makeSession(), results: { wishlist: saved([]) } }, true);
     const button = await screen.findByRole('button', { name: 'Want to try' });
     expect(button).not.toHaveTextContent('Want to try');
+    // 32px less its 1px border is 30px inside, so the overlay reaches 7px out on each side.
+    expect(button).toHaveClass('h-8', 'w-8', 'after:-inset-[7px]');
+  });
+
+  it('keeps a 44px height at every width', () => {
+    setup({ session: null, results: {} });
+    const button = screen.getByRole('button', { name: 'Want to try' });
+    expect(button).toHaveClass('min-h-11');
+    expect(button).not.toHaveClass('md:min-h-0');
   });
 });

@@ -65,10 +65,10 @@ function ReportForm({
         onChange={(e) => setReason(e.target.value)}
       />
       <div className="flex gap-2">
-        <Button type="submit" size="sm" disabled={busy || !reason.trim()}>
+        <Button className="min-h-11" type="submit" size="sm" disabled={busy || !reason.trim()}>
           Send report
         </Button>
-        <Button type="button" size="sm" variant="outline" onClick={onDone}>
+        <Button className="min-h-11" type="button" size="sm" variant="outline" onClick={onDone}>
           Cancel
         </Button>
       </div>
@@ -150,6 +150,7 @@ export function ReviewReactions({ reviewId, reviewAuthorId, initial }: ReviewRea
     <div className="mt-3 space-y-3">
       <div className="flex flex-wrap items-center gap-1 text-sm">
         <Button
+          className="min-h-11"
           type="button"
           variant="ghost"
           size="sm"
@@ -161,6 +162,7 @@ export function ReviewReactions({ reviewId, reviewAuthorId, initial }: ReviewRea
           <span className="tabular-nums">{likes}</span>
         </Button>
         <Button
+          className="min-h-11"
           type="button"
           variant="ghost"
           size="sm"
@@ -172,6 +174,7 @@ export function ReviewReactions({ reviewId, reviewAuthorId, initial }: ReviewRea
         </Button>
         {me && me !== reviewAuthorId && (
           <Button
+            className="min-h-11"
             type="button"
             variant="ghost"
             size="sm"
@@ -233,7 +236,7 @@ export function ReviewReactions({ reviewId, reviewAuthorId, initial }: ReviewRea
               maxLength={MAX_COMMENT}
               onChange={(e) => setDraft(e.target.value)}
             />
-            <Button type="submit" size="sm" disabled={busy || !draft.trim()}>
+            <Button className="min-h-11" type="submit" size="sm" disabled={busy || !draft.trim()}>
               Post comment
             </Button>
           </form>

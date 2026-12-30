@@ -81,6 +81,8 @@ describe('LessonCompleteButton', () => {
     );
     const button = await screen.findByRole('button', { name: 'Mark lesson as done' });
     await waitFor(() => expect(fake.calls.some((c) => c.method === 'select')).toBe(true));
+    expect(button).toHaveClass('min-h-11');
+    expect(button).not.toHaveClass('md:min-h-0');
     await userEvent.click(button);
     expect(await screen.findByRole('button', { name: 'Lesson done' })).toHaveAttribute(
       'aria-pressed',

@@ -2,7 +2,7 @@
 // carry their own copy. Keep in step with the colors block in DESIGN.md.
 export const OG = {
   matchaGreen: '#2f5233',
-  matchaJade: '#5c7a4f',
+  matchaJade: '#577549',
   hojichaAmber: '#8f6224',
   onGreen: '#ffffff',
   ink: '#101010',

@@ -109,7 +109,7 @@ export function ProductSearchCombobox({
           <span className="text-muted-foreground text-sm">
             {isError ? 'Search is unavailable right now.' : <>No match for &ldquo;{query}&rdquo;</>}
           </span>
-          <Button type="button" variant="outline" size="sm" onClick={onAddNew}>
+          <Button className="min-h-11" type="button" variant="outline" size="sm" onClick={onAddNew}>
             Add as new product
           </Button>
         </div>

@@ -40,6 +40,13 @@ describe('SaveDrinkButton', () => {
     expect(toggle).toHaveClass('h-8', 'w-8', 'after:-inset-[7px]');
   });
 
+  it('keeps the labelled button 44px high at every width', async () => {
+    setup({ session: null, results: {} });
+    const toggle = await button();
+    expect(toggle).toHaveClass('min-h-11');
+    expect(toggle).not.toHaveClass('md:min-h-0');
+  });
+
   it('saves then removes, from one saved-list read', async () => {
     const { calls } = setup({
       session: makeSession(),

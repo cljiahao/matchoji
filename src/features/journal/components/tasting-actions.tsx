@@ -45,6 +45,7 @@ export function TastingActions({ entry }: { entry: JournalItem }) {
   return (
     <div className="flex gap-2">
       <Button
+        className="min-h-11"
         type="button"
         size="sm"
         variant="outline"
@@ -54,6 +55,7 @@ export function TastingActions({ entry }: { entry: JournalItem }) {
         Edit
       </Button>
       <Button
+        className="min-h-11"
         type="button"
         size="sm"
         variant="outline"
@@ -95,10 +97,21 @@ export function TastingActions({ entry }: { entry: JournalItem }) {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setConfirming(false)}>
+            <Button
+              className="min-h-11"
+              type="button"
+              variant="outline"
+              onClick={() => setConfirming(false)}
+            >
               Keep it
             </Button>
-            <Button type="button" variant="destructive" disabled={deleting} onClick={remove}>
+            <Button
+              className="min-h-11"
+              type="button"
+              variant="destructive"
+              disabled={deleting}
+              onClick={remove}
+            >
               Delete tasting
             </Button>
           </DialogFooter>

@@ -45,6 +45,7 @@ export function FollowButton({ profileId, name, following: initial }: FollowButt
 
   return (
     <Button
+      className="min-h-11"
       type="button"
       variant={following ? 'outline' : 'default'}
       aria-pressed={following}

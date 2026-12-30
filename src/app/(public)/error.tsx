@@ -26,8 +26,10 @@ export default function PublicError({ error, retry }: { error: unknown; retry: (
         Something went wrong on our side. Try again, or head to the cafés and drinks.
       </p>
       <div className="flex items-center gap-3">
-        <Button onClick={() => retry()}>Try again</Button>
-        <Button asChild variant="outline">
+        <Button className="min-h-11" onClick={() => retry()}>
+          Try again
+        </Button>
+        <Button className="min-h-11" asChild variant="outline">
           <Link href={PAGE_ROUTES.CAFES}>Browse cafés</Link>
         </Button>
       </div>

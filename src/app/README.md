@@ -19,6 +19,8 @@ Sharing and install: `opengraph-image.tsx` is the site-wide link preview (the te
 
 The root layout and web manifest take their description from `SITE_DESCRIPTION` and the share image its alt text from `SITE_TAGLINE` (`lib/constants/site.ts`), so they state the café-drink positioning. `sitemap.ts` lists each city's home (`/?city=`) and, only when the city has a café, its list (`/cafes?city=`), lists `/drinks` for each city, and each city and tea, that has drinks (counted by `sitemap-counts.ts`, with `&` escaped because Next writes URLs into the XML as they are), and leaves out `/tasters` while it is empty, matching their `noindex`. The root not-found page links to cafés first.
 
+`tap-targets.test.ts` reads every component outside the parked marketplace and `components/ui` and fails if a `Button` has no 44px height of its own at all widths. The buttons in `error.tsx` and `(public)/error.tsx` are 44px tall.
+
 ## Contents
 
 - `(public)/`
@@ -42,6 +44,7 @@ The root layout and web manifest take their description from `SITE_DESCRIPTION` 
 - `robots.ts`
 - `sitemap.test.ts`
 - `sitemap.ts`
+- `tap-targets.test.ts`
 
 ## Connectivity
 

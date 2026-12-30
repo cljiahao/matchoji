@@ -236,7 +236,12 @@ export function RateProductForm({
           </label>
         </div>
 
-        <Button type="submit" size="lg" disabled={pending || sessionLoading} className="w-full">
+        <Button
+          type="submit"
+          size="lg"
+          disabled={pending || sessionLoading}
+          className="min-h-11 w-full"
+        >
           {pending && <Loader2 className="animate-spin" aria-hidden="true" />}
           {review ? 'Save changes' : 'Save rating'}
         </Button>

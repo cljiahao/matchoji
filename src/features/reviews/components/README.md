@@ -49,6 +49,8 @@ The default `LogTastingDialog` trigger button keeps a 44px minimum height.
 
 `RateProductForm` tells the person when an edit changed no row (the tasting may have been removed).
 
+"Show more reviews", the tea form and tasting-flow buttons and "Add as new product" are at least 44px tall.
+
 ## Contents
 
 - `community-reviews.tsx`
