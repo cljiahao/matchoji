@@ -13,6 +13,7 @@ export type {
   DrinkPageResult,
   FlowCafe,
   FlowDrink,
+  LocatedDrinkListing,
   ScorePair as ScorePairData,
   TasterDrinkReview,
 } from './types';

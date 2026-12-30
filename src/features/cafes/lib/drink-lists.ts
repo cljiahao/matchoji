@@ -69,5 +69,3 @@ export function drinksTitle({ city, base, style, area }: DrinksView): string {
   const place = area ? `${area}, ${cityName}` : cityName;
   return `${drinks[0].toUpperCase()}${drinks.slice(1)} in ${place}`;
 }
-
-export const topTeasHref = (): string => '/top/teas';

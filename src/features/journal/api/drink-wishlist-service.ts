@@ -1,6 +1,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import { CitySlugSchema, hydrateDrinks, type CitySlug, type DrinkListing } from '@/features/cafes';
+import {
+  CitySlugSchema,
+  hydrateDrinks,
+  type CitySlug,
+  type LocatedDrinkListing,
+} from '@/features/cafes';
 import type { Database } from '@/integrations/supabase/database.types';
 import { isMissingTable } from '@/integrations/supabase/missing-table';
 import { selectIn } from '@/integrations/supabase/select-in';
@@ -34,7 +39,7 @@ export async function listSavedDrinks(
   supabase: Client,
   userId: string,
   { city }: ListSavedDrinksOptions = {}
-): Promise<DrinkListing[]> {
+): Promise<LocatedDrinkListing[]> {
   const wanted = CitySlugSchema.optional().parse(city);
   const ids = await savedIds(supabase, userId);
   const { data, error } = await selectIn(ids, (batch) => {

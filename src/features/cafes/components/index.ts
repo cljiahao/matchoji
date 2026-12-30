@@ -7,6 +7,7 @@ export { DrinkRow } from './drink-row';
 export { LazyDrinkLogFlow } from './lazy-drink-log-flow';
 export { LogHere, LogHereButton } from './log-here';
 export { PendingNotice } from './pending-notice';
+export { RateFromList, RateFromListButton } from './rate-from-list';
 export { RateThisDrink } from './rate-this-drink';
 export { ScorePair } from './score-pair';
 export { VerdictCard } from './verdict-card';

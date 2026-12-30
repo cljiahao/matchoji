@@ -19,6 +19,7 @@ import type {
   Drink,
   DrinkListing,
   DrinkPageResult,
+  LocatedDrinkListing,
   PageMissing,
   PageRedirect,
   ScorePair,
@@ -473,7 +474,10 @@ interface RankedDrinks {
 const NONE: RankedDrinks = { drinks: [], total: 0 };
 
 // Drinks by id with their café and scores, in the order given.
-export async function hydrateDrinks(supabase: Client, ids: string[]): Promise<DrinkListing[]> {
+export async function hydrateDrinks(
+  supabase: Client,
+  ids: string[]
+): Promise<LocatedDrinkListing[]> {
   if (ids.length === 0) return [];
   const { data: rows, error } = await selectIn(ids, (batch) =>
     supabase.from('drinks').select(DRINK_COLUMNS).in('id', batch)
@@ -481,7 +485,11 @@ export async function hydrateDrinks(supabase: Client, ids: string[]): Promise<Dr
   if (error) return emptyOrThrow(error, []);
   const { data: cafes, error: cafesError } = await selectIn(
     [...new Set(rows.map((r) => r.cafe_id))],
-    (batch) => supabase.from('cafes').select('id, slug, name, area, city_slug').in('id', batch)
+    (batch) =>
+      supabase
+        .from('cafes')
+        .select('id, slug, name, area, city_slug, address, lat, lng')
+        .in('id', batch)
   );
   if (cafesError) return emptyOrThrow(cafesError, []);
   const scores = await ratingsByDrink(supabase, ids);
@@ -496,6 +504,11 @@ export async function hydrateDrinks(supabase: Client, ids: string[]): Promise<Dr
             ...toDrink(row),
             scores: scores.get(id) ?? NO_SCORES,
             cafe: { slug: cafe.slug, name: cafe.name, area: cafe.area, citySlug: cafe.city_slug },
+            cafeLocation: {
+              address: cafe.address,
+              lat: cafe.lat === null ? null : Number(cafe.lat),
+              lng: cafe.lng === null ? null : Number(cafe.lng),
+            },
           },
         ]
       : [];
@@ -549,25 +562,6 @@ const cityDrinks = cache(
       })
     ).drinks
 );
-
-export interface TopDrinksOptions extends CityDrinkQuery {
-  limit?: number;
-}
-
-export async function listTopDrinks(
-  supabase: Client,
-  { limit = 20, city, ...filter }: TopDrinksOptions
-): Promise<DrinkListing[]> {
-  if (limit <= 0) return [];
-  const read = await readRanked(supabase, {
-    city,
-    ...filter,
-    qualifyingOnly: true,
-    from: 0,
-    to: limit - 1,
-  });
-  return read.drinks;
-}
 
 // Same base and style in the same city; prices are never compared across cities. The query ranks
 // before it limits, so these are the best matches, not the first few by id.
@@ -674,6 +668,48 @@ export async function listDrinksPage(
     pageCount: Math.max(1, Math.ceil(total / DRINKS_PAGE_SIZE)),
     page,
   };
+}
+
+// How many drinks one base of one city has, for a figure that needs no rows.
+export async function countDrinks(
+  supabase: Client,
+  input: { city: CitySlug; base: DrinkBase }
+): Promise<number> {
+  const { city, base } = DrinkFilterSchema.required().parse(input);
+  const { count, error } = await supabase
+    .from('drink_ranks')
+    .select('drink_id', { count: 'exact', head: true })
+    .eq('city_slug', city)
+    .eq('base', base);
+  if (error) return emptyOrThrow(error, 0);
+  return count ?? 0;
+}
+
+export const HOME_LIST_SIZE = 4;
+// Bounds the reading when one café fills page after page; 100 drinks is far past today's menus.
+const HOME_LIST_MAX_PAGES = 5;
+
+// The latte list home shows: the Drinks page's order, but only one unranked drink per café, so
+// one long menu cannot fill the list. Ranked drinks earned their place and are never dropped.
+export async function listHomeLattes(
+  supabase: Client,
+  { city, base }: { city: CitySlug; base: DrinkBase }
+): Promise<RankedDrinkListing[]> {
+  const picked: RankedDrinkListing[] = [];
+  const cafesShownUnranked = new Set<string>();
+  for (let page = 1; page <= HOME_LIST_MAX_PAGES; page++) {
+    const read = await listDrinksPage(supabase, { city, base, style: 'latte', page });
+    for (const drink of read.drinks) {
+      if (!drink.qualifies) {
+        if (cafesShownUnranked.has(drink.cafeId)) continue;
+        cafesShownUnranked.add(drink.cafeId);
+      }
+      picked.push(drink);
+      if (picked.length === HOME_LIST_SIZE) return picked;
+    }
+    if (page >= read.pageCount) break;
+  }
+  return picked;
 }
 
 export interface DrinkFilterOptions {
