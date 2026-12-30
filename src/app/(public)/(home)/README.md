@@ -8,6 +8,8 @@ The home page has its own `generateMetadata`: title, description and a canonical
 
 Hojicha and matcha drinks are ranked separately across all styles, a list with no ranked drink hides, and "More <base> drinks" opens `/top`, which redirects to `/drinks`. Cafés with no area have no page of their own, so the last chip is "All of <city>", counting and opening the whole city. `log-drink-button.tsx` is the "Log a drink" prompt shared by home, Tasters and Search.
 
+`LogDrinkButton`, the "Rate a drink" prompt, is shared with the Tasters and Search pages.
+
 ## Contents
 
 - `loading.tsx`

@@ -1,16 +1,10 @@
 'use client';
 
-import { ChevronDown, Plus, Search } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { LogDialog } from '@/components/widgets/log-dialog';
 import { AuthStatus } from '@/features/auth';
 import { NotificationBell } from '@/features/social';
@@ -18,23 +12,24 @@ import { PAGE_ROUTES } from '@/lib/constants/routes';
 import { cn } from '@/lib/utils';
 
 const NAV_LINKS = [
-  { label: 'Cafés', href: PAGE_ROUTES.CAFES },
-  { label: 'Top', href: PAGE_ROUTES.TOP },
-  { label: 'Tasters', href: PAGE_ROUTES.TASTERS },
+  { label: 'Drinks', href: PAGE_ROUTES.DRINKS, sections: [PAGE_ROUTES.DRINKS] },
+  { label: 'Cafés', href: PAGE_ROUTES.CAFES, sections: [PAGE_ROUTES.CAFES] },
+  {
+    label: 'Teas',
+    href: PAGE_ROUTES.EXPLORE,
+    // Tea pages and the pages sharing the tea section links keep Teas marked.
+    sections: [
+      PAGE_ROUTES.EXPLORE,
+      '/products',
+      PAGE_ROUTES.LEARN,
+      PAGE_ROUTES.REGIONS,
+      PAGE_ROUTES.SHOPS,
+    ],
+  },
 ] as const;
 
-// The tea side of the site, kept one click away without competing with the café links.
-const AT_HOME_LINKS = [
-  { label: 'Teas', href: PAGE_ROUTES.EXPLORE },
-  { label: 'Learn', href: PAGE_ROUTES.LEARN },
-  { label: 'Regions', href: PAGE_ROUTES.REGIONS },
-] as const;
-
-// Product pages are reached from Teas, so they keep it marked as the section.
-function isActive(href: string, pathname: string): boolean {
-  if (href === PAGE_ROUTES.EXPLORE)
-    return pathname.startsWith(PAGE_ROUTES.EXPLORE) || pathname.startsWith('/products/');
-  return pathname === href || pathname.startsWith(`${href}/`);
+function isActive(sections: readonly string[], pathname: string): boolean {
+  return sections.some((section) => pathname === section || pathname.startsWith(`${section}/`));
 }
 
 interface SiteSearchFormProps {
@@ -77,7 +72,6 @@ export function SiteSearchForm({ defaultValue, size = 'md', className }: SiteSea
 
 export function Navbar() {
   const pathname = usePathname();
-  const atHomeActive = AT_HOME_LINKS.some((link) => isActive(link.href, pathname));
 
   return (
     <nav className="border-border bg-background/95 sticky top-0 z-50 w-full border-b backdrop-blur-sm">
@@ -91,15 +85,10 @@ export function Navbar() {
           Matchoji
         </Link>
 
-        {/* Explore and Search have their own, so the bar's only shows elsewhere. */}
-        {!pathname.startsWith(PAGE_ROUTES.EXPLORE) && !pathname.startsWith(PAGE_ROUTES.SEARCH) && (
-          <SiteSearchForm className="hidden lg:block lg:w-48 xl:w-72" />
-        )}
-
         {/* Phones reach these through the bottom tab bar instead. */}
         <ul className="hidden items-center gap-4 md:flex lg:gap-6">
           {NAV_LINKS.map((link) => {
-            const active = isActive(link.href, pathname);
+            const active = isActive(link.sections, pathname);
             return (
               <li key={link.href}>
                 <Link
@@ -115,33 +104,18 @@ export function Navbar() {
               </li>
             );
           })}
-          <li>
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                className={cn(
-                  'inline-flex items-center gap-1 py-3 text-sm font-semibold transition-colors',
-                  atHomeActive ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                At home
-                <ChevronDown aria-hidden="true" className="h-4 w-4" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start">
-                {AT_HOME_LINKS.map((link) => (
-                  <DropdownMenuItem key={link.href} asChild>
-                    <Link href={link.href}>{link.label}</Link>
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </li>
         </ul>
 
         <div className="ml-auto flex items-center gap-2 lg:gap-3">
+          {/* Explore and Search have their own, so the bar's only shows elsewhere. */}
+          {!pathname.startsWith(PAGE_ROUTES.EXPLORE) &&
+            !pathname.startsWith(PAGE_ROUTES.SEARCH) && (
+              <SiteSearchForm className="hidden lg:block lg:w-48 xl:w-72" />
+            )}
           <Link
             href={PAGE_ROUTES.SEARCH}
             aria-label="Search"
-            className="hover:bg-muted flex h-11 w-11 items-center justify-center rounded-full md:hidden"
+            className="hover:bg-muted flex h-11 w-11 items-center justify-center rounded-full lg:hidden"
           >
             <Search aria-hidden="true" className="h-5 w-5" />
           </Link>
@@ -150,7 +124,7 @@ export function Navbar() {
               trigger={
                 <Button className="min-h-11">
                   <Plus aria-hidden="true" />
-                  Log a drink
+                  Rate a drink
                 </Button>
               }
             />

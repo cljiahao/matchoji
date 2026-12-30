@@ -67,7 +67,7 @@ export function SignInDialog({ open, onOpenChange, nextPath, reason }: SignInDia
           </svg>
           <DialogTitle className="text-2xl font-bold tracking-tight">Join Matchoji</DialogTitle>
           <DialogDescription>
-            {reason ?? 'Sign in to rate teas, keep a journal and save teas to try.'}
+            {reason ?? 'Sign in to rate drinks and teas, and keep them in My drinks.'}
           </DialogDescription>
         </DialogHeader>
         <Button

@@ -110,7 +110,7 @@ describe('search page', () => {
   it('gives somewhere to go when nothing matches', async () => {
     render(await SearchPage(search('latte')));
     expect(screen.getByRole('heading', { name: 'Nothing matches “latte”' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Log a drink' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Rate a drink' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Browse cafés' })).toHaveAttribute('href', '/cafes');
     expect(screen.getByRole('link', { name: 'Explore teas' })).toHaveAttribute('href', '/explore');
     expect(screen.getByRole('textbox')).toHaveValue('latte');

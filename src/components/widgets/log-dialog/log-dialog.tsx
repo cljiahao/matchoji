@@ -58,7 +58,10 @@ export function LogDialog(props: LogDialogProps) {
           return;
         }
         promptSignIn({
-          reason: 'Sign in to rate what you try.',
+          reason:
+            initial && 'addCafe' in initial
+              ? 'Sign in to add a café.'
+              : 'Sign in to rate what you try.',
           nextPath: logReturnPath(window.location, intentFor(initial)),
         });
       }}

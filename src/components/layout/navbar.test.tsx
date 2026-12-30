@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
 import { screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { createFakeBrowserClient } from '../../../test/support/fake-browser-client';
+import { createFakeBrowserClient, makeSession } from '../../../test/support/fake-browser-client';
 import { renderWithQuery } from '../../../test/support/render';
 
 const supabase = vi.hoisted(() => ({ current: null as unknown }));
@@ -23,28 +22,28 @@ beforeEach(() => {
 });
 
 describe('Navbar', () => {
-  it('has Cafés, Top, Tasters and an At home menu', async () => {
+  it('has Drinks, Cafés and Teas, search and the rating button', async () => {
     renderWithQuery(<Navbar />);
 
     expect(screen.getByRole('link', { name: 'Matchoji' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'Drinks' })).toHaveAttribute('href', '/drinks');
     expect(screen.getByRole('link', { name: 'Cafés' })).toHaveAttribute('href', '/cafes');
-    expect(screen.getByRole('link', { name: 'Top' })).toHaveAttribute('href', '/top');
-    expect(screen.getByRole('link', { name: 'Tasters' })).toHaveAttribute('href', '/tasters');
-    expect(screen.queryByRole('link', { name: 'Explore' })).not.toBeInTheDocument();
-
-    await userEvent.click(screen.getByRole('button', { name: 'At home' }));
-    expect(await screen.findByRole('menuitem', { name: 'Teas' })).toHaveAttribute(
-      'href',
-      '/explore'
-    );
-    expect(screen.getByRole('menuitem', { name: 'Learn' })).toHaveAttribute('href', '/learn');
-    expect(screen.getByRole('menuitem', { name: 'Regions' })).toHaveAttribute('href', '/regions');
+    expect(screen.getByRole('link', { name: 'Teas' })).toHaveAttribute('href', '/explore');
+    for (const name of ['Top', 'Tasters', 'Learn', 'Regions']) {
+      expect(screen.queryByRole('link', { name })).not.toBeInTheDocument();
+    }
+    expect(screen.queryByRole('button', { name: 'At home' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Rate a drink' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Sign in' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /notification/i })).not.toBeInTheDocument();
   });
 
-  it('labels the log button "Log a drink"', () => {
+  it('adds the bell and the account menu when signed in', async () => {
+    supabase.current = createFakeBrowserClient({ session: makeSession() }).client;
     renderWithQuery(<Navbar />);
-    expect(screen.getByRole('button', { name: 'Log a drink' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Log a tasting' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Account menu' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /notification/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Sign in' })).not.toBeInTheDocument();
   });
 
   // Explore and Search lead with their own search, so the bar's would be a second one.
@@ -63,12 +62,23 @@ describe('Navbar', () => {
     expect(input).toHaveAttribute('placeholder', 'Cafés, drinks, teas');
   });
 
-  it('marks the current section', () => {
-    pathname.current = '/top/singapore-hojicha-latte';
+  it.each([
+    ['/drinks', 'Drinks'],
+    ['/cafes/kurasu-bugis/hojicha-latte', 'Cafés'],
+    ['/explore', 'Teas'],
+    ['/products/p1', 'Teas'],
+    ['/learn', 'Teas'],
+    ['/regions', 'Teas'],
+    ['/shops', 'Teas'],
+    ['/journal', null],
+  ])('marks the section on %s', (path, marked) => {
+    pathname.current = path;
     renderWithQuery(<Navbar />);
-
-    expect(screen.getByRole('link', { name: 'Top' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: 'Cafés' })).not.toHaveAttribute('aria-current');
+    for (const name of ['Drinks', 'Cafés', 'Teas']) {
+      const link = screen.getByRole('link', { name });
+      if (name === marked) expect(link).toHaveAttribute('aria-current', 'page');
+      else expect(link).not.toHaveAttribute('aria-current');
+    }
   });
 
   // Signed-out phone users have no account menu, so the links can't hide behind it.
@@ -80,28 +90,22 @@ describe('Navbar', () => {
     );
   });
 
-  it('points the phone shortcut at site search', () => {
+  it('points the search icon at site search wherever the field is hidden', () => {
     renderWithQuery(<Navbar />);
     expect(screen.getByRole('link', { name: 'Search' })).toHaveAttribute('href', '/search');
+    expect(screen.getByRole('link', { name: 'Search' })).toHaveClass('lg:hidden');
     expect(screen.queryByRole('link', { name: 'Explore teas' })).not.toBeInTheDocument();
   });
 
-  it('shows sign-in as a secondary button next to the primary log button', async () => {
+  it('shows sign-in as a secondary button next to the primary rating button', async () => {
     renderWithQuery(<Navbar />);
     const signIn = await screen.findByRole('button', { name: 'Sign in' });
     expect(signIn.className).toMatch(/border/);
   });
 
-  it('marks At home on tea pages', () => {
-    pathname.current = '/products/p1';
-    renderWithQuery(<Navbar />);
-
-    expect(screen.getByRole('button', { name: 'At home' })).toHaveClass('text-foreground');
-  });
-
-  it('keeps the wordmark from shrinking into the first link, and the log button 44px tall', () => {
+  it('keeps the wordmark from shrinking into the first link, and the rating button 44px tall', () => {
     renderWithQuery(<Navbar />);
     expect(screen.getByRole('link', { name: 'Matchoji' })).toHaveClass('shrink-0', 'min-h-11');
-    expect(screen.getByRole('button', { name: 'Log a drink' })).toHaveClass('min-h-11');
+    expect(screen.getByRole('button', { name: 'Rate a drink' })).toHaveClass('min-h-11');
   });
 });

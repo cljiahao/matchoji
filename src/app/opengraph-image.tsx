@@ -1,6 +1,7 @@
 import { OG_CONTENT_TYPE, OG_SIZE, renderSiteImage } from '@/features/share';
+import { SITE_TAGLINE } from '@/lib/constants/site';
 
-export const alt = 'Matchoji: the trusted guide to hojicha and matcha drinks in Singapore and JB';
+export const alt = `Matchoji: ${SITE_TAGLINE}`;
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 

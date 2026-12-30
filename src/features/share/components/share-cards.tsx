@@ -1,7 +1,8 @@
 import type { YearCardData } from '@/features/journal';
 import type { ProductCategory } from '@/features/products';
+import { SITE_TAGLINE } from '@/lib/constants/site';
 
-import { OG, OG_SIZE, SITE_TAGLINE } from '../lib/palette';
+import { OG, OG_SIZE } from '../lib/palette';
 import { LogoMark } from './logo-mark';
 import { ShareTin } from './share-tin';
 

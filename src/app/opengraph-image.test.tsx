@@ -27,7 +27,7 @@ describe('opengraph-image routes', () => {
   });
 
   it('site image alt states the positioning', () => {
-    expect(siteFile.alt).toContain('trusted guide to hojicha and matcha drinks');
+    expect(siteFile.alt).toContain('Find a hojicha or matcha worth the trip');
   });
 
   it('site image renders the site card', () => {

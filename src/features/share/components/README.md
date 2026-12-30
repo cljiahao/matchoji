@@ -10,6 +10,8 @@ The share-image layouts, drawn with inline styles and SVG because `next/og` rend
 
 `ProfileCard` takes an optional `drinks` count and shows it before the tea count.
 
+`SiteCard` prints `SITE_TAGLINE` from `lib/constants/site.ts`.
+
 ## Contents
 
 - `logo-mark.tsx`

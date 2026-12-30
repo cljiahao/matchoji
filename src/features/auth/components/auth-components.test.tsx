@@ -88,10 +88,8 @@ describe('SignInButton', () => {
 
   it('uses the given label', () => {
     useFake();
-    render(<SignInButton label="Sign in to start your journal" />);
-    expect(
-      screen.getByRole('button', { name: 'Sign in to start your journal' })
-    ).toBeInTheDocument();
+    render(<SignInButton label="Sign in to start your list" />);
+    expect(screen.getByRole('button', { name: 'Sign in to start your list' })).toBeInTheDocument();
   });
 
   it('goes straight to Google for the current path outside the prompt provider', async () => {
@@ -124,7 +122,7 @@ describe('SignInDialog', () => {
     useFake();
     render(<SignInDialog open onOpenChange={() => {}} nextPath="/" />);
     expect(
-      screen.getByText('Sign in to rate teas, keep a journal and save teas to try.')
+      screen.getByText('Sign in to rate drinks and teas, and keep them in My drinks.')
     ).toBeInTheDocument();
   });
 
@@ -228,14 +226,14 @@ describe('AuthStatus', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Account menu' }));
     expect(await screen.findByText('aiko@example.com')).toBeInTheDocument();
-    expect(screen.getByRole('menuitem', { name: 'Your account' })).toHaveAttribute(
+    expect(screen.getByRole('menuitem', { name: 'Your profile' })).toHaveAttribute(
       'href',
-      '/account'
+      `/u/${makeSession().user.id}`
     );
-    expect(screen.getByRole('menuitem', { name: 'Your journal' })).toHaveAttribute(
-      'href',
-      '/journal'
-    );
+    expect(screen.getByRole('menuitem', { name: 'My drinks' })).toHaveAttribute('href', '/journal');
+    expect(screen.getByRole('menuitem', { name: 'Account' })).toHaveAttribute('href', '/account');
+    expect(screen.queryByRole('menuitem', { name: 'Admin' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/journal/i)).not.toBeInTheDocument();
     expect(screen.queryByRole('menuitem', { name: 'Sell on Matchoji' })).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('menuitem', { name: 'Sign out' }));

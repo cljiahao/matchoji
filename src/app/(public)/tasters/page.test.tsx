@@ -24,7 +24,7 @@ describe('tasters page', () => {
     listTasters.mockResolvedValue([]);
     render(await TastersPage());
     expect(screen.getByText(/No trusted tasters yet/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Log a drink' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Rate a drink' })).toBeInTheDocument();
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
   });
 

@@ -6,6 +6,8 @@
 
 `generateMetadata` marks the page `noindex` while there are no tasters; the empty state offers "Log a drink".
 
+The menu does not link here: "How we rate" and a café's latest verdict do. With no tasters it offers "Rate a drink".
+
 ## Contents
 
 - `loading.tsx`

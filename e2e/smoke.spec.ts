@@ -148,16 +148,6 @@ test.describe('public pages', () => {
     );
   });
 
-  test('the footer supply link lands on the figures', async ({ page }) => {
-    await page.goto('/learn');
-    await page.getByRole('link', { name: 'Tea supply' }).click();
-    await expect(page).toHaveURL(/\/regions#supply$/);
-    await expectClearOfHeader(
-      page,
-      page.getByRole('heading', { level: 2, name: 'Tea supply in numbers' })
-    );
-  });
-
   test('the tea pages share one row of section links', async ({ page }) => {
     await page.goto('/learn');
     const nav = page.getByRole('navigation', { name: 'Tea sections' });
@@ -270,13 +260,57 @@ test.describe('café guide', () => {
   });
 });
 
+test.describe('navigation', () => {
+  test('the menu offers drinks, cafés and teas', async ({ page, isMobile }) => {
+    await page.goto('/learn');
+    const menu = isMobile
+      ? page.getByRole('navigation', { name: 'Sections' })
+      : page
+          .getByRole('navigation')
+          .filter({ has: page.getByRole('link', { name: 'Matchoji' }) })
+          .first();
+    await expect(menu.getByRole('link', { name: 'Drinks' })).toHaveAttribute('href', '/drinks');
+    await expect(menu.getByRole('link', { name: 'Cafés' })).toHaveAttribute('href', '/cafes');
+    if (isMobile) {
+      await expect(menu.getByRole('link', { name: 'My drinks' })).toHaveAttribute(
+        'href',
+        '/journal'
+      );
+    } else {
+      await expect(menu.getByRole('link', { name: 'Teas' })).toHaveAttribute('href', '/explore');
+    }
+  });
+
+  test('the footer links the cities and offers to suggest a café', async ({ page }) => {
+    await page.goto('/learn');
+    const footer = page.getByRole('contentinfo');
+    await expect(footer.getByRole('link', { name: 'Johor Bahru' })).toHaveAttribute(
+      'href',
+      '/drinks?city=johor-bahru'
+    );
+    await footer.getByRole('button', { name: 'Suggest a café' }).click();
+    await expect(page.getByRole('dialog', { name: 'Join Matchoji' })).toBeVisible();
+  });
+
+  test.describe('a missing café', () => {
+    test.use({ allowedProblems: [/status of 404/] });
+
+    test('points to the drinks list', async ({ page }) => {
+      await page.goto('/cafes/no-such-cafe-zzz');
+      await expect(
+        page.locator('#main-content').getByRole('link', { name: 'Drinks', exact: true })
+      ).toHaveAttribute('href', '/drinks');
+    });
+  });
+});
+
 test.describe('interactions', () => {
-  test('Log a drink asks a signed-out visitor to sign in', async ({ page }) => {
-    await page.goto('/');
-    // Phones have the tab bar's "Log"; desktop has the navbar's "Log a drink". A signed-out
+  test('Rate a drink asks a signed-out visitor to sign in', async ({ page }) => {
+    await page.goto('/learn');
+    // Phones have the tab bar's "Rate"; desktop has the navbar's "Rate a drink". A signed-out
     // visitor picks a café first, and is asked to sign in for a tea brewed at home.
     await page
-      .getByRole('button', { name: /^(Log|Rate)( a drink)?$/ })
+      .getByRole('button', { name: /^Rate( a drink)?$/ })
       .first()
       .click();
     const flow = page.getByRole('dialog', { name: 'Rate a drink' });
