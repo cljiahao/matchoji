@@ -355,10 +355,10 @@ describe('My drinks', () => {
       expect(screen.getByRole('link', { name: 'Hojicha Latte' })).toBeInTheDocument();
       expect(screen.queryByText('Sencha 1')).not.toBeInTheDocument();
       expect(
-        screen.getByRole('button', { name: 'Edit your tasting of Hojicha Latte' })
+        screen.getByRole('button', { name: 'Edit your rating of Hojicha Latte' })
       ).toBeInTheDocument();
       expect(
-        screen.getByRole('button', { name: 'Delete your tasting of Hojicha Latte' })
+        screen.getByRole('button', { name: 'Delete your rating of Hojicha Latte' })
       ).toBeInTheDocument();
       expect(state.listSavedDrinks).not.toHaveBeenCalled();
       expect(state.listWishlist).not.toHaveBeenCalled();
@@ -386,7 +386,7 @@ describe('My drinks', () => {
       expect(currentTab()).toHaveTextContent('Teas');
       expect(state.listMyReviews).toHaveBeenCalledWith(expect.anything(), 'u1');
       expect(state.listWishlist).toHaveBeenCalledWith(expect.anything(), 'u1');
-      expect(screen.getByText('3 tastings')).toBeInTheDocument();
+      expect(screen.getByText('3 ratings')).toBeInTheDocument();
       expect(screen.getByRole('link', { name: '2026' })).toHaveAttribute(
         'href',
         '/journal/year/2026'
@@ -397,7 +397,7 @@ describe('My drinks', () => {
       expect(screen.getByRole('heading', { name: 'Saved teas' })).toBeInTheDocument();
       expect(screen.getByRole('link', { name: 'Uji Gold' })).toBeInTheDocument();
       expect(
-        screen.getByRole('button', { name: 'Edit your tasting of Sencha 1' })
+        screen.getByRole('button', { name: 'Edit your rating of Sencha 1' })
       ).toBeInTheDocument();
       expect(state.listSavedDrinks).not.toHaveBeenCalled();
     });
@@ -405,7 +405,7 @@ describe('My drinks', () => {
     it('invites a first tea tasting when there is none', async () => {
       state.listMyReviews.mockResolvedValue([drinkRating]);
       await open('teas');
-      expect(screen.getByText(/No tea tastings yet/)).toBeInTheDocument();
+      expect(screen.getByText(/No tea ratings yet/)).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Rate a tea' })).toBeInTheDocument();
       expect(screen.getByText(/Nothing saved yet/)).toBeInTheDocument();
       expect(screen.queryByText('Teas rated')).not.toBeInTheDocument();

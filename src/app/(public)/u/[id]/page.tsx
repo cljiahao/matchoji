@@ -120,12 +120,12 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
           )}
           <section aria-labelledby="recent" className="space-y-3">
             <h2 id="recent" className="text-2xl font-bold tracking-tight">
-              Recent tea tastings
+              Recent tea ratings
             </h2>
             {teaTastings.length > 0 ? (
               <TastingFeed tastings={teaTastings} showAuthor={false} />
             ) : (
-              <p className="text-muted-foreground text-sm">No tastings yet.</p>
+              <p className="text-muted-foreground text-sm">No ratings yet.</p>
             )}
           </section>
         </>

@@ -59,7 +59,7 @@ function TeaItem({ tea, catalogue }: { tea: PendingTea; catalogue: ProductSummar
           variant="outline"
           disabled={busy || !keep}
           onClick={() =>
-            run(() => mergeTea(supabase, tea.id, keep), `${tea.name} merged; its tastings moved.`)
+            run(() => mergeTea(supabase, tea.id, keep), `${tea.name} merged; its ratings moved.`)
           }
         >
           Merge

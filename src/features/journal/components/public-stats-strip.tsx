@@ -8,7 +8,7 @@ export function PublicStatsStrip({ stats }: { stats: PublicStats }) {
   if (stats.teas === 0) return null;
   return (
     <dl
-      aria-label="Tasting stats"
+      aria-label="Rating stats"
       className="bg-muted grid gap-x-8 gap-y-4 rounded-3xl p-6 sm:grid-cols-3"
     >
       <div>

@@ -46,7 +46,7 @@ export function YearInTeaView({ recap }: { recap: YearInTea }) {
           Totals
         </h2>
         <dl className="bg-muted grid gap-6 rounded-3xl p-6 sm:grid-cols-3 sm:p-8">
-          <Fact label="Tastings">
+          <Fact label="Ratings">
             <span className="text-3xl font-extrabold tabular-nums">{recap.tastings}</span>
           </Fact>
           <Fact label="Different teas">
@@ -90,13 +90,13 @@ export function YearInTeaView({ recap }: { recap: YearInTea }) {
           <Fact label="Busiest month">
             <p className="font-semibold">{recap.busiestMonth.label}</p>
             <p className="text-muted-foreground text-sm tabular-nums">
-              {plural(recap.busiestMonth.count, 'tasting', 'tastings')}
+              {plural(recap.busiestMonth.count, 'rating', 'ratings')}
             </p>
           </Fact>
-          <Fact label="First tasting of the year">
+          <Fact label="First rating of the year">
             <Tasting highlight={recap.first} />
           </Fact>
-          <Fact label="Latest tasting">
+          <Fact label="Latest rating">
             <Tasting highlight={recap.latest} />
           </Fact>
           {recap.newestMaker && (
@@ -137,7 +137,7 @@ export function YearInTeaView({ recap }: { recap: YearInTea }) {
           </>
         ) : (
           <p className="text-muted-foreground">
-            This is your first year of tasting, so there is nothing to compare with yet.
+            This is your first year of rating teas, so there is nothing to compare with yet.
             {taste.favouriteNotes.length > 0 &&
               ` Your favourite notes so far: ${taste.favouriteNotes.map(noteLabel).join(', ')}.`}
           </p>

@@ -98,7 +98,7 @@ export function ReviewReactions({ reviewId, reviewAuthorId, initial }: ReviewRea
   }
 
   async function toggleLike() {
-    const user = needSession('Sign in to like tastings.');
+    const user = needSession('Sign in to like ratings.');
     if (!user) return;
     const next = !liked;
     setLikedState(next);

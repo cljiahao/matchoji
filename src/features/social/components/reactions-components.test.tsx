@@ -91,7 +91,7 @@ describe('ReviewReactions', () => {
       </SignInPromptProvider>
     );
     await userEvent.click(screen.getByRole('button', { name: 'Like (1)' }));
-    expect(await screen.findByText('Sign in to like tastings.')).toBeInTheDocument();
+    expect(await screen.findByText('Sign in to like ratings.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Report' })).not.toBeInTheDocument();
   });
 });

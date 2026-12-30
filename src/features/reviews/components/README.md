@@ -21,8 +21,8 @@ Component tests run the real hooks against a fake browser Supabase client
 `RatingDistribution` reads each row to screen readers as one phrase ("5 stars: 3 ratings").
 
 `EditionList` ("Harvests") shows a tea's ratings per harvest with a "Top rated harvest" badge;
-the tasting form takes an optional harvest year and flush, and `ReviewItem` shows them.
-`RateProductForm` also edits an existing tasting (`review` prop): prefilled, "Save changes".
+the rating form takes an optional harvest year and flush, and `ReviewItem` shows them.
+`RateProductForm` also edits an existing rating (`review` prop): prefilled, "Save changes".
 `LogTastingDialog` and `RateProductForm` take a recipe's `PrepPreset` (`prep` / `initialPrep`) to
 fill in its method, dose, water and temperature.
 
@@ -41,15 +41,15 @@ The default `LogTastingDialog` trigger button keeps a 44px minimum height.
 
 `CommunityReviews` shows its "Add your rating" card only once a tea has reviews, since the product hero already carries "Rate it".
 
-`LogTastingDialog` is the trigger, the open state and the sign-in gate; the form itself is `log-tasting-flow.tsx`, loaded with `next/dynamic` when the dialog first opens, so no page carries it (or its regions query) until someone logs a tasting. Its tests warm that chunk up front.
+`LogTastingDialog` is the trigger, the open state and the sign-in gate; the form itself is `log-tasting-flow.tsx`, loaded with `next/dynamic` when the dialog first opens, so no page carries it (or its regions query) until someone rates a tea. Its tests warm that chunk up front.
 
 `DisclosureBadge` labels an invited, gifted or paid review ("Invited", "Gifted", "Paid partnership") and renders nothing for none; `InstagramPostLink` links out to a taster's post (new tab, `noopener noreferrer`) and renders nothing unless the URL is `https://www.instagram.com/...`. `ReviewItem` shows a "Trusted taster" chip, the badge and the link for drink reviews, and every other surface that lists a drink review reuses the first two.
 
 `lazy-log-tasting-flow.tsx` holds the `next/dynamic` wrapper for `LogTastingFlow` (exported through `index.ts` with `FlavorNotePicker`), so the app-wide `LogDialog` widget can load the tea flow without importing the form eagerly; `LogTastingDialog` imports it from there.
 
-`RateProductForm` tells the person when an edit changed no row (the tasting may have been removed).
+`RateProductForm` tells the person when an edit changed no row (the rating may have been removed).
 
-"Show more reviews", the tea form and tasting-flow buttons and "Add as new product" are at least 44px tall.
+"Show more reviews", the tea form and rating-flow buttons and "Add as new product" are at least 44px tall.
 
 ## Contents
 

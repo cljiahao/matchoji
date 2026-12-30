@@ -33,7 +33,7 @@ export function JournalStatsStrip({ stats }: JournalStatsStripProps) {
         <Stat label="Teas rated">
           <span className="text-3xl font-extrabold tabular-nums">{stats.teas}</span>
           <p className="text-muted-foreground mt-2 text-sm tabular-nums">
-            {plural(stats.count, 'tasting', 'tastings')}
+            {plural(stats.count, 'rating', 'ratings')}
           </p>
         </Stat>
         <Stat label="Average rating">
@@ -63,7 +63,7 @@ export function JournalStatsStrip({ stats }: JournalStatsStripProps) {
           <Stat label="Top maker">
             <p className="text-sm font-semibold">{stats.topMaker.name}</p>
             <p className="text-muted-foreground text-sm tabular-nums">
-              {plural(stats.topMaker.count, 'tasting', 'tastings')}
+              {plural(stats.topMaker.count, 'rating', 'ratings')}
             </p>
           </Stat>
         )}
@@ -71,7 +71,7 @@ export function JournalStatsStrip({ stats }: JournalStatsStripProps) {
           <Stat label="Top region">
             <p className="text-sm font-semibold">{stats.topRegion.name}</p>
             <p className="text-muted-foreground text-sm tabular-nums">
-              {plural(stats.topRegion.count, 'tasting', 'tastings')}
+              {plural(stats.topRegion.count, 'rating', 'ratings')}
             </p>
           </Stat>
         )}
@@ -83,7 +83,7 @@ export function JournalStatsStrip({ stats }: JournalStatsStripProps) {
         {stats.tastingDays > 0 && (
           <Stat label="This month">
             <p className="text-sm font-semibold tabular-nums">
-              {plural(stats.tastingDays, 'tasting day', 'tasting days')}
+              {plural(stats.tastingDays, 'day rated', 'days rated')}
             </p>
             {stats.streak >= 2 && (
               <p className="text-muted-foreground text-sm tabular-nums">{stats.streak} in a row</p>

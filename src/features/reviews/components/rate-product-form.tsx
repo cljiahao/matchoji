@@ -117,13 +117,13 @@ export function RateProductForm({
           currentPhotoUrl: review.photoUrl,
           photo,
         });
-        toast.success('Tasting updated.');
+        toast.success('Rating updated.');
         onLogged?.();
         router.refresh();
       } catch (error) {
         toast.error(
           error instanceof RowNotChangedError
-            ? 'That tasting could not be changed. It may have been removed; refresh and try again.'
+            ? 'That rating could not be changed. It may have been removed; refresh and try again.'
             : 'Could not save your changes. Try again.'
         );
       }

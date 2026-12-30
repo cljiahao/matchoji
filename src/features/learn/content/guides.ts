@@ -34,7 +34,7 @@ export const GUIDES: Guide[] = [
       {
         heading: 'Use the ratings',
         paragraphs: [
-          'On Matchoji the grade a maker gives is shown on each tea, alongside how tasters rated it and how they made it. A high rating as a latte says less about a tea as usucha, so check the prep line on each tasting.',
+          'On Matchoji the grade a maker gives is shown on each tea, alongside how tasters rated it and how they made it. A high rating as a latte says less about a tea as usucha, so check the prep line on each rating.',
         ],
       },
     ],

@@ -29,7 +29,7 @@ export function ProductInsights({ summary, category, productName }: ProductInsig
           <TasteStructure values={summary.profile.averages} category={category} />
           <p className="text-muted-foreground text-sm">
             The taste profile of {productName} is based on {summary.profile.contributors}{' '}
-            {summary.profile.contributors === 1 ? 'tasting' : 'tastings'}.
+            {summary.profile.contributors === 1 ? 'rating' : 'ratings'}.
           </p>
         </div>
       )}

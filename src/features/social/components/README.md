@@ -7,14 +7,14 @@
 account page `PrivacyToggle` and `BlockedList` (long names truncate with a title). `ReviewReactions` sits under each review on a
 tea page: like (instant, rolls back on refusal; the liked heart uses the `destructive` token so it stays legible in dark), comments (the commenter or the review's author
 can delete) and report. `NotificationBell` (navbar) shows the unread count and marks them read
-when opened. Feed tastings carry the review's edition (harvest year and flush), as every
+when opened. Feed ratings carry the review's edition (harvest year and flush), as every
 `Review` does.
 
 The privacy toggle (both states) and Unblock buttons keep a 44px minimum height. The notification bell has a 44px touch target and its count badge is 12px, the smallest type step.
 
 The notification bell's unread badge uses the 11px type step.
 
-`TastingFeed` renders a drink tasting with its café, disclosure badge and Instagram link.
+`TastingFeed` renders a drink rating with its café, disclosure badge and Instagram link.
 
 `TrustedTasterBadge` is the text "Trusted taster" with a decorative icon; `InstagramHandleLink` links `@handle` to the Instagram profile only when the handle passes the handle pattern, else renders nothing.
 

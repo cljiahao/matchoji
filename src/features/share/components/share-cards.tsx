@@ -330,8 +330,7 @@ export function YearCard({ data }: { data: YearCardData }) {
       </div>
       <div style={{ display: 'flex', flexDirection: 'column' }}>
         <div style={{ display: 'flex', fontSize: 52, fontWeight: 800 }}>
-          {tastings} {tastings === 1 ? 'tasting' : 'tastings'} · {teas}{' '}
-          {teas === 1 ? 'tea' : 'teas'}
+          {tastings} {tastings === 1 ? 'rating' : 'ratings'} · {teas} {teas === 1 ? 'tea' : 'teas'}
         </div>
         <div style={{ display: 'flex', marginTop: 12, fontSize: 36 }}>
           Matcha {split.matcha} · Hojicha {split.hojicha} · Busiest in {data.busiestMonth}
