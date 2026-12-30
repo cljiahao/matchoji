@@ -35,6 +35,8 @@ vi.mock('@/features/cafes', async (importOriginal) => ({
   listCafes: (...args: unknown[]) => state.cafes(...args),
 }));
 
+import { SITE_TAGLINE } from '@/lib/constants/site';
+
 import Home, { generateMetadata } from './page';
 
 const scores = {
@@ -239,7 +241,7 @@ describe('Home metadata', () => {
   it('has its own title and description rather than the layout default', async () => {
     const meta = await generateMetadata(search());
     expect(meta.title).toEqual({
-      absolute: 'Matchoji · The trusted guide to hojicha and matcha drinks in Singapore and JB',
+      absolute: `Matchoji · ${SITE_TAGLINE}`,
     });
     expect(meta.description).toContain('rated drink by drink');
   });
