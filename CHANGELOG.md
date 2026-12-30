@@ -88,6 +88,9 @@ All notable changes to this project are documented here. Format follows
 ### Removed
 
 - Unused code: the `CategoryCircles`, `ProductGrid`, `StarRatingDisplay` and `TasteProfileBars` components and the `listCities` and `shortCafeHref` barrel exports.
+- A reload of `/regions#supply` no longer leaves the page at the top when an earlier reload was cut off before the figures arrived. The page now notes at `pagehide` whether the reader was at the top or further down, instead of noting that the section had mounted; the unit test and the new smoke test fail without it. No migration.
+- The tea dialog and recipe button say "Rate a tea" and "Rate a tea made with this recipe" instead of "Log a tasting", matching "Rate a drink". The `DESIGN.md` description is now the live tagline (owner-approved edit). No migration.
+- The database tests run on Postgres 17, matching `supabase/config.toml` and the hosted database, instead of 19: `@electric-sql/pglite` is pinned to 0.4.6 (0.5 moved to Postgres 18), Dependabot skips 0.5 and later, and a new test fails if the engine's major version differs from `config.toml`. All 262 database tests pass on 17. No migration.
 
 ## [0.1.0] - 2026-11-03
 
