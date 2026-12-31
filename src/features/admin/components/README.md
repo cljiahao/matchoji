@@ -10,9 +10,14 @@ refresh the server page after an action and show the database's refusal as the e
 `TeaPriceForm`: pick a catalogue tea and set its pack price (S$) and pack size (g), or clear both;
 validated by `teaPriceSchema` (both above zero, or both empty); it lists the picked tea's last five recorded prices.
 
-`SubmissionQueue`: waiting cafés with their waiting drinks under them, then waiting drinks at other cafés. Each shows every submitted field, can be edited in place, and has Approve, Reject (reason required) and "Duplicate of…" plus Merge; a drink can be approved only at a listed café, and neither the café nor the café with its drinks can be approved while an editor in that group is open. Approved pages are listed under "Just approved" with `ShareLinks` (View page, Copy link). `CafeEditForm` and `DrinkEditForm`: pick an approved row and change only what differs (a drink's photo link, credit and tea included; a blanked price clears it). The café editor fills latitude and longitude from a pasted Google Maps link or "lat, lng" (restoring the earlier values if the text cannot be read), and offers the city while the café is pending. `TastersForm`: search a person by display name, then grant or revoke the badge, above the list of current tasters. `moderation-controls.tsx` holds the shared Approve/Reject control and `useAction`, which shows the database's own error message.
+`SubmissionQueue`: waiting cafés with their waiting drinks under them, then waiting drinks at other cafés. Each shows every submitted field, can be edited in place, and has Approve, Reject (reason required) and "Duplicate of…" plus Merge; a drink can be approved only at a listed café, and neither the café nor the café with its drinks can be approved while an editor in that group is open. Approved pages are listed under "Just approved" with `ShareLinks` (View page, Copy link). `CafeEditForm` and `DrinkEditForm`: pick an approved row and change only what differs (a drink's tea included; its photo has its own control; a blanked price clears it). The café editor fills latitude and longitude from a pasted Google Maps link or "lat, lng" (restoring the earlier values if the text cannot be read), and offers the city while the café is pending. `TastersForm`: search a person by display name, then grant or revoke the badge, above the list of current tasters. `moderation-controls.tsx` holds the shared Approve/Reject control and `useAction`, which shows the database's own error message.
 
 `AdminTabs`: the admin jobs as tabs, opening on cafés and drinks, with counts on the queues. Panels stay mounted so a half-filled form survives a tab switch, and the active tab is kept in the URL hash (`#places`, `#teas`, `#reports`, `#photo`, `#price`). `TeaSelect`: the catalogue picker the forms share. `TeaLinksForm` shows the picked tea's current photo and credit, and has a Reset button.
+
+`PhotoUploadControl`: a café or drink's one photo, saved apart from the rest of its form. A new
+photo needs a credit and the permission tick and is redrawn (`@/lib/images`) before upload; the
+credit can be changed alone; removing asks first. It uploads, calls the `onSave` it is given, then
+deletes the old file, or the new one if the save failed. `DrinkEditor` uses it.
 
 Every admin control (tabs, selects, inputs, buttons, and the whole "Remove photo" row) is at least 44px tall.
 
@@ -33,6 +38,8 @@ Every admin control (tabs, selects, inputs, buttons, and the whole "Remove photo
 - `edit-forms.test.tsx`
 - `moderation-controls.test.tsx`
 - `moderation-controls.tsx`
+- `photo-upload-control.test.tsx`
+- `photo-upload-control.tsx`
 - `tasters-form.test.tsx`
 - `tasters-form.tsx`
 - `index.ts`

@@ -27,3 +27,10 @@ export {
   uploadTeaImage,
   type OpenReport,
 } from './admin-service';
+export {
+  deletePhoto,
+  ownPhotoPath,
+  uploadPhoto,
+  type PhotoFolder,
+  type StoredPhoto,
+} from './photo-storage';

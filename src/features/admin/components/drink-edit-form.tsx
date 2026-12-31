@@ -14,6 +14,7 @@ import { drinkPage } from '../lib/pages';
 import { drinkFieldsSchema } from '../schemas';
 import type { AdminDrink, CatalogueTea } from '../types';
 import { errorMessage } from './moderation-controls';
+import { PhotoUploadControl, type PhotoChange } from './photo-upload-control';
 import { ShareLinks } from './share-links';
 
 const selectClass = 'border-input bg-background h-11 w-full rounded-md border px-3 text-sm';
@@ -24,8 +25,6 @@ interface Draft {
   style: AdminDrink['style'];
   serving: AdminDrink['serving'];
   price: string;
-  photo_url: string;
-  photo_credit: string;
   tea_product_id: string;
 }
 
@@ -35,8 +34,6 @@ const draftOf = (d: AdminDrink): Draft => ({
   style: d.style,
   serving: d.serving,
   price: d.price === null ? '' : String(d.price),
-  photo_url: d.photoUrl ?? '',
-  photo_credit: d.photoCredit ?? '',
   tea_product_id: d.teaProductId ?? '',
 });
 
@@ -77,7 +74,7 @@ export function DrinkEditor({
     }
     const parsed = drinkFieldsSchema.safeParse(fields);
     if (!parsed.success) {
-      toast.error('Check the fields: a name, a price of zero or more, and an https photo link.');
+      toast.error('Check the fields: a name, and a price of zero or more.');
       return;
     }
     setBusy(true);
@@ -93,106 +90,105 @@ export function DrinkEditor({
     }
   }
 
+  async function savePhoto({ photo, credit }: PhotoChange) {
+    await updateDrink(createClient(), drink.id, {
+      ...(photo !== undefined && { photo_url: photo?.url ?? '' }),
+      photo_credit: credit,
+    });
+  }
+
+  // The photo control is its own form, so it sits beside the drink form, not inside it.
   return (
-    <form onSubmit={submit} className="max-w-xl space-y-4" aria-label="Edit drink">
-      <div className="space-y-2">
-        <Label htmlFor={`${id}-name`}>Name</Label>
-        <Input
-          id={`${id}-name`}
-          className="h-11"
-          value={v.name}
-          onChange={(e) => set('name', e.target.value)}
-        />
-      </div>
-      <div className="grid grid-cols-3 gap-3">
+    <div className="space-y-8">
+      <form onSubmit={submit} className="max-w-xl space-y-4" aria-label="Edit drink">
         <div className="space-y-2">
-          <Label htmlFor={`${id}-base`}>Base</Label>
-          <select
-            id={`${id}-base`}
-            className={selectClass}
-            value={v.base}
-            onChange={(e) => set('base', e.target.value as Draft['base'])}
-          >
-            <option value="hojicha">Hojicha</option>
-            <option value="matcha">Matcha</option>
-          </select>
+          <Label htmlFor={`${id}-name`}>Name</Label>
+          <Input
+            id={`${id}-name`}
+            className="h-11"
+            value={v.name}
+            onChange={(e) => set('name', e.target.value)}
+          />
+        </div>
+        <div className="grid grid-cols-3 gap-3">
+          <div className="space-y-2">
+            <Label htmlFor={`${id}-base`}>Base</Label>
+            <select
+              id={`${id}-base`}
+              className={selectClass}
+              value={v.base}
+              onChange={(e) => set('base', e.target.value as Draft['base'])}
+            >
+              <option value="hojicha">Hojicha</option>
+              <option value="matcha">Matcha</option>
+            </select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor={`${id}-style`}>Style</Label>
+            <select
+              id={`${id}-style`}
+              className={selectClass}
+              value={v.style}
+              onChange={(e) => set('style', e.target.value as Draft['style'])}
+            >
+              <option value="latte">Latte</option>
+              <option value="straight">Straight</option>
+              <option value="float">Float</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor={`${id}-serving`}>Serving</Label>
+            <select
+              id={`${id}-serving`}
+              className={selectClass}
+              value={v.serving}
+              onChange={(e) => set('serving', e.target.value as Draft['serving'])}
+            >
+              <option value="hot">Hot</option>
+              <option value="iced">Iced</option>
+              <option value="both">Both</option>
+            </select>
+          </div>
         </div>
         <div className="space-y-2">
-          <Label htmlFor={`${id}-style`}>Style</Label>
-          <select
-            id={`${id}-style`}
-            className={selectClass}
-            value={v.style}
-            onChange={(e) => set('style', e.target.value as Draft['style'])}
-          >
-            <option value="latte">Latte</option>
-            <option value="straight">Straight</option>
-            <option value="float">Float</option>
-            <option value="other">Other</option>
-          </select>
+          <Label htmlFor={`${id}-price`}>Price</Label>
+          <Input
+            id={`${id}-price`}
+            className="h-11"
+            inputMode="decimal"
+            value={v.price}
+            onChange={(e) => set('price', e.target.value)}
+          />
         </div>
         <div className="space-y-2">
-          <Label htmlFor={`${id}-serving`}>Serving</Label>
+          <Label htmlFor={`${id}-tea`}>Tea it is made with</Label>
           <select
-            id={`${id}-serving`}
+            id={`${id}-tea`}
             className={selectClass}
-            value={v.serving}
-            onChange={(e) => set('serving', e.target.value as Draft['serving'])}
+            value={v.tea_product_id}
+            onChange={(e) => set('tea_product_id', e.target.value)}
           >
-            <option value="hot">Hot</option>
-            <option value="iced">Iced</option>
-            <option value="both">Both</option>
+            <option value="">No tea linked</option>
+            {teas.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.brand ? `${t.name} · ${t.brand}` : t.name}
+              </option>
+            ))}
           </select>
         </div>
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor={`${id}-price`}>Price</Label>
-        <Input
-          id={`${id}-price`}
-          className="h-11"
-          inputMode="decimal"
-          value={v.price}
-          onChange={(e) => set('price', e.target.value)}
-        />
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor={`${id}-photo-url`}>Photo link (https)</Label>
-        <Input
-          id={`${id}-photo-url`}
-          className="h-11"
-          value={v.photo_url}
-          onChange={(e) => set('photo_url', e.target.value)}
-        />
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor={`${id}-photo-credit`}>Photo credit</Label>
-        <Input
-          id={`${id}-photo-credit`}
-          className="h-11"
-          value={v.photo_credit}
-          onChange={(e) => set('photo_credit', e.target.value)}
-        />
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor={`${id}-tea`}>Tea it is made with</Label>
-        <select
-          id={`${id}-tea`}
-          className={selectClass}
-          value={v.tea_product_id}
-          onChange={(e) => set('tea_product_id', e.target.value)}
-        >
-          <option value="">No tea linked</option>
-          {teas.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.brand ? `${t.name} · ${t.brand}` : t.name}
-            </option>
-          ))}
-        </select>
-      </div>
-      <Button type="submit" size="lg" className="min-h-11" disabled={busy}>
-        {busy ? 'Saving…' : 'Save drink'}
-      </Button>
-    </form>
+        <Button type="submit" size="lg" className="min-h-11" disabled={busy}>
+          {busy ? 'Saving…' : 'Save drink'}
+        </Button>
+      </form>
+      <PhotoUploadControl
+        folder="drinks"
+        entityId={drink.id}
+        name={drink.name}
+        current={{ url: drink.photoUrl, credit: drink.photoCredit }}
+        onSave={savePhoto}
+      />
+    </div>
   );
 }
 
