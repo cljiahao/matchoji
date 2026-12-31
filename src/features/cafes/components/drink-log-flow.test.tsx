@@ -105,6 +105,8 @@ describe('DrinkLogFlow', () => {
         { data: [], error: null },
         { data: [], error: null },
         { data: CAFE_ROW, error: null },
+        // Last, so the refetch that follows the insert reads a list, not the inserted row.
+        { data: [], error: null },
       ],
       drinks: { data: [], error: null },
     });
@@ -134,8 +136,14 @@ describe('DrinkLogFlow', () => {
         { data: [], error: null },
         { data: [], error: null },
         { data: CAFE_ROW, error: null },
+        // Last, so the refetch that follows the insert reads a list, not the inserted row.
+        { data: [], error: null },
       ],
-      drinks: { data: DRINK_ROW, error: null },
+      drinks: [
+        { data: [], error: null },
+        { data: DRINK_ROW, error: null },
+        { data: [], error: null },
+      ],
       reviews: { data: null, error: null },
     });
     const dialog = screen.getByRole('dialog');
@@ -219,6 +227,8 @@ describe('DrinkLogFlow', () => {
           { data: [], error: null },
           { data: [], error: null },
           { data: DRINK_ROW, error: null },
+          // Last, so the refetch that follows the insert reads a list, not the inserted row.
+          { data: [], error: null },
         ],
         reviews: { data: null, error: null },
       },

@@ -22,13 +22,15 @@ Trusted tasters have a public profile (`/u/<id>`) with a badge, bio, Instagram l
 
 ## Error tracking (Sentry)
 
-Error tracking is off until you give it a DSN; with none set, nothing is initialised, nothing is sent and the build is unchanged. To turn it on:
+Error tracking is off until you give it a DSN; with none set, nothing is initialised, nothing is sent and the build is unchanged. **Before turning it on:** the scrubbing described below holds for error reports only. Traces (10% sampled) are not scrubbed, and SDK 11 collects user IP, cookies, headers and request bodies by default, filtering only values whose key names look sensitive. Fix that before a DSN is set.
+
+To turn it on:
 
 1. Create a project at sentry.io (platform: Next.js) and copy its DSN.
 2. In Vercel (Project → Settings → Environment Variables) set `SENTRY_DSN` and `NEXT_PUBLIC_SENTRY_DSN` to that DSN, then redeploy. A DSN only lets a client send events, so exposing it is fine.
 3. Optional, for readable stack traces: set `SENTRY_AUTH_TOKEN` (an org auth token with source-map upload), `SENTRY_ORG` and `SENTRY_PROJECT` for the build. Without the token the upload is skipped and the build still passes.
 
-Browsers post events to the same-origin `/monitoring` tunnel, so the content security policy needs no Sentry host. Reports are scrubbed of emails, cookies, auth headers and Supabase tokens, with no session replay and 10% trace sampling.
+Browsers post events to the same-origin `/monitoring` tunnel, so the content security policy needs no Sentry host. Error reports (not traces) are scrubbed of emails, cookies, auth headers and Supabase tokens, with no session replay and 10% trace sampling.
 
 ## Maps
 

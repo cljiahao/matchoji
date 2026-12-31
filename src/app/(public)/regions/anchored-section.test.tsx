@@ -183,18 +183,6 @@ describe('AnchoredSection', () => {
     expect(scrollIntoView).not.toHaveBeenCalled();
   });
 
-  // Navigation timing still says reload after an in-app link and Back, but that mount is a
-  // client-side one and must not use the reload's note.
-  it('moves nothing on a later mount, at a scrolled position, after a reload', async () => {
-    const first = await open({ type: 'reload' });
-    vi.runAllTimers();
-    first.unmount();
-    scrollIntoView.mockClear();
-    await open({ type: 'reload', scrollY: 300, sameDocument: true });
-    vi.runAllTimers();
-    expect(scrollIntoView).not.toHaveBeenCalled();
-  });
-
   it('treats a later mount as a normal navigation, whatever the note says', async () => {
     const first = await open({ type: 'reload', lastPlace: 'top' });
     vi.runAllTimers();

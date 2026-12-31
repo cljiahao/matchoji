@@ -16,8 +16,9 @@ function readPlace(key: string): Place {
   }
 }
 
-// Navigation timing describes the document's own load, not a mount that a client-side navigation
-// causes later. Strict mode mounts twice in one task, so the flag only drops after it.
+// Navigation timing describes the document's own load, so only the first mount of this component
+// in the document may read it, even when an in-app link from another page led there. Strict mode
+// mounts twice in one task, so the flag only drops after it.
 let firstMount: boolean | undefined;
 
 // The page is streamed, so the browser can give up on `#<id>` before the section is in the
