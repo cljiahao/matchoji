@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -218,5 +218,105 @@ describe('PhotoUploadControl', () => {
     await waitFor(() => expect(router.refresh).toHaveBeenCalled());
     expect(steps).toEqual(['save']);
     expect(remove).not.toHaveBeenCalled();
+  });
+
+  it('names the form after the drink, with the heading level asked for', () => {
+    render(
+      <PhotoUploadControl
+        folder="drinks"
+        entityId={ID}
+        name="Hojicha latte"
+        current={{ url: null, credit: null }}
+        onSave={save}
+        headingLevel="h5"
+      />
+    );
+    expect(screen.getByRole('form', { name: 'Photo, Hojicha latte' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 5, name: 'Photo' })).toBeInTheDocument();
+  });
+
+  it('reports a chosen file or edited credit, and clears both', async () => {
+    const onUnsavedChange = vi.fn();
+    render(
+      <PhotoUploadControl
+        folder="drinks"
+        entityId={ID}
+        name="Hojicha latte"
+        current={{ url: BASE + OLD_PATH, credit: 'Old credit' }}
+        onSave={save}
+        onUnsavedChange={onUnsavedChange}
+      />
+    );
+    expect(onUnsavedChange).toHaveBeenLastCalledWith(false);
+    expect(screen.queryByRole('button', { name: 'Clear changes' })).not.toBeInTheDocument();
+
+    await choose();
+    expect(onUnsavedChange).toHaveBeenLastCalledWith(true);
+    await userEvent.click(screen.getByRole('button', { name: 'Clear changes' }));
+    expect(onUnsavedChange).toHaveBeenLastCalledWith(false);
+    expect((input() as HTMLInputElement).files).toHaveLength(0);
+    expect(tick()).toBeDisabled();
+
+    await userEvent.type(creditBox(), ' more');
+    expect(onUnsavedChange).toHaveBeenLastCalledWith(true);
+    await userEvent.click(screen.getByRole('button', { name: 'Clear changes' }));
+    expect(creditBox()).toHaveValue('Old credit');
+    expect(onUnsavedChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it('takes newer props only while nothing is unsaved', async () => {
+    const view = (url: string, credit: string) => (
+      <PhotoUploadControl
+        folder="drinks"
+        entityId={ID}
+        name="Hojicha latte"
+        current={{ url, credit }}
+        onSave={save}
+      />
+    );
+    const { rerender } = render(view(BASE + OLD_PATH, 'Old credit'));
+
+    rerender(view(`${BASE}drinks/${ID}/next.jpg`, 'Next'));
+    expect(creditBox()).toHaveValue('Next');
+    expect(screen.getByRole('img')).toHaveAttribute('src', `${BASE}drinks/${ID}/next.jpg`);
+
+    await userEvent.type(creditBox(), ' typed');
+    rerender(view(`${BASE}drinks/${ID}/last.jpg`, 'Last'));
+    expect(creditBox()).toHaveValue('Next typed');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Clear changes' }));
+    expect(creditBox()).toHaveValue('Last');
+    expect(screen.getByRole('img')).toHaveAttribute('src', `${BASE}drinks/${ID}/last.jpg`);
+  });
+
+  it('keeps what it saved while the props are still the old ones', async () => {
+    open();
+    await userEvent.clear(creditBox());
+    await userEvent.type(creditBox(), 'New credit');
+    await userEvent.click(saveButton());
+    await waitFor(() => expect(router.refresh).toHaveBeenCalled());
+    expect(creditBox()).toHaveValue('New credit');
+  });
+
+  it('locks the credit while saving', async () => {
+    let finish = () => {};
+    save.mockReturnValue(new Promise<void>((resolve) => (finish = resolve)));
+    open();
+    await userEvent.click(saveButton());
+    expect(creditBox()).toBeDisabled();
+    finish();
+    await waitFor(() => expect(creditBox()).toBeEnabled());
+  });
+
+  it('keeps focus on the photo heading after saving and removing', async () => {
+    open();
+    const heading = () => screen.getByRole('heading', { name: 'Photo' });
+    await userEvent.click(saveButton());
+    await waitFor(() => expect(heading()).toHaveFocus());
+
+    creditBox().focus();
+    await removePhoto();
+    await waitFor(() => expect(router.refresh).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(heading()).toHaveFocus());
   });
 });

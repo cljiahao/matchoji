@@ -174,7 +174,7 @@ function DrinkItem({
         <EditToggle editing={editing} name={drink.name} onToggle={() => onEditing(!editing)} />
       </div>
       {editing ? (
-        <DrinkEditor drink={drink} teas={teas} onSaved={() => onEditing(false)} />
+        <DrinkEditor drink={drink} teas={teas} onSaved={() => onEditing(false)} photoHeading="h5" />
       ) : (
         <>
           <Fields

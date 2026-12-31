@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useId, useState, type FormEvent } from 'react';
+import { useCallback, useId, useRef, useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -53,20 +53,31 @@ export function DrinkEditor({
   drink,
   teas,
   onSaved,
+  photoHeading,
 }: {
   drink: AdminDrink;
   teas: CatalogueTea[];
   onSaved?: () => void;
+  photoHeading?: 'h3' | 'h5';
 }) {
   const router = useRouter();
   const id = useId();
   const before = draftOf(drink);
   const [v, setV] = useState(before);
   const [busy, setBusy] = useState(false);
+  const unsavedPhoto = useRef(false);
+  const trackPhoto = useCallback((unsaved: boolean) => {
+    unsavedPhoto.current = unsaved;
+  }, []);
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setV({ ...v, [key]: value });
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    // Saving the drink can close this editor, which would throw the photo choice away.
+    if (unsavedPhoto.current) {
+      toast.error('Save the photo first, or clear it.');
+      return;
+    }
     const fields = changedDrinkFields(before, v);
     if (Object.keys(fields).length === 0) {
       toast.message('Nothing changed.');
@@ -187,6 +198,8 @@ export function DrinkEditor({
         name={drink.name}
         current={{ url: drink.photoUrl, credit: drink.photoCredit }}
         onSave={savePhoto}
+        onUnsavedChange={trackPhoto}
+        headingLevel={photoHeading}
       />
     </div>
   );

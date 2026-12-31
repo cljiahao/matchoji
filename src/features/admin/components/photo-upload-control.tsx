@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { z } from 'zod';
 
@@ -47,6 +47,11 @@ export interface PhotoUploadControlProps {
   name: string;
   current: { url: string | null; credit: string | null };
   onSave: (change: PhotoChange) => Promise<void>;
+  // Told while a chosen file or an edited credit is waiting, so the form around it can hold its own
+  // save back instead of closing over them.
+  onUnsavedChange?: (unsaved: boolean) => void;
+  // Set to fit the headings around the control.
+  headingLevel?: 'h3' | 'h5';
 }
 
 // Why Save photo is off, or null when it can be used.
@@ -63,17 +68,37 @@ export function PhotoUploadControl({
   name,
   current,
   onSave,
+  onUnsavedChange,
+  headingLevel: Heading = 'h3',
 }: PhotoUploadControlProps) {
   const router = useRouter();
   const id = useId();
+  const propCredit = current.credit ?? '';
   // Kept here as well as in props, so a second save before the refresh acts on the new file.
-  const [url, setUrl] = useState(current.url);
-  const [credit, setCredit] = useState(current.credit ?? '');
+  const [saved, setSaved] = useState({ url: current.url, credit: propCredit });
+  const [seen, setSeen] = useState(saved);
+  const [credit, setCredit] = useState(propCredit);
   const [file, setFile] = useState<File | null>(null);
   const [permitted, setPermitted] = useState(false);
   const [busy, setBusy] = useState(false);
   // A file input cannot be cleared by value, so it is remounted.
   const [round, setRound] = useState(0);
+  const formRef = useRef<HTMLFormElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const confirmedRemove = useRef(false);
+
+  const { url } = saved;
+  const unsaved = file !== null || credit.trim() !== saved.credit.trim();
+  // Newer props are taken once nothing here would be lost, so a deleted file's link never lingers.
+  if (!unsaved && !busy && (seen.url !== current.url || seen.credit !== propCredit)) {
+    setSeen({ url: current.url, credit: propCredit });
+    setSaved({ url: current.url, credit: propCredit });
+    setCredit(propCredit);
+  }
+
+  useEffect(() => {
+    onUnsavedChange?.(unsaved);
+  }, [unsaved, onUnsavedChange]);
 
   const parsedCredit = photoCreditSchema.safeParse(credit);
   const blockedBy = saveBlocker(file !== null, url !== null, parsedCredit.success, permitted);
@@ -105,7 +130,9 @@ export function PhotoUploadControl({
         throw error;
       }
       const replaced = added !== undefined || change.photo === null;
-      if (replaced) setUrl(added?.url ?? null);
+      setSaved({ url: replaced ? (added?.url ?? null) : url, credit: change.credit });
+      // What the props hold now predates this save.
+      setSeen({ url: current.url, credit: propCredit });
       setCredit(change.credit);
       resetChoice();
       toast.success(done);
@@ -119,7 +146,14 @@ export function PhotoUploadControl({
       toast.error(errorMessage(error));
     } finally {
       setBusy(false);
+      restoreFocus();
     }
+  }
+
+  // The button that was pressed is disabled or gone by now, which drops focus to the page body.
+  function restoreFocus() {
+    const active = document.activeElement;
+    if (active === document.body || formRef.current?.contains(active)) headingRef.current?.focus();
   }
 
   async function submit(event: FormEvent) {
@@ -129,8 +163,15 @@ export function PhotoUploadControl({
   }
 
   return (
-    <form onSubmit={submit} className="max-w-xl space-y-4" aria-label="Photo">
-      <h3 className="text-sm font-semibold">Photo</h3>
+    <form
+      ref={formRef}
+      onSubmit={submit}
+      className="max-w-xl space-y-4"
+      aria-label={`Photo, ${name}`}
+    >
+      <Heading ref={headingRef} tabIndex={-1} className="text-sm font-semibold">
+        Photo
+      </Heading>
       {url ? (
         // A preview of whatever is saved, which for an older link may be on a host next/image
         // is not configured for.
@@ -161,7 +202,14 @@ export function PhotoUploadControl({
               Remove photo
             </Button>
           </AlertDialogTrigger>
-          <AlertDialogContent>
+          <AlertDialogContent
+            onCloseAutoFocus={(event) => {
+              if (!confirmedRemove.current) return;
+              confirmedRemove.current = false;
+              event.preventDefault();
+              headingRef.current?.focus();
+            }}
+          >
             <AlertDialogHeader>
               <AlertDialogTitle>Remove this photo?</AlertDialogTitle>
               <AlertDialogDescription>
@@ -172,7 +220,10 @@ export function PhotoUploadControl({
               <AlertDialogCancel className="min-h-11">Cancel</AlertDialogCancel>
               <AlertDialogAction
                 className="min-h-11"
-                onClick={() => commit(null, { photo: null, credit: '' }, 'Photo removed.')}
+                onClick={() => {
+                  confirmedRemove.current = true;
+                  void commit(null, { photo: null, credit: '' }, 'Photo removed.');
+                }}
               >
                 Remove
               </AlertDialogAction>
@@ -187,6 +238,7 @@ export function PhotoUploadControl({
           className="h-11"
           maxLength={200}
           required
+          disabled={busy}
           value={credit}
           onChange={(e) => setCredit(e.target.value)}
         />
@@ -219,6 +271,22 @@ export function PhotoUploadControl({
         >
           {busy ? 'Saving…' : 'Save photo'}
         </Button>
+        {unsaved && (
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            className="min-h-11"
+            disabled={busy}
+            onClick={() => {
+              resetChoice();
+              setCredit(saved.credit);
+              headingRef.current?.focus();
+            }}
+          >
+            Clear changes
+          </Button>
+        )}
         {blockedBy && (
           <p id={`${id}-blocked`} className="text-muted-foreground text-sm">
             {blockedBy}

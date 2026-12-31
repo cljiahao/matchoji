@@ -17,7 +17,9 @@ validated by `teaPriceSchema` (both above zero, or both empty); it lists the pic
 `PhotoUploadControl`: a café or drink's one photo, saved apart from the rest of its form. A new
 photo needs a credit and the permission tick and is redrawn (`@/lib/images`) before upload; the
 credit can be changed alone; removing asks first. It uploads, calls the `onSave` it is given, then
-deletes the old file, or the new one if the save failed. `DrinkEditor` uses it.
+deletes the old file, or the new one if the save failed. It reports a chosen file or edited credit
+through `onUnsavedChange` ("Clear changes" drops them), and `DrinkEditor` then holds "Save drink"
+back.
 
 Every admin control (tabs, selects, inputs, buttons, and the whole "Remove photo" row) is at least 44px tall.
 
@@ -35,6 +37,7 @@ Every admin control (tabs, selects, inputs, buttons, and the whole "Remove photo
 - `admin-tabs.tsx`
 - `cafe-edit-form.tsx`
 - `drink-edit-form.tsx`
+- `drink-photo.test.tsx`
 - `edit-forms.test.tsx`
 - `moderation-controls.test.tsx`
 - `moderation-controls.tsx`
