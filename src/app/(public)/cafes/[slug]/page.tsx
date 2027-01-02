@@ -5,6 +5,7 @@ import { cache } from 'react';
 
 import { TeaMap } from '@/components/widgets/tea-map';
 import {
+  CafePhotoFigure,
   DrinkRow,
   LogHere,
   LogHereButton,
@@ -55,7 +56,7 @@ export default async function CafePage({ params }: CafePageProps) {
   // A merged café forwards to the one that absorbed it, so a link posted to Instagram still lands.
   if (page.kind === 'redirect') permanentRedirect(page.to);
 
-  const { cafe, scores, drinks } = page;
+  const { cafe, photo, scores, drinks } = page;
   const cityName = cityBySlug(cafe.citySlug)?.name ?? '';
   const tasterReviews = await latestTasterReviews(await createClient(), drinks);
   const listed = cafe.status === 'approved';
@@ -71,6 +72,53 @@ export default async function CafePage({ params }: CafePageProps) {
     .sort((a, b) => Number(isScored(b)) - Number(isScored(a)));
   // A review counts as a rating even before the score views catch up.
   const scored = scores.tasterCount > 0 || scores.communityCount > 0;
+
+  const heading = (
+    <>
+      <p className="text-muted-foreground text-sm font-medium">
+        <Link href={`/cafes?city=${cafe.citySlug}`} className="underline-offset-4 hover:underline">
+          Cafés
+        </Link>
+        {cityName && ` · ${cityName}`}
+      </p>
+      <h1 className="mt-1 text-4xl font-bold tracking-tight text-balance wrap-anywhere sm:text-5xl">
+        {cafe.name}
+      </h1>
+      <p className="text-muted-foreground mt-2">
+        {[cafe.area, cafe.address].filter(Boolean).join(' · ')}
+      </p>
+      <p className="mt-1 flex flex-wrap gap-x-5 text-sm font-medium">
+        <a
+          href={directions}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-11 items-center underline underline-offset-4"
+        >
+          Directions
+        </a>
+        {cafe.instagramHandle && (
+          <a
+            href={`https://www.instagram.com/${cafe.instagramHandle}/`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center underline underline-offset-4"
+          >
+            @{cafe.instagramHandle}
+          </a>
+        )}
+        {cafe.websiteUrl && (
+          <a
+            href={cafe.websiteUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center underline underline-offset-4"
+          >
+            Website
+          </a>
+        )}
+      </p>
+    </>
+  );
 
   return (
     <LogHere cafe={{ id: cafe.id, slug: cafe.slug, name: cafe.name, status: cafe.status }}>
@@ -89,7 +137,7 @@ export default async function CafePage({ params }: CafePageProps) {
                 websiteUrl: cafe.websiteUrl,
                 tasterAvg: scores.tasterAvg,
                 tasterCount: scores.tasterCount,
-                photoUrl: drinks.find((d) => d.photoUrl)?.photoUrl ?? null,
+                photoUrl: photo?.url ?? drinks.find((d) => d.photoUrl)?.photoUrl ?? null,
                 menu: drinks.map((d) => ({
                   name: d.name,
                   slug: d.slug,
@@ -102,51 +150,14 @@ export default async function CafePage({ params }: CafePageProps) {
         />
       )}
       <div className="max-w-site mx-auto w-full px-6 py-10 sm:py-14">
-        <p className="text-muted-foreground text-sm font-medium">
-          <Link
-            href={`/cafes?city=${cafe.citySlug}`}
-            className="underline-offset-4 hover:underline"
-          >
-            Cafés
-          </Link>
-          {cityName && ` · ${cityName}`}
-        </p>
-        <h1 className="mt-1 text-4xl font-bold tracking-tight text-balance wrap-anywhere sm:text-5xl">
-          {cafe.name}
-        </h1>
-        <p className="text-muted-foreground mt-2">
-          {[cafe.area, cafe.address].filter(Boolean).join(' · ')}
-        </p>
-        <p className="mt-1 flex flex-wrap gap-x-5 text-sm font-medium">
-          <a
-            href={directions}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center underline underline-offset-4"
-          >
-            Directions
-          </a>
-          {cafe.instagramHandle && (
-            <a
-              href={`https://www.instagram.com/${cafe.instagramHandle}/`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center underline underline-offset-4"
-            >
-              @{cafe.instagramHandle}
-            </a>
-          )}
-          {cafe.websiteUrl && (
-            <a
-              href={cafe.websiteUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center underline underline-offset-4"
-            >
-              Website
-            </a>
-          )}
-        </p>
+        {photo ? (
+          <div className="md:flex md:items-start md:justify-between md:gap-8">
+            <div className="min-w-0">{heading}</div>
+            <CafePhotoFigure photo={photo} name={cafe.name} />
+          </div>
+        ) : (
+          heading
+        )}
         {!listed && (
           <div className="mt-6">
             <PendingNotice kind="café" mine={mine} />

@@ -53,12 +53,15 @@ category are priced), pending teas left out of the comparison, and that price ch
 
 `postgres-version.test.ts` checks the PGlite engine's Postgres major matches `major_version` in `supabase/config.toml` (17); `@electric-sql/pglite` is pinned to 0.4.6, the last release on 17.
 
+`cafe-photos.test.ts` covers `20270101000000_cafe_photos.sql`: a photo visible only where its café is, admin-only writes, the path and credit checks, the audit log, removal with the café, and a safe rerun.
+
 ## Contents
 
 - `account-and-review-edits.test.ts`
 - `admin-review.test.ts`
 - `admin-seeding.test.ts`
 - `audit-log.test.ts`
+- `cafe-photos.test.ts`
 - `catalogue-expansion.test.ts`
 - `catalogue-discovery.test.ts`
 - `drink-wishlist.test.ts`

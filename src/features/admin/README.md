@@ -24,6 +24,8 @@ function; `schemas.ts` Zod-checks the ids, notes and edit fields before they are
 missing café table makes the lists empty rather than an error. The reports queue also names the
 café and drink of a reported drink review.
 
+Admins give a café or drink its one photo from the edit forms; café photos need migration `20270101000000_cafe_photos.sql`.
+
 ## Contents
 
 - `api/`

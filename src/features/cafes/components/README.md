@@ -12,6 +12,8 @@ The rating UI. `DrinkLogFlow` (default export, loaded through `LazyDrinkLogFlow`
 
 `RateThisDrink` sets its own pill shape, because `DialogTrigger` replaces the button's `data-slot`, which the global pill rule selects on.
 
+`CafePhotoFigure` (café page, photo and credit) and `CafeThumbnail` (the square on `CafeCard`, decorative and lazy) drop a photo that fails to load, including one that failed before hydration. Neither shows a placeholder.
+
 ## Contents
 
 - `add-cafe-form.tsx`
@@ -20,6 +22,8 @@ The rating UI. `DrinkLogFlow` (default export, loaded through `LazyDrinkLogFlow`
 - `cafe-card.tsx`
 - `cafe-filters.test.tsx`
 - `cafe-filters.tsx`
+- `cafe-photo.test.tsx`
+- `cafe-photo.tsx`
 - `city-switch.test.tsx`
 - `city-switch.tsx`
 - `disclosure-radios.tsx`

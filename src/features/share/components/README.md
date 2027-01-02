@@ -12,6 +12,8 @@ The share-image layouts, drawn with inline styles and SVG because `next/og` rend
 
 `SiteCard` prints `SITE_TAGLINE` from `lib/constants/site.ts`.
 
+`CafeCard` puts the café's photo in a left panel when there is one, with a smaller name that is cut short when very long, and is otherwise unchanged.
+
 ## Contents
 
 - `logo-mark.tsx`

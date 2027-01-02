@@ -42,7 +42,14 @@ export interface Cafe {
   status: CafeStatus;
 }
 
+export interface CafePhoto {
+  url: string;
+  credit: string;
+}
+
 export interface CafeListing extends Cafe {
+  // Absent or null when the café has no photo.
+  photo?: CafePhoto | null;
   drinkCount: number;
   scores: ScorePair;
 }
@@ -91,7 +98,13 @@ export interface PageMissing {
 }
 
 export type CafePageResult =
-  | { kind: 'found'; cafe: Cafe; scores: ScorePair; drinks: DrinkListing[] }
+  | {
+      kind: 'found';
+      cafe: Cafe;
+      photo: CafePhoto | null;
+      scores: ScorePair;
+      drinks: DrinkListing[];
+    }
   | PageRedirect
   | PageMissing;
 

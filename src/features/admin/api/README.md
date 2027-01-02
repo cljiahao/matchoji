@@ -26,6 +26,8 @@ ever deleted.
 
 The café and drink lists take `{ search, limit }` (name search; default limit 200) so the pickers are not unbounded, and a failing café lookup for a drink list is thrown instead of returning an empty list; only a genuinely missing table or view is treated as empty. `searchProfiles` matches display name or Instagram handle (a leading @ is ignored).
 
+`saveCafePhoto` records what the photo control did to `cafe_photos` (upsert, credit only, or delete). A missing table becomes "Café photos need the database update first.", and a write that changes no row fails. The café lists carry each café's photo.
+
 ## Contents
 
 - `admin-service.test.ts`

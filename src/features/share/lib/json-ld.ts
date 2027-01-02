@@ -67,13 +67,13 @@ interface LdCafe {
   // Reviews, the unit tasterAvg is averaged over (not people).
   tasterCount: number;
   menu: LdMenuItem[];
-  // A photo of one of its drinks; there is no café photo, so none is claimed when no drink has one.
+  // The café's photo, else one of its drinks'; none is claimed when neither exists.
   photoUrl: string | null;
 }
 
 // schema.org CafeOrCoffeeShop. aggregateRating needs at least one taster review behind it, for
 // the same reason teaJsonLd leaves it out of an unrated tea. hasMenu lists the approved drinks and
-// is left out for a café with none. The image is a drink photo, left out when there is none: the
+// is left out for a café with none. The image is left out when there is no photo: the
 // share-card route's path carries a build hash, so a guessed URL would 404.
 export function cafeJsonLd(cafe: LdCafe): Record<string, unknown> {
   const rated = cafe.tasterAvg !== null && cafe.tasterCount > 0;

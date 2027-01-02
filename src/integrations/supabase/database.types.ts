@@ -681,6 +681,27 @@ export interface Database {
         };
         Relationships: [];
       };
+      cafe_photos: {
+        Row: {
+          cafe_id: string;
+          path: string;
+          credit: string;
+          updated_at: string;
+        };
+        Insert: {
+          cafe_id: string;
+          path: string;
+          credit: string;
+          updated_at?: string;
+        };
+        Update: {
+          cafe_id?: string;
+          path?: string;
+          credit?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       drink_wishlist: {
         Row: {
           user_id: string;

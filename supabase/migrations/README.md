@@ -88,6 +88,8 @@ the learner, audited, 200 a day at most, and gone with the account.
 
 `20261230000000_drink_wishlist.sql` adds `drink_wishlist` (saved café drinks, own rows only, listed drinks only), removes a saved row when its drink is rated without ever failing the rating, carries saved rows through a drink merge, and appends `area` and the drink-list order columns to `drink_ranks`. Safe to rerun; apply it before merging code that reads the new table or columns. Once applied, `20261112000000` can no longer be rerun.
 
+`20270101000000_cafe_photos.sql` adds `cafe_photos`, one main photo and credit per café (readable wherever the café is, admin-only writes, audited). The file sits in `product-images` under `cafes/<id>/`. Safe to rerun; until it is applied the site shows no café photos.
+
 ## Contents
 
 - `20260914071129_phase1_schema.sql`
@@ -122,6 +124,7 @@ the learner, audited, 200 a day at most, and gone with the account.
 - `20261111000000_sweep_hardening.sql`
 - `20261112000000_cafe_read_perf.sql`
 - `20261230000000_drink_wishlist.sql`
+- `20270101000000_cafe_photos.sql`
 
 ## Parent
 

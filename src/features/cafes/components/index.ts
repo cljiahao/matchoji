@@ -1,5 +1,6 @@
 export { CafeCard } from './cafe-card';
 export { CafeFilters } from './cafe-filters';
+export { CafePhotoFigure } from './cafe-photo';
 export { CitySwitch } from './city-switch';
 export { DrinkFilters } from './drink-filters';
 export { DrinkReviewForm } from './drink-review-form';

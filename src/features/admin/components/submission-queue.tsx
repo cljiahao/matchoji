@@ -356,7 +356,7 @@ function CafeGroup({
       {cafe && (
         <div>
           {editing ? (
-            <CafeEditor cafe={cafe} onSaved={() => setEditing(false)} />
+            <CafeEditor cafe={cafe} onSaved={() => setEditing(false)} photoHeading="h5" />
           ) : (
             <div className="space-y-3">
               <Fields

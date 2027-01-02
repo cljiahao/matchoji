@@ -1,11 +1,13 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+import { listCafePhotos } from '@/features/cafes';
 import type { Database } from '@/integrations/supabase/database.types';
 import { selectIn } from '@/integrations/supabase/select-in';
 
 import { cafePage, drinkPage } from '../lib/pages';
 import {
   cafeFieldsSchema,
+  cafePhotoCreditSchema,
   decisionSchema,
   drinkFieldsSchema,
   idSchema,
@@ -360,7 +362,11 @@ async function listCafes(
     if (isMissing(error)) return [];
     throw error;
   }
-  return data.map(toCafe);
+  const photos = await listCafePhotos(
+    supabase,
+    data.map((c) => c.id)
+  );
+  return data.map((row) => ({ ...toCafe(row), photo: photos.get(row.id) ?? null }));
 }
 
 async function listDrinks(
@@ -405,6 +411,29 @@ async function listDrinks(
     createdAt: r.created_at,
     addedByName: r.adder_name,
   }));
+}
+
+export const CAFE_PHOTOS_NOT_READY = 'Café photos need the database update first.';
+
+// Records what the upload control did: a new file, a new credit alone, or (photo null) removal.
+export async function saveCafePhoto(
+  supabase: Client,
+  cafeId: string,
+  { photo, credit }: { photo?: { path: string } | null; credit: string }
+): Promise<void> {
+  const cafe_id = idSchema.parse(cafeId);
+  const table = supabase.from('cafe_photos');
+  const write = () => {
+    if (photo === null) return table.delete().eq('cafe_id', cafe_id);
+    const text = cafePhotoCreditSchema.parse(credit);
+    return photo
+      ? table.upsert({ cafe_id, path: photo.path, credit: text })
+      : table.update({ credit: text }).eq('cafe_id', cafe_id);
+  };
+  // A write that row-level security refuses can report no error, only that no row came back.
+  const { data, error } = await write().select('cafe_id');
+  if (error) throw isMissing(error) ? new Error(CAFE_PHOTOS_NOT_READY) : error;
+  if (data.length === 0) throw new Error('The photo was not saved.');
 }
 
 export const listCafeQueue = (supabase: Client, options?: ListOptions) =>

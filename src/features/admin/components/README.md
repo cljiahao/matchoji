@@ -31,11 +31,14 @@ Every admin control (tabs, selects, inputs, buttons, and the whole "Remove photo
 
 `TastersForm` searches by display name or Instagram handle and asks for confirmation (an alert dialog) before granting or revoking the trusted-taster badge.
 
+The café editor has the same photo control under its form, in both places it appears, and holds "Save café" back while a photo is unsaved.
+
 ## Contents
 
 - `admin-tabs.test.tsx`
 - `admin-tabs.tsx`
 - `cafe-edit-form.tsx`
+- `cafe-photo.test.tsx`
 - `drink-edit-form.tsx`
 - `drink-photo.test.tsx`
 - `edit-forms.test.tsx`

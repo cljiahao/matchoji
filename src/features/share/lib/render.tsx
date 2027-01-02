@@ -74,6 +74,7 @@ export async function renderCafeImage(slug: string) {
   const page = await getCafePage(await createClient(), slug);
   if (page.kind !== 'found' || page.cafe.status !== 'approved') return renderSiteImage();
   const { cafe, scores, drinks } = page;
+  const photo = await fetchPhoto(page.photo?.url ?? null);
   return respond(
     <CafeCard
       cafe={{
@@ -83,6 +84,7 @@ export async function renderCafeImage(slug: string) {
         drinkCount: drinks.length,
         tasterAvg: scores.tasterAvg,
         tasterCount: scores.tasterCount,
+        photo,
       }}
     />
   );

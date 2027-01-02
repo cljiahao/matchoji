@@ -171,6 +171,30 @@ describe('renderCafeImage', () => {
     expect(await isPng(await renderCafeImage('kurasu-bugis'))).toBeGreaterThan(1000);
   });
 
+  const PNG =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+
+  it('draws the café photo beside the details', async () => {
+    const url = 'https://x.test/c.jpg';
+    getCafePage.mockResolvedValue({
+      kind: 'found',
+      cafe,
+      photo: { url, credit: 'foodcnl' },
+      scores,
+      drinks: [drink],
+    });
+    fetchPhoto.mockResolvedValue(PNG);
+    expect(await isPng(await renderCafeImage('kurasu-bugis'))).toBeGreaterThan(1000);
+    expect(fetchPhoto).toHaveBeenCalledWith(url);
+  });
+
+  it('draws the plain card, never a drink photo, without a café photo', async () => {
+    getCafePage.mockResolvedValue({ kind: 'found', cafe, photo: null, scores, drinks: [drink] });
+    fetchPhoto.mockResolvedValue(null);
+    expect(await isPng(await renderCafeImage('kurasu-bugis'))).toBeGreaterThan(1000);
+    expect(fetchPhoto).toHaveBeenCalledWith(null);
+  });
+
   it('shares the site card for a missing, redirected or unapproved café', async () => {
     const site = await isPng(await renderSiteImage());
     getCafePage.mockResolvedValue({ kind: 'missing' });
