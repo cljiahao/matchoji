@@ -180,7 +180,7 @@ describe('CafeEditForm', () => {
 });
 
 describe('DrinkEditForm', () => {
-  it('sends the photo, credit and tea link', async () => {
+  it('sends the tea link', async () => {
     const fake = createFakeSupabase({ 'rpc:update_drink': { data: null, error: null } });
     supabase.current = fake.client;
     renderWithQuery(
@@ -202,8 +202,6 @@ describe('DrinkEditForm', () => {
     );
 
     await userEvent.selectOptions(screen.getByLabelText('Drink'), ID);
-    await userEvent.type(screen.getByLabelText('Photo link (https)'), 'https://cdn.test/p.webp');
-    await userEvent.type(screen.getByLabelText('Photo credit'), 'Kopi Hou');
     await userEvent.selectOptions(screen.getByLabelText('Tea it is made with'), TEA);
     await userEvent.click(screen.getByRole('button', { name: 'Save drink' }));
 
@@ -211,11 +209,7 @@ describe('DrinkEditForm', () => {
     expect(fake.calls[0].args).toEqual([
       {
         drink: ID,
-        fields: {
-          photo_url: 'https://cdn.test/p.webp',
-          photo_credit: 'Kopi Hou',
-          tea_product_id: TEA,
-        },
+        fields: { tea_product_id: TEA },
       },
     ]);
   });
@@ -267,8 +261,6 @@ describe('DrinkEditForm', () => {
       style: 'latte' as const,
       serving: 'hot' as const,
       price: '5',
-      photo_url: '',
-      photo_credit: '',
       tea_product_id: '',
     };
     expect(changedDrinkFields(before, { ...before, price: '' })).toEqual({ price: '' });

@@ -17,6 +17,11 @@ missing table (`42P01`, `PGRST205`); the actions throw the database's error unch
 `drinks`: the base tables deny the adder and review note to clients.
 Tested against the recording fake client, whose `rpc` calls are queued as `rpc:<name>`.
 
+`photo-storage.ts` holds the café and drink photo files in `product-images`: `uploadPhoto` writes
+`<drinks|cafes>/<id>/<uuid>.jpg`, `ownPhotoPath` turns a saved link into a path only when it is a
+file in that entity's own folder, and `deletePhoto` throws when nothing was removed. Nothing else is
+ever deleted.
+
 `listApprovedTeas` also returns each tea's `imageUrl`, `imageCredit` and `shopUrl`; the links form prefills the last two and shows the photo. `setTeaLinks` takes `image` (null keeps the current photo, `''` removes it and its credit), `shop` and `credit`.
 
 The café and drink lists take `{ search, limit }` (name search; default limit 200) so the pickers are not unbounded, and a failing café lookup for a drink list is thrown instead of returning an empty list; only a genuinely missing table or view is treated as empty. `searchProfiles` matches display name or Instagram handle (a leading @ is ignored).
@@ -26,6 +31,7 @@ The café and drink lists take `{ search, limit }` (name search; default limit 2
 - `admin-service.test.ts`
 - `admin-service.ts`
 - `index.ts`
+- `photo-storage.ts`
 
 ## Parent
 
