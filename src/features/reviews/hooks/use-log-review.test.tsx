@@ -4,6 +4,7 @@ import { renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { stubCanvas } from '../../../../test/support/canvas';
 import { createFakeBrowserClient } from '../../../../test/support/fake-browser-client';
 
 const supabase = vi.hoisted(() => ({ current: null as unknown }));
@@ -16,7 +17,28 @@ function wrapper({ children }: { children: ReactNode }) {
 }
 
 describe('useLogReview', () => {
+  it('uploads the redrawn JPEG for a new tea rating, not the original', async () => {
+    stubCanvas();
+    const fake = createFakeBrowserClient({ results: { reviews: { data: null, error: null } } });
+    supabase.current = fake.client;
+    const { result } = renderHook(() => useLogReview(), { wrapper });
+    const original = new File(['x'], 'cup.png', { type: 'image/png' });
+
+    await result.current.mutateAsync({
+      productId: 'p1',
+      userId: 'user-1',
+      stars: 4,
+      photo: original,
+    });
+
+    const [path, sent] = fake.upload.mock.calls[0] as [string, File];
+    expect(path).toMatch(/^user-1\/.+\.jpg$/);
+    expect(sent).not.toBe(original);
+    expect(sent.type).toBe('image/jpeg');
+  });
+
   it('removes the uploaded photo when the review cannot be saved', async () => {
+    stubCanvas();
     const error = new Error('rls');
     const fake = createFakeBrowserClient({ results: { reviews: { data: null, error } } });
     supabase.current = fake.client;

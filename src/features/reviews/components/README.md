@@ -47,6 +47,9 @@ The default `LogTastingDialog` trigger button keeps a 44px minimum height.
 
 `lazy-log-tasting-flow.tsx` holds the `next/dynamic` wrapper for `LogTastingFlow` (exported through `index.ts` with `FlavorNotePicker`), so the app-wide `LogDialog` widget can load the tea flow without importing the form eagerly; `LogTastingDialog` imports it from there.
 
+A photo that cannot be read or is over 20 MB shows `PhotoError`'s own message and keeps the
+form as typed.
+
 `RateProductForm` tells the person when an edit changed no row (the rating may have been removed).
 
 "Show more reviews", the tea form and rating-flow buttons and "Add as new product" are at least 44px tall.

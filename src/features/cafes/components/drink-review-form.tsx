@@ -17,6 +17,7 @@ import { CustomFormField } from '@/components/widgets';
 import { useSession, useSignInPrompt } from '@/features/auth';
 import { FlavorNotePicker, StarRatingInput, localToday, type Review } from '@/features/reviews';
 import type { DrinkBase } from '@/integrations/supabase/database.types';
+import { PhotoError } from '@/lib/images';
 
 import { drinkReviewErrorMessage } from '../api/cafes-mutations';
 import { useLogDrinkReview } from '../hooks/use-log-drink-review.mutation';
@@ -150,7 +151,7 @@ export function DrinkReviewForm(props: DrinkReviewFormProps) {
       onLogged?.();
       router.refresh();
     } catch (error) {
-      toast.error(drinkReviewErrorMessage(error));
+      toast.error(error instanceof PhotoError ? error.message : drinkReviewErrorMessage(error));
     } finally {
       onSavingChange?.(false);
     }

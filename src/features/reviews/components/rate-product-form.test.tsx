@@ -3,6 +3,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { stubCanvas } from '../../../../test/support/canvas';
 import { createFakeBrowserClient, makeSession } from '../../../../test/support/fake-browser-client';
 import { renderWithQuery } from '../../../../test/support/render';
 
@@ -16,6 +17,7 @@ const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), info: vi.fn(
 vi.mock('sonner', () => ({ toast }));
 
 import { SignInPromptProvider } from '@/features/auth';
+import { PHOTO_MAX_BYTES, PHOTO_TOO_LARGE, PHOTO_UNREADABLE } from '@/lib/images';
 
 import type { PrepPreset } from '../types';
 import { RateProductForm } from './rate-product-form';
@@ -75,7 +77,28 @@ describe('RateProductForm, signed in', () => {
     expect(calls.some((c) => c.method === 'insert')).toBe(false);
   });
 
+  it.each([
+    ['cannot be read', { decodeFails: true }, 1, PHOTO_UNREADABLE],
+    ['is too large', {}, PHOTO_MAX_BYTES + 1, PHOTO_TOO_LARGE],
+  ])('saves nothing and keeps the form when the photo %s', async (_, canvas, size, message) => {
+    stubCanvas(canvas);
+    const { calls, upload } = setup({ session: makeSession() });
+    const file = new File(['x'], 'cup.jpg', { type: 'image/jpeg' });
+    Object.defineProperty(file, 'size', { value: size });
+    await userEvent.click(screen.getByRole('radio', { name: '4 stars' }));
+    await userEvent.type(screen.getByLabelText('Tasting notes (optional)'), 'Nutty');
+    await userEvent.upload(screen.getByLabelText('Photo (optional)'), file);
+    await userEvent.click(screen.getByRole('button', { name: 'Save rating' }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(message));
+    expect(upload).not.toHaveBeenCalled();
+    expect(calls.some((c) => c.method === 'insert')).toBe(false);
+    expect(screen.getByLabelText('Tasting notes (optional)')).toHaveValue('Nutty');
+    expect(screen.getByText('cup.jpg')).toBeInTheDocument();
+  });
+
   it('logs the review with photo, then resets and refreshes', async () => {
+    stubCanvas();
     const { calls, upload, onLogged } = setup({
       session: makeSession(),
       results: { reviews: { data: null, error: null } },
