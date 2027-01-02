@@ -5,7 +5,14 @@ import { describe, expect, it } from 'vitest';
 import { loadFonts } from '../lib/fonts';
 import { OG_SIZE } from '../lib/palette';
 import { LogoMark } from './logo-mark';
-import { ProfileCard, SiteCard, TeaCard, YearCard, type TeaCardData } from './share-cards';
+import {
+  CafeCard,
+  ProfileCard,
+  SiteCard,
+  TeaCard,
+  YearCard,
+  type TeaCardData,
+} from './share-cards';
 
 // 1×1 transparent PNG, standing in for a fetched tea photo.
 const PHOTO =
@@ -106,5 +113,36 @@ describe('YearCard', () => {
     expect(html).toContain('Samidori');
     expect(html).toContain('12 ratings');
     expect(html).not.toContain('private thought');
+  });
+});
+
+describe('CafeCard', () => {
+  const cafe = {
+    name: 'Kurasu',
+    area: 'Bugis',
+    cityName: 'Singapore',
+    drinkCount: 2,
+    tasterAvg: 4.5,
+    tasterCount: 2,
+    photo: null,
+  };
+
+  it('has no picture without a photo', async () => {
+    expect(renderToStaticMarkup(<CafeCard cafe={cafe} />)).not.toContain('<img');
+    await png(<CafeCard cafe={cafe} />);
+  });
+
+  it('cuts a very long name short only beside a photo', () => {
+    const name = 'Hojicha '.repeat(12).trim();
+    expect(renderToStaticMarkup(<CafeCard cafe={{ ...cafe, name, photo: PHOTO }} />)).toContain(
+      '…'
+    );
+    expect(renderToStaticMarkup(<CafeCard cafe={{ ...cafe, name }} />)).toContain(name);
+  });
+
+  it('draws the photo as a left panel', async () => {
+    const card = <CafeCard cafe={{ ...cafe, photo: PHOTO }} />;
+    expect(renderToStaticMarkup(card)).toContain('width="480"');
+    await png(card);
   });
 });

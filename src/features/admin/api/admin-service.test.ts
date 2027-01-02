@@ -22,6 +22,7 @@ import {
   reviewDrink,
   reviewShop,
   reviewTea,
+  saveCafePhoto,
   searchProfiles,
   setTeaLinks,
   setTeaPrice,
@@ -356,6 +357,7 @@ describe('café and drink moderation', () => {
 describe('listCafeQueue and listDrinkQueue', () => {
   it('maps pending cafés with the adder from admin_cafes', async () => {
     const { client, calls } = createFakeSupabase({
+      cafe_photos: { data: [], error: null },
       admin_cafes: {
         data: [
           {
@@ -630,5 +632,66 @@ describe('listPublishedPages', () => {
     const error = { message: 'down' };
     const { client } = createFakeSupabase({ admin_cafes: { data: null, error } });
     await expect(listPublishedPages(client, { cafeId: ID })).rejects.toBe(error);
+  });
+});
+
+describe('saveCafePhoto', () => {
+  const ID = '11111111-1111-4111-8111-111111111111';
+  const path = `cafes/${ID}/a.jpg`;
+  const done = { cafe_photos: { data: [{ cafe_id: ID }], error: null } };
+
+  it('upserts a new photo with its trimmed credit', async () => {
+    const { client, calls } = createFakeSupabase(done);
+    await saveCafePhoto(client, ID, { photo: { path }, credit: ' foodcnl ' });
+    expect(calls).toContainEqual(
+      expect.objectContaining({
+        method: 'upsert',
+        args: [{ cafe_id: ID, path, credit: 'foodcnl' }],
+      })
+    );
+  });
+
+  it('updates the credit alone', async () => {
+    const { client, calls } = createFakeSupabase(done);
+    await saveCafePhoto(client, ID, { credit: 'New' });
+    expect(calls).toContainEqual(
+      expect.objectContaining({ method: 'update', args: [{ credit: 'New' }] })
+    );
+    expect(calls).toContainEqual(expect.objectContaining({ method: 'eq', args: ['cafe_id', ID] }));
+  });
+
+  it('deletes the row on removal', async () => {
+    const { client, calls } = createFakeSupabase(done);
+    await saveCafePhoto(client, ID, { photo: null, credit: '' });
+    expect(calls.map((c) => c.method)).toContain('delete');
+  });
+
+  it.each(['42P01', 'PGRST205'])('asks for the database update on %s', async (code) => {
+    const { client } = createFakeSupabase({
+      cafe_photos: { data: null, error: { code, message: 'no table' } },
+    });
+    await expect(saveCafePhoto(client, ID, { photo: { path }, credit: 'x' })).rejects.toThrow(
+      'Café photos need the database update first.'
+    );
+  });
+
+  it('fails when no row was written, and on other errors', async () => {
+    const empty = createFakeSupabase({ cafe_photos: { data: [], error: null } });
+    await expect(saveCafePhoto(empty.client, ID, { credit: 'x' })).rejects.toThrow(
+      'The photo was not saved.'
+    );
+    const refused = createFakeSupabase({
+      cafe_photos: { data: null, error: { code: '42501', message: 'denied' } },
+    });
+    await expect(saveCafePhoto(refused.client, ID, { credit: 'x' })).rejects.toMatchObject({
+      code: '42501',
+    });
+  });
+
+  it('refuses a blank credit or a bad id before writing', async () => {
+    const { client, calls } = createFakeSupabase(done);
+    await expect(saveCafePhoto(client, ID, { credit: '  ' })).rejects.toThrow();
+    await expect(saveCafePhoto(client, 'nope', { credit: 'x' })).rejects.toThrow();
+    expect(calls.filter((c) => c.method !== 'from')).toHaveLength(0);
   });
 });

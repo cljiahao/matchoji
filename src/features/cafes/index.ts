@@ -5,6 +5,7 @@ export type {
   Cafe,
   CafeListing,
   CafePageResult,
+  CafePhoto,
   CafeSitemapEntry,
   City,
   CitySlug,

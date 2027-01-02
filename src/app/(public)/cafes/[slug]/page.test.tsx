@@ -8,6 +8,7 @@ const state = vi.hoisted(() => ({
   page: { kind: 'missing' } as unknown,
   mine: false,
   reviews: [] as unknown[],
+  jsonLd: vi.fn(() => ({})),
 }));
 
 vi.mock('next/navigation', () => ({
@@ -21,7 +22,7 @@ vi.mock('next/navigation', () => ({
 vi.mock('@/integrations/supabase/server', () => ({ createClient: async () => ({}) }));
 vi.mock('@/components/widgets/tea-map', () => ({ TeaMap: () => <div>map</div> }));
 vi.mock('@/features/share', () => ({
-  cafeJsonLd: () => ({}),
+  cafeJsonLd: state.jsonLd,
   cafeMetadata: () => ({ title: 'Kurasu' }),
   serializeJsonLd: () => '{}',
 }));
@@ -64,6 +65,7 @@ beforeEach(() => {
   state.page = { kind: 'missing' };
   state.mine = false;
   state.reviews = [];
+  state.jsonLd.mockClear();
 });
 
 describe('café page', () => {
@@ -88,6 +90,26 @@ describe('café page', () => {
       'https://www.instagram.com/kurasu/'
     );
     expect(screen.getByText(/No drinks listed/)).toBeTruthy();
+  });
+
+  const photo = { url: 'https://x.test/c.jpg', credit: 'foodcnl' };
+
+  it('shows the café photo with its credit and claims it in the structured data', async () => {
+    state.page = { kind: 'found', cafe, photo, scores, drinks: [] };
+    render(await CafePage(params('kurasu-bugis')));
+    expect(screen.getByRole('img', { name: 'Photo of Kurasu' }).getAttribute('src')).toBe(
+      photo.url
+    );
+    expect(screen.getByText('Photo: foodcnl')).toBeTruthy();
+    expect(state.jsonLd).toHaveBeenCalledWith(expect.objectContaining({ photoUrl: photo.url }));
+  });
+
+  it('has no photo, credit or placeholder without one', async () => {
+    state.page = { kind: 'found', cafe, photo: null, scores, drinks: [] };
+    render(await CafePage(params('kurasu-bugis')));
+    expect(screen.queryByRole('img', { name: /Photo of/ })).toBeNull();
+    expect(screen.queryByText(/^Photo:/)).toBeNull();
+    expect(state.jsonLd).toHaveBeenCalledWith(expect.objectContaining({ photoUrl: null }));
   });
 
   it('lists drinks with a link to each drink page', async () => {

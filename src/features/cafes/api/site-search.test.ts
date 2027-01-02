@@ -44,6 +44,7 @@ describe('searchSite', () => {
       cafes: [ok([cafeRow('c1')]), ok([cafeRow('c1')])],
       drink_ranks: ok([{ drink_id: 'd1', cafe_id: 'c1' }]),
       drinks: ok([drinkRow('d1', 'c1')]),
+      cafe_photos: ok([]),
       cafe_ratings: ok([]),
       drink_ratings: ok([]),
     });
@@ -86,6 +87,7 @@ describe('searchSite', () => {
     const { client, calls } = createFakeSupabase({
       cafes: ok([]),
       drink_ranks: ok([{ drink_id: 'd1', cafe_id: 'gone' }]),
+      cafe_photos: ok([]),
       cafe_ratings: ok([]),
     });
 

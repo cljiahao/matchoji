@@ -14,8 +14,12 @@ Supabase reads and writes, server-safe, tested against the recording fake client
 
 `updateDrinkReview` throws `RowNotChangedError` (from the reviews feature) when no row changed, since row-level security hides a row it refuses rather than raising. `drinkReviewErrorMessage` turns a failed rating save into words for the person: Postgres 42501 (denied) and 23514 (a check refused a value) and a vanished row each get a friendly line, a `FriendlyError` passes through, and anything else is generic.
 
+`listCafePhotos` (`cafe-photos.ts`) reads the photo link and credit for many cafés at once from `cafe_photos`, building each link from the stored path. `listCafes`, search and `getCafePage` carry the result; while the table is missing (migration `20270101000000_cafe_photos.sql`) they carry none. The photo is not part of `CAFE_COLUMNS`, so the café reads never depend on that table.
+
 ## Contents
 
+- `cafe-photos.test.ts`
+- `cafe-photos.ts`
 - `cafes-mutations.test.ts`
 - `cafes-mutations.ts`
 - `cafes-search-spelling.test.ts`

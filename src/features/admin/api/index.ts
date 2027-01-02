@@ -1,4 +1,5 @@
 export {
+  CAFE_PHOTOS_NOT_READY,
   approveCafeWithDrinks,
   isAdmin,
   listApprovedCafes,
@@ -18,6 +19,7 @@ export {
   reviewDrink,
   reviewShop,
   reviewTea,
+  saveCafePhoto,
   searchProfiles,
   setTeaLinks,
   setTeaPrice,

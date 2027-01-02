@@ -35,6 +35,7 @@ export const drinkFieldsSchema = z
 export type DrinkFields = z.infer<typeof drinkFieldsSchema>;
 
 export const idSchema = z.uuid();
+export const cafePhotoCreditSchema = z.string().trim().min(1).max(200);
 export const noteSchema = z.string().trim().max(500).optional();
 export const decisionSchema = z.enum(['approved', 'rejected']);
 export const searchTermSchema = z.string().trim().max(80);

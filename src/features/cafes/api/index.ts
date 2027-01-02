@@ -1,3 +1,4 @@
+export { listCafePhotos } from './cafe-photos';
 export {
   FriendlyError,
   PENDING_CAFES_MESSAGE,

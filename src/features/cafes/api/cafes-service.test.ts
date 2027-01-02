@@ -134,6 +134,7 @@ describe('listCafes', () => {
   it('filters by city and area', async () => {
     const { client, calls } = createFakeSupabase({
       cafes: ok([cafeRow()]),
+      cafe_photos: ok([]),
       cafe_ratings: ok([cafeRating('c1', { taster_count: 1, taster_avg: '4.50' })]),
     });
     const cafes = await listCafes(client, { city: 'singapore', area: 'Bugis' });
@@ -152,6 +153,7 @@ describe('listCafes', () => {
   it('keeps only cafés with a taster review when asked', async () => {
     const { client } = createFakeSupabase({
       cafes: ok([cafeRow(), cafeRow({ id: 'c2', slug: 'other' })]),
+      cafe_photos: ok([]),
       cafe_ratings: ok([cafeRating('c1', { taster_count: 1, taster_avg: 4 }), cafeRating('c2')]),
     });
     const cafes = await listCafes(client, { city: 'singapore', tasterOnly: true });
@@ -241,6 +243,7 @@ describe('getCafePage', () => {
       cafes: ok(cafeRow()),
       drinks: ok([drinkRow()]),
       drink_ratings: ok([ratingRow('d1', { taster_count: 2, taster_avg: '4.00' })]),
+      cafe_photos: ok([]),
       cafe_ratings: ok(cafeRating('c1', { taster_count: 2, taster_avg: '4.20' })),
     });
     const page = await getCafePage(client, 'kurasu-bugis');
@@ -258,6 +261,7 @@ describe('getCafePage', () => {
       drink_ratings: ok([
         ratingRow('d1', { taster_count: 3, taster_avg: 4, taster_disclosed_count: 2 }),
       ]),
+      cafe_photos: ok([]),
       cafe_ratings: ok(
         cafeRating('c1', { taster_count: 3, taster_avg: '4.00', taster_disclosed_count: 2 })
       ),
@@ -272,6 +276,7 @@ describe('getCafePage', () => {
     const { client, calls } = createFakeSupabase({
       cafes: ok(cafeRow()),
       drinks: ok([]),
+      cafe_photos: ok([]),
       cafe_ratings: ok(null),
     });
     const page = await getCafePage(client, 'kurasu-bugis');

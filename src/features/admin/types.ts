@@ -1,3 +1,4 @@
+import type { CafePhoto } from '@/features/cafes';
 import type { ProductCategory } from '@/features/products';
 import type { DrinkCurrency, DrinkStyle } from '@/integrations/supabase/database.types';
 
@@ -53,6 +54,7 @@ export interface AdminCafe {
   status: 'pending' | 'approved' | 'rejected';
   createdAt: string;
   addedByName: string | null;
+  photo?: CafePhoto | null;
 }
 
 export interface AdminDrink {

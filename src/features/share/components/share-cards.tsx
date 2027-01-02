@@ -425,18 +425,33 @@ export interface CafeCardData {
   drinkCount: number;
   tasterAvg: number | null;
   tasterCount: number;
+  photo: string | null;
+}
+
+// Beside a photo the column is narrow and satori cannot shrink text to fit, so past three lines
+// the name would run over the heading above it.
+const PHOTO_NAME_LIMIT = 56;
+
+function photoName(name: string) {
+  const text =
+    name.length > PHOTO_NAME_LIMIT ? `${name.slice(0, PHOTO_NAME_LIMIT - 1).trimEnd()}…` : name;
+  if (name.length <= 18) return { text, size: 72 };
+  return { text, size: name.length <= 32 ? 56 : 44 };
 }
 
 export function CafeCard({ cafe }: { cafe: CafeCardData }) {
-  return (
+  const name = cafe.photo
+    ? photoName(cafe.name)
+    : { text: cafe.name, size: nameSize(cafe.name) + 24 };
+  const body = (
     <div
       style={{
-        ...OG_SIZE,
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        padding: '64px 96px',
-        background: OG.shelfTile,
+        ...(cafe.photo
+          ? { flex: 1, padding: '64px 72px' }
+          : { ...OG_SIZE, padding: '64px 96px', background: OG.shelfTile }),
         fontFamily: 'Figtree',
         color: OG.ink,
       }}
@@ -448,13 +463,14 @@ export function CafeCard({ cafe }: { cafe: CafeCardData }) {
         <div
           style={{
             display: 'flex',
-            fontSize: nameSize(cafe.name) + 24,
+            fontSize: name.size,
             fontWeight: 800,
             letterSpacing: '-0.025em',
             lineHeight: 1.05,
+            ...(cafe.photo && { wordBreak: 'break-word' }),
           }}
         >
-          {cafe.name}
+          {name.text}
         </div>
         <div style={{ display: 'flex', marginTop: 16, fontSize: 40, color: OG.mutedInk }}>
           {cafe.area ? `${cafe.area}, ${cafe.cityName}` : cafe.cityName} · {cafe.drinkCount}{' '}
@@ -475,6 +491,20 @@ export function CafeCard({ cafe }: { cafe: CafeCardData }) {
         </div>
         <Wordmark />
       </div>
+    </div>
+  );
+  if (!cafe.photo) return body;
+  return (
+    <div style={{ ...OG_SIZE, display: 'flex', background: OG.shelfTile }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={cafe.photo}
+        alt=""
+        width={480}
+        height={OG_SIZE.height}
+        style={{ objectFit: 'cover' }}
+      />
+      {body}
     </div>
   );
 }

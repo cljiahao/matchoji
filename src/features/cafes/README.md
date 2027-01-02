@@ -8,6 +8,8 @@ Café drinks: Singapore and Johor Bahru cafés, the hojicha and matcha drinks on
 
 The write side: a signed-in person logs a café drink by finding or adding the café, finding or adding the drink, then rating it (`DrinkLogFlow`, opened from the app-wide `LogDialog` widget, a café page's `LogHere` or a drink page's `RateThisDrink`). A trusted taster must also give the link to their Instagram post and say whether the drink was gifted, paid or invited, with no answer preselected; everyone else sees neither field. Schemas in `schemas/` validate every form, `hooks/` wraps the mutations and searches, and the database's own pending-review cap is shown as a plain message.
 
+A café can have one photo with a credit, uploaded by an admin. It shows on the café page, café cards, the café share image and the structured data, and nowhere gets a placeholder without one.
+
 ## Contents
 
 - `api/`

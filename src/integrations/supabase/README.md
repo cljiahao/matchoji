@@ -39,6 +39,8 @@ The types also cover the café-drinks schema: `cities`, `cafes` and `drinks` (su
 
 `missing-table.ts` has `isMissingTable(error)` for the Postgres and PostgREST codes (`42P01`, `PGRST205`) a reader of a not-yet-applied table gets, so it can return nothing instead of throwing.
 
+`database.types.ts` has `cafe_photos` (`20270101000000_cafe_photos.sql`).
+
 ## Contents
 
 - `client.ts`

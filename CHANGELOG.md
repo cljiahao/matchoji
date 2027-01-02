@@ -5,6 +5,10 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Added
+
+- Café photos. An admin can give a café one photo with a credit, in "Edit a café" and the queue's café editor. It shows on the café page, café cards (including search results), the café's share image and its structured data; a café without one looks as before. Needs migration `20270101000000_cafe_photos.sql`, applied by hand; until then no café photos show.
+
 ### Changed
 
 - Admins upload a drink's photo instead of typing its link. "Edit a drink" (and the queue's drink editor) has its own Photo control: choose a file, give a credit, tick that you may use it, or remove it. The browser redraws the photo as a JPEG of at most 1200px, which drops hidden data such as GPS location, and refuses a file it cannot redraw or one over 20 MB. A replaced or removed file is deleted from storage. No migration.

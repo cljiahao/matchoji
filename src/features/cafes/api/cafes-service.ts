@@ -25,6 +25,7 @@ import type {
   ScorePair,
   TasterDrinkReview,
 } from '../types';
+import { listCafePhotos } from './cafe-photos';
 
 type Client = SupabaseClient<Database>;
 type Tables = Database['public']['Tables'];
@@ -261,10 +262,13 @@ async function cafeScores(supabase: Client, cafeId: string): Promise<ScorePair> 
 }
 
 export async function withCafeScores(supabase: Client, rows: CafeRow[]): Promise<CafeListing[]> {
-  const { data: ratings, error } = await selectIn(
-    rows.map((c) => c.id),
-    (batch) => supabase.from('cafe_ratings').select(CAFE_RATING_COLUMNS).in('cafe_id', batch)
-  );
+  const ids = rows.map((c) => c.id);
+  const [{ data: ratings, error }, photos] = await Promise.all([
+    selectIn(ids, (batch) =>
+      supabase.from('cafe_ratings').select(CAFE_RATING_COLUMNS).in('cafe_id', batch)
+    ),
+    listCafePhotos(supabase, ids),
+  ]);
   // Without the cafe_ratings view the cafés still list, just unscored.
   const ratingRows = error ? emptyOrThrow(error, []) : ratings;
   const ratingByCafe = new Map(ratingRows.map((r) => [r.cafe_id, r]));
@@ -273,6 +277,7 @@ export async function withCafeScores(supabase: Client, rows: CafeRow[]): Promise
     const rating = ratingByCafe.get(row.id);
     return {
       ...toCafe(row),
+      photo: photos.get(row.id) ?? null,
       drinkCount: Number(rating?.drink_count ?? 0),
       scores: toScores(rating),
     };
@@ -322,11 +327,12 @@ export async function getCafePage(supabase: Client, slug: string): Promise<CafeP
   if (row.status === 'rejected') return MISSING;
 
   const cafe = toCafe(row);
-  const [drinks, scores] = await Promise.all([
+  const [drinks, scores, photos] = await Promise.all([
     cafeDrinks(supabase, cafe),
     cafeScores(supabase, cafe.id),
+    listCafePhotos(supabase, [cafe.id]),
   ]);
-  return { kind: 'found', cafe, scores, drinks };
+  return { kind: 'found', cafe, photo: photos.get(cafe.id) ?? null, scores, drinks };
 }
 
 async function reviewerNames(

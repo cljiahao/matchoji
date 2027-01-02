@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useId, useState, type FormEvent } from 'react';
+import { useCallback, useId, useRef, useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -10,12 +10,13 @@ import { Label } from '@/components/ui/label';
 import { CITIES } from '@/features/cafes';
 import { createClient } from '@/integrations/supabase/client';
 
-import { updateCafe } from '../api/admin-service';
+import { saveCafePhoto, updateCafe } from '../api/admin-service';
 import { parseLocation } from '../lib/coordinates';
 import { cafePage } from '../lib/pages';
 import { cafeFieldsSchema, type CafeFields } from '../schemas';
 import type { AdminCafe } from '../types';
 import { errorMessage } from './moderation-controls';
+import { PhotoUploadControl, type PhotoChange } from './photo-upload-control';
 import { ShareLinks } from './share-links';
 
 const selectClass = 'border-input bg-background h-11 w-full rounded-md border px-3 text-sm';
@@ -66,7 +67,15 @@ export function changedFields(before: Record<FieldKey, string>, after: Record<Fi
   return out;
 }
 
-export function CafeEditor({ cafe, onSaved }: { cafe: AdminCafe; onSaved?: () => void }) {
+export function CafeEditor({
+  cafe,
+  onSaved,
+  photoHeading,
+}: {
+  cafe: AdminCafe;
+  onSaved?: () => void;
+  photoHeading?: 'h3' | 'h5';
+}) {
   const router = useRouter();
   const id = useId();
   const before = initial(cafe);
@@ -75,6 +84,10 @@ export function CafeEditor({ cafe, onSaved }: { cafe: AdminCafe; onSaved?: () =>
   const [pasted, setPasted] = useState('');
   const [beforePaste, setBeforePaste] = useState<{ lat: string; lng: string } | null>(null);
   const location = pasted.trim() ? parseLocation(pasted) : null;
+  const unsavedPhoto = useRef(false);
+  const trackPhoto = useCallback((unsaved: boolean) => {
+    unsavedPhoto.current = unsaved;
+  }, []);
 
   function paste(text: string) {
     setPasted(text);
@@ -89,6 +102,11 @@ export function CafeEditor({ cafe, onSaved }: { cafe: AdminCafe; onSaved?: () =>
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    // Saving the café can close this editor, which would throw the photo choice away.
+    if (unsavedPhoto.current) {
+      toast.error('Save the photo first, or clear it.');
+      return;
+    }
     const fields = changedFields(before, values);
     if (Object.keys(fields).length === 0) {
       toast.message('Nothing changed.');
@@ -118,7 +136,12 @@ export function CafeEditor({ cafe, onSaved }: { cafe: AdminCafe; onSaved?: () =>
     }
   }
 
-  return (
+  async function savePhoto(change: PhotoChange) {
+    await saveCafePhoto(createClient(), cafe.id, change);
+  }
+
+  // The photo control is its own form, so it sits beside the café form, not inside it.
+  const fieldsForm = (
     <form onSubmit={submit} className="max-w-xl space-y-4" aria-label="Edit café">
       {cafe.status === 'pending' && (
         <div className="space-y-2">
@@ -175,6 +198,21 @@ export function CafeEditor({ cafe, onSaved }: { cafe: AdminCafe; onSaved?: () =>
         {busy ? 'Saving…' : 'Save café'}
       </Button>
     </form>
+  );
+
+  return (
+    <div className="space-y-8">
+      {fieldsForm}
+      <PhotoUploadControl
+        folder="cafes"
+        entityId={cafe.id}
+        name={cafe.name}
+        current={{ url: cafe.photo?.url ?? null, credit: cafe.photo?.credit ?? null }}
+        onSave={savePhoto}
+        onUnsavedChange={trackPhoto}
+        headingLevel={photoHeading}
+      />
+    </div>
   );
 }
 
