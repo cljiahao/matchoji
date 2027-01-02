@@ -13,7 +13,9 @@ up through `selectIn`, so a product with many reviewers never builds an over-lon
 `listReviews` calls `product_reviews()` (each person's newest tasting of the tea, a private
 taster's shown as "Private taster" with no profile link or photo), so the list,
 distribution and taste summary agree with the score; a failed name lookup throws instead of
-showing "Anonymous". Photos are stored under a random name with the file's extension, and
+showing "Anonymous". `uploadReviewPhoto` redraws every photo with `redrawPhoto` (`@/lib/images`) before upload, so
+location and other hidden data are never stored; a photo that cannot be redrawn throws
+`PhotoError` and nothing is uploaded. Photos are stored as `<user id>/<random>.jpg`, and
 `removeReviewPhoto` deletes one whose review failed to save. `createReview` always sends the
 taster's local date. `updateReview` and `deleteReview` (which also removes the photo) edit the
 author's own tasting; `reviewPhotoPath` reads a photo's storage path from its URL. Ratings of a

@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import type { Database } from '@/integrations/supabase/database.types';
+import { redrawPhoto } from '@/lib/images';
 
 import { localToday } from '../lib/local-date';
 import type { ReviewOutput } from '../schemas/review.schema';
@@ -18,22 +19,18 @@ export interface UploadedPhoto {
   publicUrl: string;
 }
 
-// The stored name is random plus a short extension: the visitor's own file name (which can
-// hold personal details or odd characters) never reaches a public URL.
-function photoPath(userId: string, file: File): string {
-  const ext = /\.([a-z0-9]{1,5})$/i.exec(file.name)?.[1]?.toLowerCase();
-  const suffix = ext ? '.' + ext : '';
-  return `${userId}/${crypto.randomUUID()}${suffix}`;
-}
-
 export async function uploadReviewPhoto(
   supabase: Client,
   userId: string,
   file: File
 ): Promise<UploadedPhoto> {
-  const path = photoPath(userId, file);
+  // Redrawn here so no caller can publish a photo with its location still in it.
+  const photo = await redrawPhoto(file);
+  // A random name keeps the visitor's own file name, which can hold personal details, out of
+  // the public URL. The user folder is what the database check and account deletion rely on.
+  const path = `${userId}/${crypto.randomUUID()}.jpg`;
 
-  const { error } = await supabase.storage.from('review-photos').upload(path, file);
+  const { error } = await supabase.storage.from('review-photos').upload(path, photo);
   if (error) throw error;
 
   const {

@@ -9,6 +9,8 @@ exposes `isSearching`, which is true through the debounce window as well as the 
 keys results by the signed-in user, since `search_teas` also returns their own teas
 awaiting review.
 
+A photo that cannot be redrawn fails the mutation with `PhotoError` before anything is saved.
+
 `useUpdateReview` saves an edited tasting: a new photo replaces the old one (whose file is then
 removed), and a failed save removes the new upload instead. An update that changes no row (the tasting was removed, or is not the person's) rejects with `RowNotChangedError`, and the replaced photo is left alone.
 

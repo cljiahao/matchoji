@@ -3,6 +3,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { stubCanvas } from '../../../../test/support/canvas';
 import { createFakeBrowserClient, makeSession } from '../../../../test/support/fake-browser-client';
 import { renderWithQuery } from '../../../../test/support/render';
 
@@ -16,6 +17,7 @@ const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
 
 import { localToday, type Review } from '@/features/reviews';
+import { PHOTO_MAX_BYTES, PHOTO_TOO_LARGE, PHOTO_UNREADABLE } from '@/lib/images';
 
 import { DrinkReviewForm } from './drink-review-form';
 
@@ -115,6 +117,32 @@ describe('DrinkReviewForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Add taste details' }));
     expect(screen.getByRole('radio', { name: 'Roast 3 of 5' })).toBeInTheDocument();
   });
+
+  it.each([
+    ['cannot be read', { decodeFails: true }, 1, PHOTO_UNREADABLE, undefined],
+    ['is too large', {}, PHOTO_MAX_BYTES + 1, PHOTO_TOO_LARGE, undefined],
+    ['cannot be read on an edit', { decodeFails: true }, 1, PHOTO_UNREADABLE, REVIEW],
+  ])(
+    'saves nothing and keeps the form when the photo %s',
+    async (_, canvas, size, message, review) => {
+      stubCanvas(canvas);
+      const fake = createFakeBrowserClient({ session: makeSession() });
+      supabase.current = fake.client;
+      renderWithQuery(<DrinkReviewForm drink={DRINK} isTaster={false} review={review} />);
+      const file = new File(['x'], 'cup.jpg', { type: 'image/jpeg' });
+      Object.defineProperty(file, 'size', { value: size });
+      if (!review) await userEvent.click(screen.getByRole('radio', { name: '4 stars' }));
+      await userEvent.type(screen.getByLabelText('Tasting notes (optional)'), 'Nutty');
+      await userEvent.upload(screen.getByLabelText('Photo (optional)'), file);
+      await userEvent.click(screen.getByRole('button', { name: /^Save/ }));
+
+      await waitFor(() => expect(toast.error).toHaveBeenCalledWith(message));
+      expect(fake.upload).not.toHaveBeenCalled();
+      expect(fake.calls.some((c) => c.method === 'insert' || c.method === 'update')).toBe(false);
+      expect(screen.getByLabelText('Tasting notes (optional)')).toHaveValue('Nutty');
+      expect(screen.getByText('cup.jpg')).toBeInTheDocument();
+    }
+  );
 
   it('keeps the answers and says so when saving fails', async () => {
     const fake = createFakeBrowserClient({

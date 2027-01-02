@@ -2,7 +2,8 @@
 
 ## Purpose
 
-Rating a product: the star input, review list/item display, photo upload, and the combined
+Rating a product: the star input, review list/item display, photo upload (redrawn first, so
+hidden data such as location is not stored), and the combined
 search-or-create-then-rate dialog that drives the whole flow.
 
 `types.ts` also defines `PrepPreset` (a recipe's brew settings for the form); its `Review` carries `authorId` (null once the author deleted their account) so names

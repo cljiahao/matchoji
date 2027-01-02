@@ -4,6 +4,7 @@ import { renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { stubCanvas } from '../../../../test/support/canvas';
 import { createFakeBrowserClient } from '../../../../test/support/fake-browser-client';
 
 const supabase = vi.hoisted(() => ({ current: null as unknown }));
@@ -42,6 +43,7 @@ describe('useUpdateReview', () => {
   });
 
   it('replaces the photo and removes the old file', async () => {
+    stubCanvas();
     const fake = createFakeBrowserClient({
       results: { reviews: { data: [{ id: 'r1' }], error: null } },
     });
@@ -50,7 +52,10 @@ describe('useUpdateReview', () => {
 
     await result.current.mutateAsync(input(new File(['x'], 'new.png', { type: 'image/png' })));
 
-    const uploaded = fake.upload.mock.calls[0][0];
+    const [uploaded, sent] = fake.upload.mock.calls[0] as [string, File];
+    expect(uploaded).toMatch(/^user-1\/.+\.jpg$/);
+    expect(sent.type).toBe('image/jpeg');
+    expect(sent.size).toBe('redrawn'.length);
     expect(fake.calls.find((c) => c.method === 'update')?.args[0]).toMatchObject({
       photo_url: `https://cdn.test/${uploaded}`,
     });
@@ -58,6 +63,7 @@ describe('useUpdateReview', () => {
   });
 
   it('removes the new upload, not the old photo, when saving fails', async () => {
+    stubCanvas();
     const error = new Error('rls');
     const fake = createFakeBrowserClient({ results: { reviews: { data: null, error } } });
     supabase.current = fake.client;

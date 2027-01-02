@@ -15,6 +15,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { CustomFormField } from '@/components/widgets';
 import { useSession, useSignInPrompt } from '@/features/auth';
 import type { ProductSummary } from '@/features/products';
+import { PhotoError } from '@/lib/images';
 
 import { RowNotChangedError } from '../api/reviews-mutations';
 import { useLogReview } from '../hooks/use-log-review.mutation';
@@ -121,11 +122,12 @@ export function RateProductForm({
         onLogged?.();
         router.refresh();
       } catch (error) {
-        toast.error(
-          error instanceof RowNotChangedError
-            ? 'That rating could not be changed. It may have been removed; refresh and try again.'
-            : 'Could not save your changes. Try again.'
-        );
+        if (error instanceof PhotoError) toast.error(error.message);
+        else if (error instanceof RowNotChangedError) {
+          toast.error(
+            'That rating could not be changed. It may have been removed; refresh and try again.'
+          );
+        } else toast.error('Could not save your changes. Try again.');
       }
       return;
     }
@@ -142,8 +144,12 @@ export function RateProductForm({
       setPhoto(null);
       onLogged?.();
       router.refresh();
-    } catch {
-      toast.error('Could not save that rating. Your rating is still here — try again.');
+    } catch (error) {
+      toast.error(
+        error instanceof PhotoError
+          ? error.message
+          : 'Could not save that rating. Your rating is still here — try again.'
+      );
     }
   }
 
